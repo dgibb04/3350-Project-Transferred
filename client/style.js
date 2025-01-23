@@ -1,0 +1,45 @@
+// GLOBAL STYLES - docs for StyleSheet in readme
+import { StyleSheet } from "react-native";
+
+module.exports = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    title: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        marginBottom: 20,
+        color: '#333',
+    },
+    input: {
+        width: '100%',
+        padding: 10,
+        marginBottom: 15,
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 5,
+        backgroundColor: '#fff',
+    },
+    backButton: {
+        marginTop: 15,
+        padding: 10,
+    },
+    backButtonText: {
+        color: '#007bff',
+        fontSize: 16,
+    },
+});
+
+// Example of how to use these:
+/*
+    In component:
+
+    const s = require('./style');    
+
+    ...then:
+
+    <View style={s.container}></View>
+*/

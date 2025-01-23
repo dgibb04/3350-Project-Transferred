@@ -1,0 +1,30 @@
+# SE3350 Group 50 - Data Care Data Collection
+
+## Client / Front End:
+
+### Set up and getting it running on localhost:
+- cd client (or just get to client directory in terminal)
+- npx expo start
+- Download 'Expo Go' on the app store (iPhone)
+- Use the camera app to follow the link in the QR code, which will take you to the live development app on your phone
+- And / or go to localhost:8081 in a browser to see the live development web app
+
+
+### File Structure and Explainations:
+- assets: Contains all images and other front end assets (leave the 4 default icons)
+- components: Contains all .js components used
+- style.js: Contains all global styles - check the comments in this and App.js for examples of how to use them and component specific styles
+    - Check the docs at: [reactnative.dev/docs/stylesheet](https://reactnative.dev/docs/stylesheet)
+    - Try to keep all styling high level and use global styles when possible
+
+
+### Initial Project Setup (Don't need to run this unless a fresh expo / react app is needed):
+- npx create-expo-app client --template blank
+- cd client
+- npm install
+- npx expo install react-dom react-native-web @expo/metro-runtime
+- Add "import '@expo/metro-runtime';" to App.js
+- npx expo start
+
+
+## Server / Back End:
