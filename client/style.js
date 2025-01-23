@@ -16,6 +16,7 @@ module.exports = StyleSheet.create({
     },
     input: {
         width: '100%',
+        maxWidth: 250,
         padding: 10,
         marginBottom: 15,
         borderWidth: 1,
