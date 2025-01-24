@@ -1,11 +1,13 @@
 import '@expo/metro-runtime';
 import { useState, useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View, SafeAreaView } from 'react-native';
 
 // Component imports
 import Home from './components/Home';
 import Login from './components/Login';
 import ODash from './components/ODash';
+
+const s = require('./style');
 
 export default function App() {
 
@@ -65,13 +67,34 @@ export default function App() {
     };
 
     // Render the page or fallback
+    
+    if (pages[currentPage]) {
+        if (Platform.OS === 'web') { return (
+            <View style={s.safeAreaContainer}>
+                {pages[currentPage]}
+            </View>
+        ) } else return ( 
+            <SafeAreaView style={s.container}>
+                {pages[currentPage]}
+            </SafeAreaView>
+            
+        )
+    } else return (
+        <div>
+            <h1>404 - Page Not Found</h1>
+            <button onClick={() => switchPage('home')}>Go to Home</button>
+        </div>
+    )
+    
+    /*
     return pages[currentPage] || (
         <div>
             <h1>404 - Page Not Found</h1>
             <button onClick={() => switchPage('home')}>Go to Home</button>
         </div>
     );
-
+    */
+   
 }
 
 // Example of component specific styles - use them with:     <View style={styles.container}></View>

@@ -10,6 +10,14 @@ module.exports = StyleSheet.create({
         padding: 20,
         flexDirection: 'column',
     },
+    safeAreaContainer: {
+        flex: 1,
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 50,
+        flexDirection: 'column',
+    },
     title: {
         fontSize: 24,
         fontWeight: 'bold',
