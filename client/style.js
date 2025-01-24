@@ -7,6 +7,8 @@ module.exports = StyleSheet.create({
         backgroundColor: '#fff',
         alignItems: 'center',
         justifyContent: 'center',
+        padding: 20,
+        flexDirection: 'column',
     },
     title: {
         fontSize: 24,

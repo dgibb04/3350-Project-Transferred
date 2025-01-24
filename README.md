@@ -5,6 +5,7 @@
 ### Set up and getting it running on localhost:
 - cd client (or just get to client directory in terminal)
 - npx expo start
+    - if you're on campus wifi use 'npx expo start --tunnel' instead
 - Download 'Expo Go' on the app store (iPhone)
 - Use the camera app to follow the link in the QR code, which will take you to the live development app on your phone
 - And / or go to localhost:8081 in a browser to see the live development web app

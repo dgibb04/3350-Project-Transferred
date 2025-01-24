@@ -5,50 +5,48 @@ import {
   TextInput,
   Button,
   StyleSheet,
-  TouchableOpacity,
+  Platform,
   Alert,
-  Picker,
+  ScrollView,
+  KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker"; // Install via `npm install @react-native-community/datetimepicker`
+import { Picker } from "@react-native-picker/picker";
 
 const RegistrationForm = () => {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     phone: "",
-    dateOfBirth: new Date(),
+    dateOfBirth: "",
     gender: "",
   });
 
   const [errors, setErrors] = useState({});
-  const [showDatePicker, setShowDatePicker] = useState(false);
 
   // Validate the form fields
   const validateFields = () => {
     let valid = true;
     let tempErrors = {};
 
-    // Full Name Validation
     if (!formData.fullName.trim()) {
       valid = false;
       tempErrors.fullName = "Full Name is required.";
     }
 
-    // Email Validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!formData.email.trim() || !emailRegex.test(formData.email)) {
       valid = false;
       tempErrors.email = "Please enter a valid email.";
     }
 
-    // Phone Validation
     const phoneRegex = /^\d{10}$/;
     if (!phoneRegex.test(formData.phone)) {
       valid = false;
       tempErrors.phone = "Phone number must be 10 digits.";
     }
 
-    // Gender Validation
     if (!formData.gender) {
       valid = false;
       tempErrors.gender = "Please select your gender.";
@@ -70,107 +68,103 @@ const RegistrationForm = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Patient Registration</Text>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <ScrollView contentContainerStyle={styles.scrollView}>
+          <Text style={styles.title}>Patient Registration</Text>
 
-      {/* Full Name Input */}
-      <TextInput
-        style={[
-          styles.input,
-          errors.fullName && { borderColor: "red", borderWidth: 1 },
-        ]}
-        placeholder="Full Name"
-        value={formData.fullName}
-        onChangeText={(text) =>
-          setFormData((prevState) => ({ ...prevState, fullName: text }))
-        }
-      />
-      {errors.fullName && <Text style={styles.errorText}>{errors.fullName}</Text>}
-
-      {/* Email Input */}
-      <TextInput
-        style={[
-          styles.input,
-          errors.email && { borderColor: "red", borderWidth: 1 },
-        ]}
-        placeholder="Email Address"
-        keyboardType="email-address"
-        value={formData.email}
-        onChangeText={(text) =>
-          setFormData((prevState) => ({ ...prevState, email: text }))
-        }
-      />
-      {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
-
-      {/* Phone Input */}
-      <TextInput
-        style={[
-          styles.input,
-          errors.phone && { borderColor: "red", borderWidth: 1 },
-        ]}
-        placeholder="Phone Number"
-        keyboardType="numeric"
-        value={formData.phone}
-        onChangeText={(text) =>
-          setFormData((prevState) => ({ ...prevState, phone: text }))
-        }
-      />
-      {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
-
-      {/* Date of Birth Picker */}
-      <TouchableOpacity
-        style={styles.datePicker}
-        onPress={() => setShowDatePicker(true)}
-      >
-        <Text style={styles.dateText}>
-          {formData.dateOfBirth.toDateString()}
-        </Text>
-      </TouchableOpacity>
-      {showDatePicker && (
-        <DateTimePicker
-          value={formData.dateOfBirth}
-          mode="date"
-          display="default"
-          onChange={(event, selectedDate) => {
-            setShowDatePicker(false);
-            if (selectedDate) {
-              setFormData((prevState) => ({
-                ...prevState,
-                dateOfBirth: selectedDate,
-              }));
+          {/* Full Name Input */}
+          <TextInput
+            style={[
+              styles.input,
+              errors.fullName && { borderColor: "red", borderWidth: 1 },
+            ]}
+            placeholder="Full Name"
+            value={formData.fullName}
+            onChangeText={(text) =>
+              setFormData((prevState) => ({ ...prevState, fullName: text }))
             }
-          }}
-        />
-      )}
+          />
+          {errors.fullName && <Text style={styles.errorText}>{errors.fullName}</Text>}
 
-      {/* Gender Picker */}
-      <Picker
-        selectedValue={formData.gender}
-        style={styles.picker}
-        onValueChange={(itemValue) =>
-          setFormData((prevState) => ({ ...prevState, gender: itemValue }))
-        }
-      >
-        <Picker.Item label="Select Gender" value="" />
-        <Picker.Item label="Male" value="Male" />
-        <Picker.Item label="Female" value="Female" />
-        <Picker.Item label="Other" value="Other" />
-      </Picker>
-      {errors.gender && <Text style={styles.errorText}>{errors.gender}</Text>}
+          {/* Email Input */}
+          <TextInput
+            style={[
+              styles.input,
+              errors.email && { borderColor: "red", borderWidth: 1 },
+            ]}
+            placeholder="Email Address"
+            keyboardType="email-address"
+            value={formData.email}
+            onChangeText={(text) =>
+              setFormData((prevState) => ({ ...prevState, email: text }))
+            }
+          />
+          {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
 
-      {/* Submit Button */}
-      <Button title="Submit" onPress={handleSubmit} />
-    </View>
+          {/* Phone Input */}
+          <TextInput
+            style={[
+              styles.input,
+              errors.phone && { borderColor: "red", borderWidth: 1 },
+            ]}
+            placeholder="Phone Number"
+            keyboardType="numeric"
+            value={formData.phone}
+            onChangeText={(text) =>
+              setFormData((prevState) => ({ ...prevState, phone: text }))
+            }
+          />
+          {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
+
+          {/* Date of Birth */}
+          <TextInput
+            style={[
+              styles.input,
+              errors.dateOfBirth && { borderColor: "red", borderWidth: 1 },
+            ]}
+            placeholder="YYYY-MM-DD"
+            value={formData.dateOfBirth}
+            onChangeText={(text) =>
+              setFormData((prevState) => ({ ...prevState, dateOfBirth: text }))
+            }
+          />
+
+          {/* Gender Picker */}
+          <Picker
+            selectedValue={formData.gender}
+            style={styles.picker}
+            onValueChange={(itemValue) =>
+              setFormData((prevState) => ({ ...prevState, gender: itemValue }))
+            }
+          >
+            <Picker.Item label="Select Gender" value="" />
+            <Picker.Item label="Male" value="Male" />
+            <Picker.Item label="Female" value="Female" />
+            <Picker.Item label="Other" value="Other" />
+          </Picker>
+          {errors.gender && <Text style={styles.errorText}>{errors.gender}</Text>}
+
+          {/* Submit Button */}
+          <Button title="Submit" onPress={handleSubmit} />
+        </ScrollView>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 };
 
-// Styles
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    padding: 20,
     backgroundColor: "#f8f9fa",
+  },
+  scrollView: {
+    padding: 20,
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     fontSize: 24,
@@ -186,29 +180,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     marginBottom: 10,
     backgroundColor: "#fff",
+    width: "100%",
   },
   errorText: {
     color: "red",
     marginBottom: 10,
   },
-  datePicker: {
-    height: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    marginBottom: 10,
-    backgroundColor: "#fff",
-  },
-  dateText: {
-    color: "#333",
-  },
   picker: {
     height: 50,
+    width: "100%",
     marginBottom: 10,
-    borderWidth: 1,
-    borderColor: "#ccc",
+    backgroundColor: "#fff",
   },
 });
 
