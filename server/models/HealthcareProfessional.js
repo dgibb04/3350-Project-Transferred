@@ -6,4 +6,13 @@ const findHealthcareProfessionalByUsername = async (username) => {
   return result.rows[0];
 };
 
-module.exports = { findHealthcareProfessionalByUsername };
+const createHealthcareProfessional = async (username, hashedPassword) => {
+  const query =
+    "INSERT INTO HealthcareProfessional (username, password) VALUES ($1, $2) RETURNING *";
+  const result = await pool.query(query, [username, hashedPassword]);
+  return result.rows[0];
+};
+module.exports = {
+  findHealthcareProfessionalByUsername,
+  createHealthcareProfessional,
+};

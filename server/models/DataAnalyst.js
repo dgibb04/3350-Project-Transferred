@@ -6,4 +6,10 @@ const findDataAnalystByUsername = async (username) => {
   return result.rows[0];
 };
 
-module.exports = { findDataAnalystByUsername };
+const createDataAnalyst = async (username, hashedPassword) => {
+  const query = 'INSERT INTO DataAnalyst (username, password) VALUES ($1, $2) RETURNING *';
+  const result = await pool.query(query, [username, hashedPassword]);
+  return result.rows[0];
+};
+
+module.exports = { findDataAnalystByUsername, createDataAnalyst };
