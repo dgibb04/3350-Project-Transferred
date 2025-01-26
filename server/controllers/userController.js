@@ -19,11 +19,11 @@ const registerUser = async (req, res) => {
   try {
     let user;
     const hashedPassword = await bcrypt.hash(password, 10);
-
+    console.log("hi");
     if (role === "Administrator") {
       user = await createAdministrator(username, hashedPassword);
     } else if (role === "HealthcareWorker") {
-      user = await createHealthcareWorker(username, hashedPassword);
+      user = await createHealthcareProfessional(username, hashedPassword);
     } else if (role === "DataAnalyst") {
       user = await createDataAnalyst(username, hashedPassword);
     } else {
@@ -37,19 +37,29 @@ const registerUser = async (req, res) => {
 };
 
 const loginUser = async (req, res) => {
-  const { username, password, role } = req.body;
+  const { username, password } = req.body;
 
   try {
-    let user;
+    if (!username || !password) {
+      return res
+        .status(400)
+        .json({ message: "Username and password are required" });
+    }
 
-    if (role === "Administrator") {
-      user = await findAdministratorByUsername(username);
-    } else if (role === "HealthcareWorker") {
-      user = await findHealthcareWorkerByUsername(username);
-    } else if (role === "DataAnalyst") {
+    let user = null;
+    let role = null;
+
+    user = await findAdministratorByUsername(username);
+    if (user) role = "Administrator";
+
+    if (!user) {
+      user = await findHealthcareProfessionalByUsername(username);
+      if (user) role = "HealthcareProfessional";
+    }
+
+    if (!user) {
       user = await findDataAnalystByUsername(username);
-    } else {
-      return res.status(400).json({ message: "Invalid role" });
+      if (user) role = "DataAnalyst";
     }
 
     if (!user) {
