@@ -29,3 +29,19 @@
 
 
 ## Server / Back End:
+
+## Database Set Up (PostgreSQL)
+1. Ensure PostgreSQL is installed on your computer [https://www.postgresql.org/download/]
+2. Pull the most recent commit from main branch.
+3. Create a new database
+- Log into PostgreSQL: psql -U <username>. Replace <username> with your PostgreSQL username (usually "postgres" by default).
+- Create a new database: CREATE DATABASE <database_name>;
+- Exit PostgreSQL shell: \q
+4. Navigate to directory containing dump.sql file (group-project-se3350-group-50/server/db)
+5. Run the following command to import the schema:
+- psql -U <username> -d <database_name> -f dump.sql
+- Replace <username> and <database_name> accordingly.
+6. Verify the schema was imported correctly by logging into PostgreSQL and running the following commands:
+- \c <database_name>
+- \dt
+- If you see the tables listed, you have successfully imported the SQL schema. To check schema details of a specific table, run: \d <table_name>
