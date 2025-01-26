@@ -35,6 +35,7 @@
 2. Pull the most recent commit from main branch.
 3. Create a new database
 - Log into PostgreSQL: psql -U <username>. Replace <username> with your PostgreSQL username (usually "postgres" by default).
+- IF psql command doesn't work/cannot be found, add the location of the psql.exe file on your computer to the PATH environment variable.
 - Create a new database: CREATE DATABASE <database_name>;
 - Exit PostgreSQL shell: \q
 4. Navigate to directory containing dump.sql file (group-project-se3350-group-50/server/db)
