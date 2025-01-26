@@ -1,25 +1,26 @@
-const express = require('express');
-const pool = require('./db/db');
-const port = 5000
+const express = require("express");
+const authRouter = require("./routes/auth");
+const { authorizeRole } = require("./middlewares/authMiddleware");
+const passport = require('passport')
+const port = 5000;
 
-const app = express()
-app.use(express.json())
+require("./config/passport")(passport);
+require("dotenv").config();
 
-//routes
-app.get('/', (req, res) => {
-    res.sendStatus(200)
-})
+const app = express();
+app.use(express.json());
+app.use(passport.initialize());
 
-// Testing that database connects to backend successfully.
-app.post('/', async (req, res) => {
-    const {username, password} = req.body
-    try {
-        const result = await pool.query('INSERT INTO ADMINISTRATOR (username, password) VALUES ($1, $2)', [username, password])
-        res.status(201).json(result)
-    } catch (error) {
-        console.error(error)
-        res.status(500).json({error})
-    }
-})
+// Routes
+app.get("/", (req, res) => {
+  res.sendStatus(200);
+});
 
-app.listen(port, () => console.log(`Server has started on port:${port}`))
+app.use('/auth', authRouter);
+
+// Protected routes
+app.get('/admin', authorizeRole(['Administrator']), (req, res) => {
+    res.status(200).json({ message: 'Welcome Administrator!' });
+});
+
+app.listen(port, () => console.log(`Server has started on port:${port}`));

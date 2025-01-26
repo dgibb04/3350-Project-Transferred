@@ -6,4 +6,11 @@ const findAdministratorByUsername = async (username) => {
   return result.rows[0];
 };
 
-module.exports = { findAdministratorByUsername };
+const createAdministrator = async (username, hashedPassword) => {
+  const query =
+    "INSERT INTO Administrator (username, password) VALUES ($1, $2)";
+  const result = await pool.query(query, [username, hashedPassword]);
+  return result.rows[0];
+};
+
+module.exports = { findAdministratorByUsername, createAdministrator };
