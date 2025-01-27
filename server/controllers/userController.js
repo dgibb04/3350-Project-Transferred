@@ -1,0 +1,85 @@
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const {
+  findAdministratorByUsername,
+  createAdministrator,
+} = require("../models/Administator");
+const {
+  findHealthcareProfessionalByUsername,
+  createHealthcareProfessional,
+} = require("../models/HealthcareProfessional");
+const {
+  findDataAnalystByUsername,
+  createDataAnalyst,
+} = require("../models/DataAnalyst");
+
+const registerUser = async (req, res) => {
+  const { username, password, role } = req.body;
+
+  try {
+    let user;
+    const hashedPassword = await bcrypt.hash(password, 10);
+    console.log("hi");
+    if (role === "Administrator") {
+      user = await createAdministrator(username, hashedPassword);
+    } else if (role === "HealthcareWorker") {
+      user = await createHealthcareProfessional(username, hashedPassword);
+    } else if (role === "DataAnalyst") {
+      user = await createDataAnalyst(username, hashedPassword);
+    } else {
+      return res.status(400).json({ message: "Invalid role" });
+    }
+
+    res.status(201).json({ message: "User registered successfully", user });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+
+const loginUser = async (req, res) => {
+  const { username, password } = req.body;
+
+  try {
+    if (!username || !password) {
+      return res
+        .status(400)
+        .json({ message: "Username and password are required" });
+    }
+
+    let user = null;
+    let role = null;
+
+    user = await findAdministratorByUsername(username);
+    if (user) role = "Administrator";
+
+    if (!user) {
+      user = await findHealthcareProfessionalByUsername(username);
+      if (user) role = "HealthcareProfessional";
+    }
+
+    if (!user) {
+      user = await findDataAnalystByUsername(username);
+      if (user) role = "DataAnalyst";
+    }
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    const payload = { username: user.username, role };
+    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
+
+    res.status(200).json({ message: "Login successful", token });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error });
+  }
+};
+
+module.exports = { registerUser, loginUser };

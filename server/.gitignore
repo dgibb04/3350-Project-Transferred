@@ -1,0 +1,6 @@
+.env
+node_modules
+# Ignore all dumps except for database schema dump
+*.sql
+*.sql.gz
+!db/dump.sql
