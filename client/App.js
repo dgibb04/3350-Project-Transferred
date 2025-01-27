@@ -6,8 +6,11 @@ import { Platform } from "react-native";
 import Home from "./components/Home";
 import Login from "./components/Login";
 import ODash from "./components/ODash";
+import { useAuth, AuthProvider } from "./contexts/AuthContext";
 
 function AppContent() {
+  const { isAuthenticated } = useAuth();
+
   // The current page being displayed, defaults to home
   const [currentPage, setCurrentPage] = useState(() => {
     // Determine the initial page from the URL
@@ -18,6 +21,17 @@ function AppContent() {
     }
     return "home";
   });
+
+  // check authentication and redirect if needed
+  useEffect(() => {
+    // Redirect to login if not authenticated and trying to access protected pages
+    if (!isAuthenticated && currentPage !== "login") {
+      setCurrentPage("login");
+      if (Platform.OS === "web") {
+        window.history.pushState({}, "", "/login");
+      }
+    }
+  }, [isAuthenticated, currentPage]);
 
   // Listen to browser navigation events on web
   useEffect(() => {
@@ -60,9 +74,9 @@ function AppContent() {
 
   // Map the pages to the component to display
   const pages = {
-    home: <Home switchPage={switchPage} />,
+    home: isAuthenticated ? <Home switchPage={switchPage} /> : null,
     login: <Login switchPage={switchPage} />,
-    odash: <ODash switchPage={switchPage} />,
+    odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
   };
 
   // Render the page or fallback
