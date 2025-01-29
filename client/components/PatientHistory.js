@@ -1,43 +1,50 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useState, useEffect } from "react";
 import {
     View,
     Text,
     StyleSheet,
-    TextInput,
     FlatList,
+    TextInput,
     TouchableOpacity,
 } from "react-native";
 
-const PatientHistory = ({ navigation }) => {
-    const [startDate, setStartDate] = useState(""); // Start date input
-    const [endDate, setEndDate] = useState(""); // End date input
-    const [filteredPatients, setFilteredPatients] = useState([]); // Filtered patients
+const PatientHistory = ({ switchPage, patientId, patientName }) => {
+  const [localPatientId, setLocalPatientId] = useState(patientId);
+  const [localPatientName, setLocalPatientName] = useState(patientName);
+  const [filteredVisits, setFilteredVisits] = useState([]);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
-    // Mock patient data
-    const mockPatients = [
-        {
-            id: 1,
-            name: "John Doe",
-            visits: [
-                { id: "v1", date: "2023-04-10", reason: "Blood Test" },
-                { id: "v2", date: "2023-01-15", reason: "Routine Checkup" },
-            ],
-        },
-        {
-            id: 2,
-            name: "Jane Smith",
-            visits: [
-                { id: "v3", date: "2023-03-20", reason: "Follow-Up" },
-            ],
-        },
-        {
-            id: 3,
-            name: "Robert Brown",
-            visits: [
-                { id: "v4", date: "2023-05-01", reason: "X-Ray" },
-            ],
-        },
-    ];
+    // Mock data for visits
+    const mockVisits = {
+        1: [
+            { id: "v1", date: "2023-04-10", reason: "Blood Test" },
+            { id: "v2", date: "2023-01-15", reason: "Routine Checkup" },
+        ],
+        2: [
+            { id: "v3", date: "2023-03-20", reason: "Follow-Up" },
+        ],
+        3: [
+            { id: "v4", date: "2023-05-01", reason: "X-Ray" },
+        ],
+    };
+
+    // Retrieve stored patient data on mount if not provided
+    useEffect(() => {
+      const fetchPatientData = async () => {
+          if (!patientId || !patientName) {
+              const storedPatient = await AsyncStorage.getItem("selectedPatient");
+              if (storedPatient) {
+                  const { patientId, patientName } = JSON.parse(storedPatient);
+                  setLocalPatientId(patientId);
+                  setLocalPatientName(patientName);
+              }
+          }
+      };
+
+      fetchPatientData();
+    }, [patientId, patientName]);
 
     // Helper function to validate a date
     const isValidDate = (date) => {
@@ -51,40 +58,54 @@ const PatientHistory = ({ navigation }) => {
         );
     };
 
-    // Apply the filter
+    // Apply date filter
     const applyFilter = () => {
-        // Validate start and end dates
         const validStartDate = isValidDate(startDate) ? new Date(startDate) : null;
         const validEndDate = isValidDate(endDate) ? new Date(endDate) : null;
 
-        const filtered = mockPatients.map((patient) => {
-            const filteredVisits = patient.visits.filter((visit) => {
-                const visitDate = new Date(visit.date);
-                const isAfterStart = !validStartDate || visitDate >= validStartDate;
-                const isBeforeEnd = !validEndDate || visitDate <= validEndDate;
-                return isAfterStart && isBeforeEnd;
-            });
+        const filtered = mockVisits[localPatientId].filter((visit) => {
+            const visitDate = new Date(visit.date);
+            const isAfterStart = !validStartDate || visitDate >= validStartDate;
+            const isBeforeEnd = !validEndDate || visitDate <= validEndDate;
+            return isAfterStart && isBeforeEnd;
+        });
 
-            return { ...patient, visits: filteredVisits };
-        }).filter((patient) => patient.visits.length > 0);
-
-        setFilteredPatients(filtered);
+        setFilteredVisits(filtered);
     };
 
     // Clear the filter
     const clearFilter = () => {
         setStartDate("");
         setEndDate("");
-        setFilteredPatients(mockPatients);
+        setFilteredVisits(mockVisits[localPatientId]);
     };
 
-    // Initialize the filtered patients on first render
+    // Initialize visits for the specific patient
     useEffect(() => {
-        setFilteredPatients(mockPatients);
-    }, []);
+      if (localPatientId) {
+          setFilteredVisits(mockVisits[localPatientId] || []);
+      }
+  }, [localPatientId]);
+
+  if (!localPatientId || !localPatientName) {
+      return (
+          <View style={styles.container}>
+              <Text style={styles.errorText}>No patient data found. Please go back and select a patient.</Text>
+              <TouchableOpacity
+                  style={styles.backButton}
+                  onPress={() => switchPage("PatientList")}
+              >
+                  <Text style={styles.backButtonText}>Return to Patient List</Text>
+              </TouchableOpacity>
+          </View>
+      );
+  }
 
     return (
         <View style={styles.container}>
+            <Text style={styles.header}>History for {localPatientName || patientName || "Unknown Patient"}</Text>
+
+
             {/* Date Filters */}
             <View style={styles.dateFiltersContainer}>
                 <View style={styles.dateInputWrapper}>
@@ -123,29 +144,34 @@ const PatientHistory = ({ navigation }) => {
                 </TouchableOpacity>
             </View>
 
-            {/* Filtered Patient List */}
+            {/* Filtered Visit List */}
             <FlatList
-                data={filteredPatients}
-                keyExtractor={(item) => item.id.toString()}
+                data={filteredVisits}
+                keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
-                    <View style={styles.patientCard}>
-                        <Text style={styles.patientName}>{item.name}</Text>
-                        <Text>Visits:</Text>
-                        {item.visits.map((visit) => (
-                            <Text key={visit.id} style={styles.visitText}>
-                                - {visit.date}: {visit.reason}
-                            </Text>
-                        ))}
+                    <View style={styles.visitCard}>
+                        <Text>Date: {item.date}</Text>
+                        <Text>Reason: {item.reason}</Text>
                     </View>
                 )}
             />
 
-            {/* Return to Home Button */}
+            {/* Return to Patient List */}
             <TouchableOpacity
                 style={styles.homeButton}
-                onPress={() => navigation.navigate("Home")}
-            >
-                <Text style={styles.homeButtonText}>Return to Home</Text>
+                onPress={async () => {
+                    try {
+                        // Clear saved patient data from AsyncStorage
+                        await AsyncStorage.removeItem("selectedPatient");
+
+                        // Navigate back to PatientList
+                        switchPage("PatientList");
+                    } catch (error) {
+                        console.error("Error clearing patient data:", error);
+                    }
+                }}
+              >
+                <Text style={styles.homeButtonText}>Return to Patient List</Text>
             </TouchableOpacity>
         </View>
     );
@@ -156,6 +182,11 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#f5f5f5",
         padding: 16,
+    },
+    header: {
+        fontSize: 24,
+        fontWeight: "bold",
+        marginBottom: 16,
     },
     dateFiltersContainer: {
         flexDirection: "row",
@@ -198,21 +229,12 @@ const styles = StyleSheet.create({
         color: "#ffffff",
         fontSize: 16,
     },
-    patientCard: {
+    visitCard: {
         padding: 16,
         marginBottom: 10,
         backgroundColor: "#ffffff",
         borderRadius: 8,
         elevation: 3,
-    },
-    patientName: {
-        fontSize: 18,
-        fontWeight: "bold",
-        marginBottom: 5,
-    },
-    visitText: {
-        fontSize: 14,
-        marginLeft: 10,
     },
     homeButton: {
         padding: 16,
@@ -231,4 +253,3 @@ const styles = StyleSheet.create({
 });
 
 export default PatientHistory;
-
