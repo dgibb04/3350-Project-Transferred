@@ -7,6 +7,7 @@ import Home from "./components/Home";
 import Login from "./components/Login";
 import ODash from "./components/ODash";
 import OfflineForm from "./components/OfflineForm";
+import PatientHistory from "./components/PatientHistory";
 import { useAuth, AuthProvider } from "./contexts/AuthContext";
 
 const s = require('./style');
@@ -24,7 +25,7 @@ function AppContent() {
         }
         return "home";
     });
-
+    
     // check authentication and redirect if needed
     useEffect(() => {
         // Redirect to login if not authenticated and trying to access protected pages
@@ -36,6 +37,7 @@ function AppContent() {
         }
     }, [isAuthenticated, currentPage]);
 
+    
     // Listen to browser navigation events on web
     useEffect(() => {
         if (Platform.OS === "web") {
@@ -81,6 +83,7 @@ function AppContent() {
         login: <Login switchPage={switchPage} />,
         offlineform: <OfflineForm switchPage={switchPage} />,
         odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
+        patienthistory: <PatientHistory switchPage={switchPage} />,
     };
 
     // Fall back html if no component for the requested page is found
