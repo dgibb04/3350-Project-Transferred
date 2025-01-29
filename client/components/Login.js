@@ -62,6 +62,9 @@ export default function Login({ switchPage }) {
       />
       <Button title="Login" onPress={handleSubmit} />
       <Text>{error}</Text>
+      <TouchableOpacity onPress={() => switchPage('OfflineForm')} style={s.backButton}>
+        <Text style={s.backButtonText}>Log Data Offline</Text>
+      </TouchableOpacity>
     </View>
   );
 }

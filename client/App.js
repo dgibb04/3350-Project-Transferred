@@ -6,6 +6,7 @@ import { Platform, View, SafeAreaView, Text, Button } from "react-native";
 import Home from "./components/Home";
 import Login from "./components/Login";
 import ODash from "./components/ODash";
+import OfflineForm from "./components/OfflineForm";
 import PatientHistory from "./components/PatientHistory";
 import { useAuth, AuthProvider } from "./contexts/AuthContext";
 import AdminPanel from "./components/AdminPanel";
@@ -13,74 +14,76 @@ import AdminPanel from "./components/AdminPanel";
 const s = require("./style");
 
 function AppContent() {
-  const { isAuthenticated } = useAuth();
+    const { isAuthenticated } = useAuth();
 
-  // The current page being displayed, defaults to home
-  const [currentPage, setCurrentPage] = useState(() => {
-    // Determine the initial page from the URL
-    if (Platform.OS === "web") {
-      const initialPage =
-        window.location.pathname.replace("/", "").toLowerCase() || "home";
-      return initialPage;
-    }
-    return "home";
-  });
+    // The current page being displayed, defaults to home
+    const [currentPage, setCurrentPage] = useState(() => {
+        // Determine the initial page from the URL
+        if (Platform.OS === "web") {
+            const initialPage =
+                window.location.pathname.replace("/", "").toLowerCase() || "home";
+            return initialPage;
+        }
+        return "home";
+    });
+    
+    // check authentication and redirect if needed
+    useEffect(() => {
+        // Redirect to login if not authenticated and trying to access protected pages
+        if (!isAuthenticated && currentPage !== "login" && currentPage !== "offlineform") {
+            setCurrentPage("login");
+            if (Platform.OS === "web") {
+                window.history.pushState({}, "", "/login");
+            }
+        }
+    }, [isAuthenticated, currentPage]);
 
-  // check authentication and redirect if needed
-  useEffect(() => {
-    // Redirect to login if not authenticated and trying to access protected pages
-    if (!isAuthenticated && currentPage !== "login") {
-      setCurrentPage("login");
-      if (Platform.OS === "web") {
-        window.history.pushState({}, "", "/login");
-      }
-    }
-  }, [isAuthenticated, currentPage]);
+    
+    // Listen to browser navigation events on web
+    useEffect(() => {
+        if (Platform.OS === "web") {
+            const handlePopState = () => {
+                const page =
+                    window.location.pathname.replace("/", "").toLowerCase() || "home";
+                setCurrentPage(page);
+            };
 
-  // Listen to browser navigation events on web
-  useEffect(() => {
-    if (Platform.OS === "web") {
-      const handlePopState = () => {
-        const page =
-          window.location.pathname.replace("/", "").toLowerCase() || "home";
-        setCurrentPage(page);
-      };
+            window.addEventListener("popstate", handlePopState);
 
-      window.addEventListener("popstate", handlePopState);
+            return () => {
+                window.removeEventListener("popstate", handlePopState);
+            };
+        }
+    }, []);
 
-      return () => {
-        window.removeEventListener("popstate", handlePopState);
-      };
-    }
-  }, []);
+    // Function to switch the page to the one provided
+    const switchPage = (page) => {
+        const lowerCasePage = page.toLowerCase();
 
-  // Function to switch the page to the one provided
-  const switchPage = (page) => {
-    const lowerCasePage = page.toLowerCase();
+        // Check if the page exists in the mapping
+        if (lowerCasePage in pages) {
+            setCurrentPage(lowerCasePage);
 
-    // Check if the page exists in the mapping
-    if (lowerCasePage in pages) {
-      setCurrentPage(lowerCasePage);
+            // Update the browser URL on the web
+            if (Platform.OS === "web") {
+                window.history.pushState({}, "", `/${lowerCasePage}`);
+            }
+        } else {
+            // Fallback to Home if the page doesn't exist
+            setCurrentPage("home");
 
-      // Update the browser URL on the web
-      if (Platform.OS === "web") {
-        window.history.pushState({}, "", `/${lowerCasePage}`);
-      }
-    } else {
-      // Fallback to Home if the page doesn't exist
-      setCurrentPage("home");
-
-      if (Platform.OS === "web") {
-        window.history.pushState({}, "", "/home");
-      }
-    }
-  };
+            if (Platform.OS === "web") {
+                window.history.pushState({}, "", "/home");
+            }
+        }
+    };
 
   // Map the pages to the component to display
   const pages = {
     home: isAuthenticated ? <Home switchPage={switchPage} /> : null,
     login: <Login switchPage={switchPage} />,
     odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
+    offlineform: <OfflineForm switchPage={switchPage} />,
     patienthistory: <PatientHistory switchPage={switchPage} />,
     admin: <AdminPanel switchPage={switchPage} />,
   };
