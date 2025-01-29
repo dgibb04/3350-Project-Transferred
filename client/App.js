@@ -6,6 +6,7 @@ import { Platform, View, SafeAreaView, Text, Button } from "react-native";
 import Home from "./components/Home";
 import Login from "./components/Login";
 import ODash from "./components/ODash";
+import OfflineForm from "./components/OfflineForm";
 import { useAuth, AuthProvider } from "./contexts/AuthContext";
 
 const s = require('./style');
@@ -27,7 +28,7 @@ function AppContent() {
     // check authentication and redirect if needed
     useEffect(() => {
         // Redirect to login if not authenticated and trying to access protected pages
-        if (!isAuthenticated && currentPage !== "login") {
+        if (!isAuthenticated && currentPage !== "login" && currentPage !== "offlineform") {
             setCurrentPage("login");
             if (Platform.OS === "web") {
                 window.history.pushState({}, "", "/login");
@@ -78,6 +79,7 @@ function AppContent() {
     const pages = {
         home: isAuthenticated ? <Home switchPage={switchPage} /> : null,
         login: <Login switchPage={switchPage} />,
+        offlineform: <OfflineForm switchPage={switchPage} />,
         odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
     };
 

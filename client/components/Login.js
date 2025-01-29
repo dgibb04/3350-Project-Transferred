@@ -17,9 +17,14 @@ export default function Login({ switchPage }) {
                 secureTextEntry
             />
             <Button title="Login" onPress={() => alert('Logged In!')} />
+            <div style={s.horizontalMenu}>
             <TouchableOpacity onPress={() => switchPage('Home')} style={s.backButton}>
                 <Text style={s.backButtonText}>Back to Home</Text>
             </TouchableOpacity>
+            <TouchableOpacity onPress={() => switchPage('OfflineForm')} style={s.backButton}>
+                <Text style={s.backButtonText}>Log Data Offline</Text>
+            </TouchableOpacity>
+            </div>
         </View>
     );
 }
