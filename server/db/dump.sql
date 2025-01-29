@@ -25,127 +25,72 @@ SET default_table_access_method = heap;
 --
 
 CREATE TABLE public.administrator (
-    adminid integer NOT NULL,
     username character varying(50) NOT NULL,
-    password character varying(255) NOT NULL
+    password character varying(255) NOT NULL,
+    email character varying(255) NOT NULL
 );
 
 
 ALTER TABLE public.administrator OWNER TO postgres;
 
 --
--- Name: administrator_adminid_seq; Type: SEQUENCE; Schema: public; Owner: postgres
---
-
-CREATE SEQUENCE public.administrator_adminid_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE public.administrator_adminid_seq OWNER TO postgres;
-
---
--- Name: administrator_adminid_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
---
-
-ALTER SEQUENCE public.administrator_adminid_seq OWNED BY public.administrator.adminid;
-
-
---
 -- Name: dataanalyst; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.dataanalyst (
-    analystid integer NOT NULL,
     username character varying(50) NOT NULL,
     password character varying(255) NOT NULL,
-    speciality character varying(100)
+    speciality character varying(100),
+    email character varying(255) NOT NULL
 );
 
 
 ALTER TABLE public.dataanalyst OWNER TO postgres;
 
 --
--- Name: dataanalyst_analystid_seq; Type: SEQUENCE; Schema: public; Owner: postgres
---
-
-CREATE SEQUENCE public.dataanalyst_analystid_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE public.dataanalyst_analystid_seq OWNER TO postgres;
-
---
--- Name: dataanalyst_analystid_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
---
-
-ALTER SEQUENCE public.dataanalyst_analystid_seq OWNED BY public.dataanalyst.analystid;
-
-
---
 -- Name: healthcareworker; Type: TABLE; Schema: public; Owner: postgres
 --
 
 CREATE TABLE public.healthcareworker (
-    workerid integer NOT NULL,
     username character varying(50) NOT NULL,
     password character varying(255) NOT NULL,
-    department character varying(100)
+    department character varying(100),
+    email character varying(255) NOT NULL
 );
 
 
 ALTER TABLE public.healthcareworker OWNER TO postgres;
 
 --
--- Name: healthcareworker_workerid_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Data for Name: administrator; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public.healthcareworker_workerid_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
-ALTER SEQUENCE public.healthcareworker_workerid_seq OWNER TO postgres;
-
---
--- Name: healthcareworker_workerid_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
---
-
-ALTER SEQUENCE public.healthcareworker_workerid_seq OWNED BY public.healthcareworker.workerid;
+COPY public.administrator (username, password, email) FROM stdin;
+\.
 
 
 --
--- Name: administrator adminid; Type: DEFAULT; Schema: public; Owner: postgres
+-- Data for Name: dataanalyst; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.administrator ALTER COLUMN adminid SET DEFAULT nextval('public.administrator_adminid_seq'::regclass);
-
-
---
--- Name: dataanalyst analystid; Type: DEFAULT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.dataanalyst ALTER COLUMN analystid SET DEFAULT nextval('public.dataanalyst_analystid_seq'::regclass);
+COPY public.dataanalyst (username, password, speciality, email) FROM stdin;
+\.
 
 
 --
--- Name: healthcareworker workerid; Type: DEFAULT; Schema: public; Owner: postgres
+-- Data for Name: healthcareworker; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.healthcareworker ALTER COLUMN workerid SET DEFAULT nextval('public.healthcareworker_workerid_seq'::regclass);
+COPY public.healthcareworker (username, password, department, email) FROM stdin;
+\.
+
+
+--
+-- Name: administrator administrator_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.administrator
+    ADD CONSTRAINT administrator_email_key UNIQUE (email);
 
 
 --
@@ -153,7 +98,7 @@ ALTER TABLE ONLY public.healthcareworker ALTER COLUMN workerid SET DEFAULT nextv
 --
 
 ALTER TABLE ONLY public.administrator
-    ADD CONSTRAINT administrator_pkey PRIMARY KEY (adminid);
+    ADD CONSTRAINT administrator_pkey PRIMARY KEY (username);
 
 
 --
@@ -165,11 +110,19 @@ ALTER TABLE ONLY public.administrator
 
 
 --
+-- Name: dataanalyst dataanalyst_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dataanalyst
+    ADD CONSTRAINT dataanalyst_email_key UNIQUE (email);
+
+
+--
 -- Name: dataanalyst dataanalyst_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.dataanalyst
-    ADD CONSTRAINT dataanalyst_pkey PRIMARY KEY (analystid);
+    ADD CONSTRAINT dataanalyst_pkey PRIMARY KEY (username);
 
 
 --
@@ -181,11 +134,19 @@ ALTER TABLE ONLY public.dataanalyst
 
 
 --
+-- Name: healthcareworker healthcareworker_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.healthcareworker
+    ADD CONSTRAINT healthcareworker_email_key UNIQUE (email);
+
+
+--
 -- Name: healthcareworker healthcareworker_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.healthcareworker
-    ADD CONSTRAINT healthcareworker_pkey PRIMARY KEY (workerid);
+    ADD CONSTRAINT healthcareworker_pkey PRIMARY KEY (username);
 
 
 --
