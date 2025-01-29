@@ -2,8 +2,8 @@ const { Strategy, ExtractJwt } = require("passport-jwt");
 const { findAdministratorByUsername } = require("../models/Administator");
 const { findDataAnalystByUsername } = require("../models/DataAnalyst");
 const {
-  findHealthcareProfessionalByUsername,
-} = require("../models/HealthcareProfessional");
+  findHealthcareWorkerByUsername,
+} = require("../models/HealthcareWorker");
 require("dotenv").config();
 
 const options = {
@@ -22,9 +22,9 @@ module.exports = (passport) => {
         if (user) return done(null, { ...user, role: "Administrator" });
 
         // Check HealthcareProfessional table
-        user = await findHealthcareProfessionalByUsername(jwt_payload.username);
+        user = await findHealthcareWorkerByUsername(jwt_payload.username);
         if (user)
-          return done(null, { ...user, role: "HealthcareProfessional" });
+          return done(null, { ...user, role: "HealthcareWorker" });
 
         // Check DataAnalyst table
         user = await findDataAnalystByUsername(jwt_payload.username);

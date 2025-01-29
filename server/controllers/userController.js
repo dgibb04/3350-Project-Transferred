@@ -5,9 +5,9 @@ const {
   createAdministrator,
 } = require("../models/Administator");
 const {
-  findHealthcareProfessionalByUsername,
-  createHealthcareProfessional,
-} = require("../models/HealthcareProfessional");
+  findHealthcareWorkerByUsername,
+  createHealthcareWorker,
+} = require("../models/HealthcareWorker");
 const {
   findDataAnalystByUsername,
   createDataAnalyst,
@@ -23,7 +23,7 @@ const registerUser = async (req, res) => {
     if (role === "Administrator") {
       user = await createAdministrator(username, hashedPassword);
     } else if (role === "HealthcareWorker") {
-      user = await createHealthcareProfessional(username, hashedPassword);
+      user = await createHealthcareWorker(username, hashedPassword);
     } else if (role === "DataAnalyst") {
       user = await createDataAnalyst(username, hashedPassword);
     } else {
@@ -53,8 +53,8 @@ const loginUser = async (req, res) => {
     if (user) role = "Administrator";
 
     if (!user) {
-      user = await findHealthcareProfessionalByUsername(username);
-      if (user) role = "HealthcareProfessional";
+      user = await findHealthcareWorkerByUsername(username);
+      if (user) role = "HealthcareWorker";
     }
 
     if (!user) {
