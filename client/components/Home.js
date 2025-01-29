@@ -12,6 +12,8 @@ export default function Home({ switchPage }) {
       <Button title="Logout" onPress={handleLogout} />
       <Button title="Register" onPress={() => switchPage("Register")} />
       <Button title="Use offline" onPress={() => switchPage("ODash")} />
+      <Button title="Go to Patient History" onPress={() => switchPage("patientvisits")}/>
     </View>
   );
 }
+
