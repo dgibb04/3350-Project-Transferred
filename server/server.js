@@ -12,14 +12,11 @@ app.use(express.json());
 app.use(passport.initialize());
 
 // Routes
-app.get("/", (req, res) => {
-  res.sendStatus(200);
-});
 
-app.use('/auth', authRouter);
+app.use('/api/auth', authRouter);
 
 // Protected routes
-app.get('/admin', authorizeRole(['Administrator']), (req, res) => {
+app.get('/api/admin', authorizeRole(['Administrator']), (req, res) => {
     res.status(200).json({ message: 'Welcome Administrator!' });
 });
 
