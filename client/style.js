@@ -44,8 +44,9 @@ module.exports = StyleSheet.create({
     },
     horizontalMenu: {
         display: 'flex',
-        justifyContent: 'center',
-        gap: '20px',
+        justifyContent: 'space-around',
+        flexDirection: 'row',
+        width: '100%',
     },
 });
 

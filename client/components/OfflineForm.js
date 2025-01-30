@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 const s = require('../style');
 
 export default function OfflineForm({ switchPage }) {
-    const [patientID, setPatientID] = useState('');
+    const [healthCardNumber, setHealthCardNumber] = useState('');
     const [selectedDate, setSelectedDate] = useState(null);
 
     const handleDateChange = (event, newDate) => {
@@ -40,10 +40,10 @@ export default function OfflineForm({ switchPage }) {
         />
     );
 
-    const saveFormData = async (healthCardNum, appointmentDate, formData) => {
+    const saveFormData = async (formData) => {
         try {
-            const formattedDate = appointmentDate.toISOString().split('T')[0];
-            const fileName = `${healthCardNum}_${formattedDate}.json`;
+            const formattedDate = selectedDate.toISOString().split('T')[0];
+            const fileName = `${healthCardNumber}_${formattedDate}.json`;
 
             await AsyncStorage.setItem(fileName, JSON.stringify(formData));
             console.log(`Form data saved as ${fileName}`);
@@ -53,30 +53,37 @@ export default function OfflineForm({ switchPage }) {
       };
 
       const handleFormSubmission = async () => {
-        if (!patientID || !selectedDate) {
+        if (!healthCardNumber || !selectedDate) {
             alert("Please enter both health card number and appointment date.");
             return;
         }
 
         const formData = {
-            patientID,
+            healthCardNumber,
             selectedDate,
             // Add other form fields here when added
         };
 
-        await saveFormData(patientID, selectedDate, formData);
+        await saveFormData(formData);
 
         alert("Form saved locally.");
-        setPatientID('');  // Reset patient ID input
+        setHealthCardNumber('');  // Reset health card input
         setSelectedDate(null); // Reset date picker
     };
 
     return (
         <View style={s.container}>
+
             <Text style={s.title}>Offline Data Entry Form</Text>
-            <TouchableOpacity onPress={() => switchPage('Login')}>
-                <Text style={s.backButtonText}>Back to Login</Text>
-            </TouchableOpacity>
+
+            <View style={s.horizontalMenu}>
+                <TouchableOpacity onPress={() => switchPage('Login')}>
+                    <Text style={s.backButtonText}>Back to Login</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => switchPage('ManageForms')}> 
+                    <Text style={s.backButtonText}>Delete Local Forms</Text>
+                </TouchableOpacity>
+            </View>
 
 
             <View style={{ padding: 20 }}>
@@ -85,8 +92,8 @@ export default function OfflineForm({ switchPage }) {
                 <TextInput
                     style={{ borderWidth: 1, marginBottom: 10, padding: 8 }}
                     placeholder="Enter Health Card Number"
-                    value={patientID}
-                    onChangeText={setPatientID}
+                    value={healthCardNumber}
+                    onChangeText={setHealthCardNumber}
                 />
 
                 <Text>Date of Appointment:</Text>
@@ -99,7 +106,7 @@ export default function OfflineForm({ switchPage }) {
                 </TouchableOpacity>
 
                 <View style={{ marginTop: 20 }}>
-                <Button title="Submit" onPress={handleFormSubmission} />
+                    <Button title="Submit" onPress={handleFormSubmission} />
                 </View>
           
             </View>

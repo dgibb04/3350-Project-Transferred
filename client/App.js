@@ -7,6 +7,7 @@ import Home from "./components/Home";
 import Login from "./components/Login";
 import ODash from "./components/ODash";
 import OfflineForm from "./components/OfflineForm";
+import ManageForms from "./components/ManageForms"
 import PatientHistory from "./components/PatientHistory";
 import { useAuth, AuthProvider } from "./contexts/AuthContext";
 import AdminPanel from "./components/AdminPanel";
@@ -30,7 +31,7 @@ function AppContent() {
     // check authentication and redirect if needed
     useEffect(() => {
         // Redirect to login if not authenticated and trying to access protected pages
-        if (!isAuthenticated && currentPage !== "login" && currentPage !== "offlineform") {
+        if (!isAuthenticated && currentPage !== "login" && currentPage !== "offlineform" && currentPage !== "manageforms") {
             setCurrentPage("login");
             if (Platform.OS === "web") {
                 window.history.pushState({}, "", "/login");
@@ -84,6 +85,7 @@ function AppContent() {
     login: <Login switchPage={switchPage} />,
     odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
     offlineform: <OfflineForm switchPage={switchPage} />,
+    manageforms: <ManageForms switchPage={switchPage} />,
     patienthistory: <PatientHistory switchPage={switchPage} />,
     admin: <AdminPanel switchPage={switchPage} />,
   };
