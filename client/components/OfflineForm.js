@@ -2,19 +2,12 @@ import React, { useState } from 'react';
 import { Platform, Text, View, Button, TouchableOpacity, TextInput } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import ReactDatePicker from 'react-datepicker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import 'react-datepicker/dist/react-datepicker.css';
 const s = require('../style');
 
-let DatePickerComponent;
-
-if (Platform.OS === 'web') {
-  DatePickerComponent = require('react-datepicker').default;
-} else {
-  DatePickerComponent = require('@react-native-community/datetimepicker').default;
-}
-
 export default function OfflineForm({ switchPage }) {
-    const [patientID, setPatientID] = useState('');
+    const [healthCardNumber, setHealthCardNumber] = useState('');
     const [selectedDate, setSelectedDate] = useState(null);
 
     const handleDateChange = (event, newDate) => {
@@ -46,12 +39,51 @@ export default function OfflineForm({ switchPage }) {
             }}
         />
     );
+
+    const saveFormData = async (formData) => {
+        try {
+            const formattedDate = selectedDate.toISOString().split('T')[0];
+            const fileName = `${healthCardNumber}_${formattedDate}.json`;
+
+            await AsyncStorage.setItem(fileName, JSON.stringify(formData));
+            console.log(`Form data saved as ${fileName}`);
+        } catch (error) {
+            console.error("Error saving form data:", error);
+        }
+      };
+
+      const handleFormSubmission = async () => {
+        if (!healthCardNumber || !selectedDate) {
+            alert("Please enter both health card number and appointment date.");
+            return;
+        }
+
+        const formData = {
+            healthCardNumber,
+            selectedDate,
+            // Add other form fields here when added
+        };
+
+        await saveFormData(formData);
+
+        alert("Form saved locally.");
+        setHealthCardNumber('');  // Reset health card input
+        setSelectedDate(null); // Reset date picker
+    };
+
     return (
         <View style={s.container}>
+
             <Text style={s.title}>Offline Data Entry Form</Text>
-            <TouchableOpacity onPress={() => switchPage('Login')}>
-                <Text style={s.backButtonText}>Back to Login</Text>
-            </TouchableOpacity>
+
+            <View style={s.horizontalMenu}>
+                <TouchableOpacity onPress={() => switchPage('Login')}>
+                    <Text style={s.backButtonText}>Back to Login</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => switchPage('ManageForms')}> 
+                    <Text style={s.backButtonText}>Delete Local Forms</Text>
+                </TouchableOpacity>
+            </View>
 
 
             <View style={{ padding: 20 }}>
@@ -60,8 +92,8 @@ export default function OfflineForm({ switchPage }) {
                 <TextInput
                     style={{ borderWidth: 1, marginBottom: 10, padding: 8 }}
                     placeholder="Enter Health Card Number"
-                    value={patientID}
-                    onChangeText={setPatientID}
+                    value={healthCardNumber}
+                    onChangeText={setHealthCardNumber}
                 />
 
                 <Text>Date of Appointment:</Text>
@@ -73,9 +105,10 @@ export default function OfflineForm({ switchPage }) {
                     <Text style={s.backButtonText}>Set Current Date</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={s.backButton} onPress={() => {/* handle form submission */}}>
-                    <Button title="Submit"></Button>
-                </TouchableOpacity>            
+                <View style={{ marginTop: 20 }}>
+                    <Button title="Submit" onPress={handleFormSubmission} />
+                </View>
+          
             </View>
         </View>
         
