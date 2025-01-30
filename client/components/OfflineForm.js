@@ -2,16 +2,9 @@ import React, { useState } from 'react';
 import { Platform, Text, View, Button, TouchableOpacity, TextInput } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import ReactDatePicker from 'react-datepicker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import 'react-datepicker/dist/react-datepicker.css';
 const s = require('../style');
-
-let DatePickerComponent;
-
-if (Platform.OS === 'web') {
-  DatePickerComponent = require('react-datepicker').default;
-} else {
-  DatePickerComponent = require('@react-native-community/datetimepicker').default;
-}
 
 export default function OfflineForm({ switchPage }) {
     const [patientID, setPatientID] = useState('');
@@ -46,6 +39,38 @@ export default function OfflineForm({ switchPage }) {
             }}
         />
     );
+
+    const saveFormData = async (healthCardNum, appointmentDate, formData) => {
+        try {
+            const formattedDate = appointmentDate.toISOString().split('T')[0];
+            const fileName = `${healthCardNum}_${formattedDate}.json`;
+
+            await AsyncStorage.setItem(fileName, JSON.stringify(formData));
+            console.log(`Form data saved as ${fileName}`);
+        } catch (error) {
+            console.error("Error saving form data:", error);
+        }
+      };
+
+      const handleFormSubmission = async () => {
+        if (!patientID || !selectedDate) {
+            alert("Please enter both health card number and appointment date.");
+            return;
+        }
+
+        const formData = {
+            patientID,
+            selectedDate,
+            // Add other form fields here when added
+        };
+
+        await saveFormData(patientID, selectedDate, formData);
+
+        alert("Form saved locally.");
+        setPatientID('');  // Reset patient ID input
+        setSelectedDate(null); // Reset date picker
+    };
+
     return (
         <View style={s.container}>
             <Text style={s.title}>Offline Data Entry Form</Text>
@@ -73,9 +98,10 @@ export default function OfflineForm({ switchPage }) {
                     <Text style={s.backButtonText}>Set Current Date</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={s.backButton} onPress={() => {/* handle form submission */}}>
-                    <Button title="Submit"></Button>
-                </TouchableOpacity>            
+                <View style={{ marginTop: 20 }}>
+                <Button title="Submit" onPress={handleFormSubmission} />
+                </View>
+          
             </View>
         </View>
         
