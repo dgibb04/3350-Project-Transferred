@@ -10,6 +10,7 @@ import OfflineForm from "./components/OfflineForm";
 import ManageForms from "./components/ManageForms"
 import PatientHistory from "./components/PatientHistory";
 import { useAuth, AuthProvider } from "./contexts/AuthContext";
+import PatientList from "./components/PatientList";
 import AdminPanel from "./components/AdminPanel";
 
 const s = require("./style");
@@ -27,6 +28,7 @@ function AppContent() {
         }
         return "home";
     });
+
     
     // check authentication and redirect if needed
     useEffect(() => {
@@ -38,7 +40,7 @@ function AppContent() {
             }
         }
     }, [isAuthenticated, currentPage]);
-
+    
     
     // Listen to browser navigation events on web
     useEffect(() => {
@@ -86,6 +88,7 @@ function AppContent() {
     odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
     offlineform: <OfflineForm switchPage={switchPage} />,
     manageforms: <ManageForms switchPage={switchPage} />,
+    patientlist: <PatientList switchPage={switchPage} />,
     patienthistory: <PatientHistory switchPage={switchPage} />,
     admin: <AdminPanel switchPage={switchPage} />,
   };
