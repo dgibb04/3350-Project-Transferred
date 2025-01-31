@@ -1,8 +1,6 @@
-import {
-  getAdministrators,
-  createAdministrator,
-  deleteAdministrator,
-} from "../models/Administator";
+const {
+  getAdministrators, createAdministrator, deleteAdministrator: deleteAdmin,
+} = require("../models/Administator");
 
 const getAllAdministrators = async (req, res, next) => {
   try {
@@ -31,7 +29,7 @@ const deleteAdministrator = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const deletedAdmin = await deleteAdministrator(id);
+    const deletedAdmin = await deleteAdmin(id);
     if (!deletedAdmin) {
       return res.status(404).json({ message: "Administrator not found" });
     }
@@ -43,4 +41,6 @@ const deleteAdministrator = async (req, res, next) => {
   }
 };
 
-module.exports = { getAllAdministrators, registerAdministrator, deleteAdministrator }
+module.exports = { getAllAdministrators, registerAdministrator, deleteAdministrator };
+
+module.exports = { getAllAdministrators, registerAdministrator, deleteAdministrator };
