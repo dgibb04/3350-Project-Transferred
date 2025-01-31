@@ -4,7 +4,7 @@ import {
   deleteAdministrator,
 } from "../models/Administator";
 
-export const getAllAdministrators = async (req, res, next) => {
+const getAllAdministrators = async (req, res, next) => {
   try {
     const administrators = await getAdministrators();
     return res.status(200).json({ administrators });
@@ -13,7 +13,7 @@ export const getAllAdministrators = async (req, res, next) => {
   }
 };
 
-export const registerAdministrator = async (req, res, next) => {
+const registerAdministrator = async (req, res, next) => {
   const { username, password } = req.body;
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -27,7 +27,7 @@ export const registerAdministrator = async (req, res, next) => {
   }
 };
 
-export const deleteAdministrator = async (req, res, next) => {
+const deleteAdministrator = async (req, res, next) => {
   try {
     const { id } = req.params;
 
@@ -42,3 +42,5 @@ export const deleteAdministrator = async (req, res, next) => {
     return next(err);
   }
 };
+
+module.exports = { getAllAdministrators, registerAdministrator, deleteAdministrator }
