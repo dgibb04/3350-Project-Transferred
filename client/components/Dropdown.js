@@ -1,14 +1,11 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 
-const Dropdown = () => {
-  const [selected, setSelected] = useState("User Role");
+const Dropdown = ({ options, selected, onValueChange }) => {
   const [open, setOpen] = useState(false)
 
-  const options = ["Administrator", "Healthcare Worker", "Data Analyst"];
-
   const handleSelect = (option) => {
-    setSelected(option);
+    onValueChange(option);
     setOpen(false);
   }
 

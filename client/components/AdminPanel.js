@@ -19,6 +19,7 @@ export default function AdminPanel() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [role, setRole] = useState("User Role");
 
   // Fetch users from the API on component mount
   useEffect(() => {
@@ -134,7 +135,11 @@ export default function AdminPanel() {
         value={confirmPassword}
         onChangeText={setConfirmPassword}
       />
-      <Dropdown/>
+      <Dropdown
+        options={["Administrator", "Healthcare Worker", "Data Analyst"]}
+        selected={role}
+        onValueChange={setRole}
+      />
       <Button title="Create User" onPress={handleCreateUser} />
 
       {/* Users List */}
