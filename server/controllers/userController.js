@@ -78,4 +78,8 @@ const loginUser = async (req, res) => {
   }
 };
 
+const registerUser = async (req, res) => {
+  return res.status(200).json({message: "Not implemented yet"});
+}
+
 module.exports = { registerUser, loginUser };
