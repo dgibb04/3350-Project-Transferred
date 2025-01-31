@@ -42,6 +42,12 @@ module.exports = StyleSheet.create({
         color: '#007bff',
         fontSize: 16,
     },
+    horizontalMenu: {
+        display: 'flex',
+        justifyContent: 'space-around',
+        flexDirection: 'row',
+        width: '100%',
+    },
 });
 
 // Example of how to use these:

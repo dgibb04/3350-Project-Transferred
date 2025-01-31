@@ -6,11 +6,14 @@ import { Platform, View, SafeAreaView, Text, Button } from "react-native";
 import Home from "./components/Home";
 import Login from "./components/Login";
 import ODash from "./components/ODash";
+import OfflineForm from "./components/OfflineForm";
+import ManageForms from "./components/ManageForms"
 import PatientHistory from "./components/PatientHistory";
 import { useAuth, AuthProvider } from "./contexts/AuthContext";
 import PatientList from "./components/PatientList";
+import AdminPanel from "./components/AdminPanel";
 
-const s = require('./style');
+const s = require("./style");
 
 function AppContent() {
     const { isAuthenticated } = useAuth();
@@ -30,7 +33,7 @@ function AppContent() {
     // check authentication and redirect if needed
     useEffect(() => {
         // Redirect to login if not authenticated and trying to access protected pages
-        if (!isAuthenticated && currentPage !== "login") {
+        if (!isAuthenticated && currentPage !== "login" && currentPage !== "offlineform" && currentPage !== "manageforms") {
             setCurrentPage("login");
             if (Platform.OS === "web") {
                 window.history.pushState({}, "", "/login");
@@ -78,50 +81,47 @@ function AppContent() {
         }
     };
 
-    // Map the pages to the component to display
-    const pages = {
-        home: isAuthenticated ? <Home switchPage={switchPage} /> : null,
-        login: <Login switchPage={switchPage} />,
-        odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
-        patientlist: <PatientList switchPage={switchPage} />,
-        patienthistory:<PatientHistory switchPage={switchPage}/>,
-    };
+  // Map the pages to the component to display
+  const pages = {
+    home: isAuthenticated ? <Home switchPage={switchPage} /> : null,
+    login: <Login switchPage={switchPage} />,
+    odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
+    offlineform: <OfflineForm switchPage={switchPage} />,
+    manageforms: <ManageForms switchPage={switchPage} />,
+    patientlist: <PatientList switchPage={switchPage} />,
+    patienthistory: <PatientHistory switchPage={switchPage} />,
+    admin: <AdminPanel switchPage={switchPage} />,
+  };
 
-    // Fall back html if no component for the requested page is found
-    let fallback = (
-        <View>
-            <Text>404 - Page Not Found</Text>
-            <Button title="Home" onClick={() => switchPage('home')}>Go to Home</Button>
-        </View>
-    );
+  // Fall back html if no component for the requested page is found
+  let fallback = (
+    <View>
+      <Text>404 - Page Not Found</Text>
+      <Button title="Home" onClick={() => switchPage("home")}>
+        Go to Home
+      </Button>
+    </View>
+  );
 
-    // Stores the page to render or the fallback if the page dne
-    let render = pages[currentPage] ? pages[currentPage] : fallback;
+  // Stores the page to render or the fallback if the page dne
+  let render = pages[currentPage] ? pages[currentPage] : fallback;
 
-    // Renders the highest level parent component based on the platform
-    if (Platform.OS === 'web' || Platform.OS === 'android') {
-        // Returns a view with a safe area for web
-        return (
-            <View style={s.safeAreaContainer}>
-                {render}
-            </View>
-        );
-    } else {
-        // Returns a view with safe area for ios
-        return (
-            <SafeAreaView style={s.container}>
-                {render}
-            </SafeAreaView>
-        );
-    }
+  // Renders the highest level parent component based on the platform
+  if (Platform.OS === "web" || Platform.OS === "android") {
+    // Returns a view with a safe area for web
+    return <View style={s.safeAreaContainer}>{render}</View>;
+  } else {
+    // Returns a view with safe area for ios
+    return <SafeAreaView style={s.container}>{render}</SafeAreaView>;
+  }
 }
 
 export default function App() {
-    return (
-        <AuthProvider>
-            <AppContent />
-        </AuthProvider>
-    );
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
 }
 
 // Example of component specific styles - use them with:     <View style={styles.container}></View>

@@ -1,8 +1,12 @@
 const express = require("express");
 const authRouter = require("./routes/auth");
+const adminRouter = require("./routes/adminRouter");
+const dataAnalystRouter = require("./routes/dataAnalystRouter");
+const healthWorkerRouter = require("./routes/healthWorkerRouter");
 const { authorizeRole } = require("./middlewares/authMiddleware");
-const passport = require('passport')
+const passport = require("passport");
 const port = 5000;
+const cors = require("cors");
 
 require("./config/passport")(passport);
 require("dotenv").config();
@@ -11,16 +15,19 @@ const app = express();
 app.use(express.json());
 app.use(passport.initialize());
 
+const corsOptions = {
+  origin: ["http://localhost:8081"], // Adjust this to match your frontend's URL
+  credentials: true, // Allow cookies if needed
+};
+
+// Enable CORS for React Native requests only
+app.use(cors(corsOptions));
+
 // Routes
-app.get("/", (req, res) => {
-  res.sendStatus(200);
-});
 
-app.use('/auth', authRouter);
-
-// Protected routes
-app.get('/admin', authorizeRole(['Administrator']), (req, res) => {
-    res.status(200).json({ message: 'Welcome Administrator!' });
-});
+app.use("/api/auth", authRouter);
+app.use("/api/admin", adminRouter);
+app.use("/api/data-analyst", dataAnalystRouter);
+app.use("/api/health-worker", healthWorkerRouter);
 
 app.listen(port, () => console.log(`Server has started on port:${port}`));
