@@ -1,10 +1,8 @@
-import {
-  getHealthcareWorkers,
-  createHealthcareWorker,
-  deleteHealthcareWorker,
-} from "../models/HealthcareWorker";
+const {
+  getHealthcareWorkers, createHealthcareWorker, deleteHealthcareWorker: deleteHW,
+} = require("../models/HealthcareWorker");
 
-export const getAllHealthcareWorkers = async (req, res, next) => {
+const getAllHealthcareWorkers = async (req, res, next) => {
   try {
     const healthcareWorkers = await getHealthcareWorkers();
     return res.status(200).json({ healthcareWorkers });
@@ -13,7 +11,7 @@ export const getAllHealthcareWorkers = async (req, res, next) => {
   }
 };
 
-export const registerHealthcareWorker = async (req, res, next) => {
+const registerHealthcareWorker = async (req, res, next) => {
   const { username, password } = req.body;
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -27,11 +25,11 @@ export const registerHealthcareWorker = async (req, res, next) => {
   }
 };
 
-export const deleteHealthcareWorker = async (req, res, next) => {
+const deleteHealthcareWorker = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    const deletedHealthcareWorker = await deleteHealthcareWorker(id);
+    const deletedHealthcareWorker = await deleteHW(id);
     if (!deletedHealthcareWorker) {
       return res.status(404).json({ message: "HealthcareWorker not found" });
     }
@@ -45,3 +43,5 @@ export const deleteHealthcareWorker = async (req, res, next) => {
     return next(err);
   }
 };
+
+module.exports = { getAllHealthcareWorkers, registerHealthcareWorker, deleteHealthcareWorker }
