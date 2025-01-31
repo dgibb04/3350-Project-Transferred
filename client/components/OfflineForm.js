@@ -10,10 +10,15 @@ export default function OfflineForm({ switchPage }) {
     const [healthCardNumber, setHealthCardNumber] = useState('');
     const [selectedDate, setSelectedDate] = useState(null);
 
+    // Logic to initialize date picker properly on android
+    const [showDatePicker, setShowDatePicker] = useState(
+        (Platform.OS !== 'web' && Platform.OS !== 'ios') ? false : true);
+
     const handleDateChange = (event, newDate) => {
         if (newDate) {
             setSelectedDate(newDate);
         }
+        if (Platform.OS === 'android') setShowDatePicker(false);
     };
 
     const renderNativeDatePicker = () => (
@@ -22,6 +27,14 @@ export default function OfflineForm({ switchPage }) {
             mode="date"
             display="default"
             onChange={handleDateChange}
+        />
+    );
+
+    // Render android date picker through a button to manage bugs
+    const renderDateButton = () => (
+        <Button
+            title="Select Date"
+            onPress={() => setShowDatePicker(true)}
         />
     );
 
@@ -96,10 +109,11 @@ export default function OfflineForm({ switchPage }) {
                     onChangeText={setHealthCardNumber}
                 />
 
-                <Text>Date of Appointment:</Text>
+                <Text>Date of Appointment: { selectedDate ? selectedDate.toISOString().split('T')[0] : 'not set' } </Text>
 
                 {Platform.OS === 'web' && renderWebDatePicker()}
-                {Platform.OS !== 'web' && renderNativeDatePicker()}
+                {Platform.OS !== 'web' && Platform.OS !== 'ios' && renderDateButton()}
+                {showDatePicker && Platform.OS !== 'web' && renderNativeDatePicker()}
 
                 <TouchableOpacity onPress={() => setSelectedDate(new Date())}>
                     <Text style={s.backButtonText}>Set Current Date</Text>
