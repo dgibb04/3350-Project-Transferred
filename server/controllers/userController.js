@@ -64,6 +64,8 @@ const loginUser = async (req, res) => {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
+      console.log(user.password)
+      console.log(password)
       return res.status(401).json({ message: "Invalid credentials" });
     }
 

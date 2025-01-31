@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { API_URL } from "../util/config"; // Adjust based on your project structure
+import Dropdown from "./Dropdown";
 
 export default function AdminPanel() {
   const [users, setUsers] = useState([]);
@@ -133,6 +134,7 @@ export default function AdminPanel() {
         value={confirmPassword}
         onChangeText={setConfirmPassword}
       />
+      <Dropdown/>
       <Button title="Create User" onPress={handleCreateUser} />
 
       {/* Users List */}
