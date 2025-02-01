@@ -7,8 +7,11 @@ import {
     Button,
     Platform,
     Alert,
+    TouchableOpacity,
 } from "react-native";
 import { useState } from 'react';
+
+const s = require('../style');
 
 const initialFormData = {
     fullName: "",
@@ -548,9 +551,12 @@ export default function RegistrationForm() {
             {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
 
 
-
-            <Button title="Submit" onPress={handleSubmit} />
-            <Button title="Reset Form" onPress={handleReset} />
+            <TouchableOpacity onPress={handleSubmit}>
+                <Text style={s.normalButton}>Submit Form</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleReset}>
+                <Text style={s.normalButton}>Reset Form</Text>
+            </TouchableOpacity>
         </ScrollView >
     )
 }
