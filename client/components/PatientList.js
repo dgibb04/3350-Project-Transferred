@@ -57,6 +57,12 @@ const PatientList = ({ switchPage }) => {
             >
                 <Text style={styles.clearButtonText}>Clear Saved Patient Data</Text>
             </TouchableOpacity>
+            <TouchableOpacity
+                style={styles.homeButton}
+                onPress={() => switchPage('home')}
+            >
+                <Text style={styles.clearButtonText}>Home</Text>
+            </TouchableOpacity>
         </View>
     );
 };
@@ -94,6 +100,13 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: "bold",
     },
+    homeButton: {
+        padding: 16,
+        backgroundColor: "#1895c7",
+        borderRadius: 8,
+        alignItems: "center",
+        marginTop: 20,
+    }
 });
 
 export default PatientList;

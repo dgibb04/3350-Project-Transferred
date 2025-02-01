@@ -48,6 +48,27 @@ module.exports = StyleSheet.create({
         flexDirection: 'row',
         width: '100%',
     },
+    normalButton: {
+        padding: 16,
+        backgroundColor: "#1895c7",
+        borderRadius: 8,
+        alignItems: "center",
+        marginTop: 20,
+        color: '#ffffff',
+        textAlign: 'center',
+        fontSize: 16,
+        fontWeight: "bold",
+    },
+    clearButton: {
+        padding: 16,
+        backgroundColor: "#ff4444",
+        borderRadius: 8,
+        alignItems: "center",
+        marginTop: 20,
+        color: "#ffffff",
+        fontSize: 16,
+        fontWeight: "bold",
+    },
 });
 
 // Example of how to use these:
