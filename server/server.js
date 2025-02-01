@@ -3,6 +3,7 @@ const authRouter = require("./routes/auth");
 const adminRouter = require("./routes/adminRouter");
 const dataAnalystRouter = require("./routes/dataAnalystRouter");
 const healthWorkerRouter = require("./routes/healthWorkerRouter");
+const userRouter = require("./routes/userRouter");
 const { authorizeRole } = require("./middlewares/authMiddleware");
 const passport = require("passport");
 const port = 5000;
@@ -29,5 +30,6 @@ app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/data-analyst", dataAnalystRouter);
 app.use("/api/health-worker", healthWorkerRouter);
+app.use("/api/users", userRouter);
 
 app.listen(port, () => console.log(`Server has started on port:${port}`));

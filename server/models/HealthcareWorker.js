@@ -14,7 +14,7 @@ const createHealthcareWorker = async (username, hashedPassword, email) => {
 };
 
 const getHealthcareWorkers = async () => {
-  const query = "SELECT id, username, email FROM HealthcareWorker";
+  const query = "SELECT username, email FROM HealthcareWorker";
   const result = await pool.query(query);
   return result.rows;
 };

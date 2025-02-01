@@ -6,15 +6,15 @@ const findAdministratorByUsername = async (username) => {
   return result.rows[0];
 };
 
-const createAdministrator = async (username, hashedPassword) => {
+const createAdministrator = async (username, hashedPassword, email) => {
   const query =
-    "INSERT INTO Administrator (username, password) VALUES ($1, $2)";
-  const result = await pool.query(query, [username, hashedPassword]);
+    "INSERT INTO Administrator (username, password, email) VALUES ($1, $2, $3)";
+  const result = await pool.query(query, [username, hashedPassword, email]);
   return result.rows[0];
 };
 
 const getAdministrators = async () => {
-  const query = "SELECT id, username, email FROM Administrator";
+  const query = "SELECT username, email FROM Administrator";
   const result = await pool.query(query);
   return result.rows;
 };

@@ -10,6 +10,35 @@ const {
   findDataAnalystByUsername,
 } = require("../models/DataAnalyst");
 
+// Getters for each type of user
+const {
+  getAllAdministrators,
+} = require("./adminController");
+const {
+  getAllHealthcareWorkers,
+} = require("./healthWorkerController");
+const {
+  getAllDataAnalysts,
+} = require("./dataAnalystController");
+
+const getAllUsers = async (req, res, next) => {
+  try {
+    const [Administators, healthcareWorkers, dataAnalysts] = await Promise.all([
+      getAllAdministrators(req, res, next, true), // Passing true to return raw data
+      getAllHealthcareWorkers(req, res, next, true),
+      getAllDataAnalysts(req, res, next, true),
+    ]);
+
+    return res.status(200).json({
+      administators,
+      healthcareWorkers,
+      dataAnalysts,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // MOVED INTO SEPARATE CONTROLLERS
 // const registerUser = async (req, res) => {
 //   const { username, password, role } = req.body;
@@ -84,4 +113,4 @@ const registerUser = async (req, res) => {
   return res.status(200).json({message: "Not implemented yet"});
 }
 
-module.exports = { registerUser, loginUser };
+module.exports = { registerUser, loginUser, getAllUsers };

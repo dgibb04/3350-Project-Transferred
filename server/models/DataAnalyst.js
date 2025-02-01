@@ -14,7 +14,7 @@ const createDataAnalyst = async (username, hashedPassword) => {
 };
 
 const getDataAnalysts = async () => {
-  const query = "SELECT id, username, email FROM DataAnalyst";
+  const query = "SELECT username, email FROM DataAnalyst";
   const result = await pool.query(query);
   return result.rows;
 };

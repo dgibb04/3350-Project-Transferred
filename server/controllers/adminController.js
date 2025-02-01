@@ -1,6 +1,7 @@
 const {
   getAdministrators, createAdministrator, deleteAdministrator: deleteAdmin,
 } = require("../models/Administator");
+const bcrypt = require('bcryptjs');
 
 const getAllAdministrators = async (req, res, next) => {
   try {
@@ -12,15 +13,15 @@ const getAllAdministrators = async (req, res, next) => {
 };
 
 const registerAdministrator = async (req, res, next) => {
-  const { username, password } = req.body;
+  const { username, password, email } = req.body;
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await createAdministrator(username, hashedPassword);
+    const user = await createAdministrator(username, hashedPassword, email);
 
     res
       .status(201)
       .json({ message: "Adminstrator registered successfully", user });
-  } catch (error) {
+  } catch (err) {
     return next(err);
   }
 };
