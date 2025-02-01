@@ -1,6 +1,7 @@
 const {
   getHealthcareWorkers, createHealthcareWorker, deleteHealthcareWorker: deleteHW,
 } = require("../models/HealthcareWorker");
+const bcrypt = require('bcryptjs')
 
 const getAllHealthcareWorkers = async (req, res, next) => {
   try {
@@ -12,16 +13,16 @@ const getAllHealthcareWorkers = async (req, res, next) => {
 };
 
 const registerHealthcareWorker = async (req, res, next) => {
-  const { username, password } = req.body;
+  const { username, password, email } = req.body;
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await createHealthcareWorker(username, hashedPassword);
+    const user = await createHealthcareWorker(username, hashedPassword, email);
 
     res
       .status(201)
       .json({ message: "HealthcareWorker registered successfully", user });
   } catch (error) {
-    return next(err);
+    return next(error);
   }
 };
 

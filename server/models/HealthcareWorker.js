@@ -6,10 +6,10 @@ const findHealthcareWorkerByUsername = async (username) => {
   return result.rows[0];
 };
 
-const createHealthcareWorker = async (username, hashedPassword) => {
+const createHealthcareWorker = async (username, hashedPassword, email) => {
   const query =
-    "INSERT INTO HealthcareWorker (username, password) VALUES ($1, $2) RETURNING *";
-  const result = await pool.query(query, [username, hashedPassword]);
+    "INSERT INTO HealthcareWorker (username, password, email) VALUES ($1, $2, $3) RETURNING *";
+  const result = await pool.query(query, [username, hashedPassword, email]);
   return result.rows[0];
 };
 

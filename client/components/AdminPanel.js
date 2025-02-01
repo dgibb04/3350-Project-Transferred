@@ -20,6 +20,7 @@ export default function AdminPanel() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [role, setRole] = useState("User Role");
+  const token = localStorage.getItem('token')
 
   // Fetch users from the API on component mount
   useEffect(() => {
@@ -36,6 +37,19 @@ export default function AdminPanel() {
     }
   };
 
+  const getRoleEndpoint = (role) => {
+    switch(role) {
+      case "Administrator":
+        return "admin";
+      case "Healthcare Worker":
+        return "health-worker";
+      case "Data Analyst":
+        return "data-analyst"
+      default:
+        return "users"; // fallback
+    }
+  }
+
   const handleCreateUser = async () => {
     setError("");
 
@@ -48,10 +62,14 @@ export default function AdminPanel() {
       return;
     }
 
+    const roleEndpoint = getRoleEndpoint(role);
+
     try {
-      const response = await fetch(`${API_URL}/users`, {
+      const response = await fetch(`${API_URL}/api/${roleEndpoint}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
         body: JSON.stringify({ username, email, password }),
       });
 
