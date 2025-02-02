@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { API_URL } from "../util/config"; // Adjust based on your project structure
+import Dropdown from "./Dropdown";
 
 export default function AdminPanel() {
   const [users, setUsers] = useState([]);
@@ -18,6 +19,8 @@ export default function AdminPanel() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [role, setRole] = useState("User Role");
+  const token = localStorage.getItem('token')
 
   // Fetch users from the API on component mount
   useEffect(() => {
@@ -26,13 +29,31 @@ export default function AdminPanel() {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch(`${API_URL}/users`);
+      console.log(`${API_URL}/api/users`)
+      const response = await fetch(`${API_URL}/api/users`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
       const data = await response.json();
       setUsers(data);
     } catch (error) {
       console.error("Error fetching users:", error);
     }
   };
+
+  const getRoleEndpoint = (role) => {
+    switch(role) {
+      case "Administrator":
+        return "admin";
+      case "Healthcare Worker":
+        return "health-worker";
+      case "Data Analyst":
+        return "data-analyst"
+      default:
+        return "users"; // fallback
+    }
+  }
 
   const handleCreateUser = async () => {
     setError("");
@@ -46,10 +67,14 @@ export default function AdminPanel() {
       return;
     }
 
+    const roleEndpoint = getRoleEndpoint(role);
+
     try {
-      const response = await fetch(`${API_URL}/users`, {
+      const response = await fetch(`${API_URL}/api/${roleEndpoint}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
         body: JSON.stringify({ username, email, password }),
       });
 
@@ -132,6 +157,11 @@ export default function AdminPanel() {
         secureTextEntry
         value={confirmPassword}
         onChangeText={setConfirmPassword}
+      />
+      <Dropdown
+        options={["Administrator", "Healthcare Worker", "Data Analyst"]}
+        selected={role}
+        onValueChange={setRole}
       />
       <Button title="Create User" onPress={handleCreateUser} />
 

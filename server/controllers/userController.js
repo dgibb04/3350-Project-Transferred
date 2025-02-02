@@ -2,13 +2,34 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const {
   findAdministratorByUsername,
+  getAdministrators
 } = require("../models/Administator");
 const {
   findHealthcareWorkerByUsername,
+  getHealthcareWorkers
 } = require("../models/HealthcareWorker");
 const {
   findDataAnalystByUsername,
+  getDataAnalysts
 } = require("../models/DataAnalyst");
+
+// Getters for each type of user
+
+const getAllUsers = async (req, res, next) => {
+  try {
+    const administators = await getAdministrators();
+    const healthcareWorkers = await getHealthcareWorkers();
+    const dataAnalysts = await getDataAnalysts();
+
+    return res.status(200).json({
+      administators,
+      healthcareWorkers,
+      dataAnalysts,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // MOVED INTO SEPARATE CONTROLLERS
 // const registerUser = async (req, res) => {
@@ -64,6 +85,8 @@ const loginUser = async (req, res) => {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
+      console.log(user.password)
+      console.log(password)
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
@@ -82,4 +105,4 @@ const registerUser = async (req, res) => {
   return res.status(200).json({message: "Not implemented yet"});
 }
 
-module.exports = { registerUser, loginUser };
+module.exports = { registerUser, loginUser, getAllUsers };

@@ -1,6 +1,7 @@
 const {
   getDataAnalysts, createDataAnalyst, deleteDataAnalyst: deleteDA,
 } = require("../models/DataAnalyst");
+const bcrypt = require('bcryptjs')
 
 const getAllDataAnalysts = async (req, res, next) => {
   try {
@@ -12,15 +13,15 @@ const getAllDataAnalysts = async (req, res, next) => {
 };
 
 const registerDataAnalyst = async (req, res, next) => {
-  const { username, password } = req.body;
+  const { username, password, email} = req.body;
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await createDataAnalyst(username, hashedPassword);
+    const user = await createDataAnalyst(username, hashedPassword, email);
 
     res
       .status(201)
       .json({ message: "DataAnalyst registered successfully", user });
-  } catch (error) {
+  } catch (err) {
     return next(err);
   }
 };
