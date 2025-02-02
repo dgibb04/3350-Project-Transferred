@@ -2,32 +2,24 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const {
   findAdministratorByUsername,
+  getAdministrators
 } = require("../models/Administator");
 const {
   findHealthcareWorkerByUsername,
+  getHealthcareWorkers
 } = require("../models/HealthcareWorker");
 const {
   findDataAnalystByUsername,
+  getDataAnalysts
 } = require("../models/DataAnalyst");
 
 // Getters for each type of user
-const {
-  getAllAdministrators,
-} = require("./adminController");
-const {
-  getAllHealthcareWorkers,
-} = require("./healthWorkerController");
-const {
-  getAllDataAnalysts,
-} = require("./dataAnalystController");
 
 const getAllUsers = async (req, res, next) => {
   try {
-    const [Administators, healthcareWorkers, dataAnalysts] = await Promise.all([
-      getAllAdministrators(req, res, next, true), // Passing true to return raw data
-      getAllHealthcareWorkers(req, res, next, true),
-      getAllDataAnalysts(req, res, next, true),
-    ]);
+    const administators = await getAdministrators();
+    const healthcareWorkers = await getHealthcareWorkers();
+    const dataAnalysts = await getDataAnalysts();
 
     return res.status(200).json({
       administators,
