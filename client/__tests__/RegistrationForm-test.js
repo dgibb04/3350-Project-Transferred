@@ -3,22 +3,31 @@ import { render, fireEvent } from '@testing-library/react-native';
 import RegistrationForm from '../components/RegistrationForm';
 
 describe('RegistrationForm', () => {
-    it('should display text and handle button press', () => {
-      const mockPress = jest.fn();
-      const { getByText } = render(<RegistrationForm onPress={mockPress} />);
-      
-      // Test if the text is rendered
-      expect(getByText('Demographic Informatuion')).toBeTruthy();
-      
-      // Test button press
-      //const button = getByText('Back');
-      //fireEvent.press(button);
-      //expect(mockPress).toHaveBeenCalled();
-    });
-  });
+    it('should display all registration fields', () => {
+        const mockPress = jest.fn();
+        const { getByText } = render(<RegistrationForm onPress={mockPress} />);
 
-/*
-it('works', () => {
-    expect(1).toBe(1);
-  });
-  */
+        // Test if each heading is rendered
+        expect(getByText('Demographic Information')).toBeTruthy();
+
+        expect(getByText('Emergency Contact')).toBeTruthy();
+
+        expect(getByText('Insurance')).toBeTruthy();
+
+        expect(getByText('Eye Health')).toBeTruthy();
+
+        expect(getByText('General Health')).toBeTruthy();
+
+        // Test button press
+        //const button = getByText('Back');
+        //fireEvent.press(button);
+        //expect(mockPress).toHaveBeenCalled();
+    });
+    
+    it('should default commonly false fields to false', () => {
+        const { getByTestId } = render(<RegistrationForm />);
+        
+        const glassesInput = getByTestId('glasses-input');
+        expect(glassesInput.props.value).toBe('false'); // Ensure the default value is 'false'
+    });
+});
