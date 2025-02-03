@@ -25,6 +25,7 @@ export default function OfflineForm({ switchPage }) {
 
     const renderNativeDatePicker = () => (
         <DateTimePicker
+            testID="datetimepicker"
             value={selectedDate || new Date()}
             mode="date"
             display="default"
