@@ -60,10 +60,12 @@ export default function Login({ switchPage }) {
         value={password}
         onChangeText={setPassword}
       />
-      <Button title="Login" onPress={handleSubmit} />
+      <TouchableOpacity onPress={handleSubmit}>
+        <Text style={s.normalButton}>Login</Text>
+      </TouchableOpacity>
       <Text>{error}</Text>
-      <TouchableOpacity onPress={() => switchPage('OfflineForm')} style={s.backButton}>
-        <Text style={s.backButtonText}>Log Data Offline</Text>
+      <TouchableOpacity onPress={() => switchPage('OfflineForm')}>
+        <Text style={s.normalButton}>Log Data Offline</Text>
       </TouchableOpacity>
     </View>
   );

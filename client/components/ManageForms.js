@@ -101,10 +101,10 @@ export default function ManageForms({ switchPage }) {
         />
             <View style={s.horizontalMenu}>
                 <TouchableOpacity onPress={() => switchPage('OfflineForm')}>
-                    <Text style={s.backButtonText}>Back to Form</Text>
+                    <Text style={s.normalButton}>Back to Form</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={deleteAll}>
-                    <Text style={{fontSize: 16, color: 'red'}}>Delete All</Text>
+                    <Text style={s.clearButton}>Delete All</Text>
                 </TouchableOpacity>
             </View>
         </View>

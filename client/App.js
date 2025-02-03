@@ -33,7 +33,7 @@ function AppContent() {
     // check authentication and redirect if needed
     useEffect(() => {
         // Redirect to login if not authenticated and trying to access protected pages
-        if (!isAuthenticated && currentPage !== "login" && currentPage !== "offlineform" && currentPage !== "manageforms") {
+        if (!isAuthenticated && currentPage !== "login" && currentPage !== "offlineform" && currentPage !== "manageforms" && currentPage !== 'odash') {
             setCurrentPage("login");
             if (Platform.OS === "web") {
                 window.history.pushState({}, "", "/login");
@@ -85,7 +85,7 @@ function AppContent() {
   const pages = {
     home: isAuthenticated ? <Home switchPage={switchPage} /> : null,
     login: <Login switchPage={switchPage} />,
-    odash: isAuthenticated ? <ODash switchPage={switchPage} /> : null,
+    odash: <ODash switchPage={switchPage} />,
     offlineform: <OfflineForm switchPage={switchPage} />,
     manageforms: <ManageForms switchPage={switchPage} />,
     patientlist: <PatientList switchPage={switchPage} />,
