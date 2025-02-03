@@ -33,3 +33,5 @@ app.use("/api/health-worker", healthWorkerRouter);
 app.use("/api/users", userRouter);
 
 app.listen(port, () => console.log(`Server has started on port:${port}`));
+
+module.exports = app;

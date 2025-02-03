@@ -8,7 +8,7 @@ const findAdministratorByUsername = async (username) => {
 
 const createAdministrator = async (username, hashedPassword, email) => {
   const query =
-    "INSERT INTO Administrator (username, password, email) VALUES ($1, $2, $3)";
+    "INSERT INTO Administrator (username, password, email) VALUES ($1, $2, $3) RETURNING *";
   const result = await pool.query(query, [username, hashedPassword, email]);
   return result.rows[0];
 };

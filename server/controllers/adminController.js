@@ -14,13 +14,21 @@ const getAllAdministrators = async (req, res, next) => {
 
 const registerAdministrator = async (req, res, next) => {
   const { username, password, email } = req.body;
+
+  // Validation
+
+  if (!username || !password || !email || username.trim() === "" || email.trim() === "" || password.trim() === "") {
+    return res.status(400).json({ message: "All fields are required." });
+  }
+
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await createAdministrator(username, hashedPassword, email);
 
+    console.log(user)
     res
       .status(201)
-      .json({ message: "Adminstrator registered successfully", user });
+      .json({ message: "Administrator registered successfully", user });
   } catch (err) {
     return next(err);
   }
