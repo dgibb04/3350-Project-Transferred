@@ -15,18 +15,18 @@ const PatientHistory = ({ switchPage, patientId, patientName }) => {
   const [filteredVisits, setFilteredVisits] = useState([]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-
+  const [expandedVisit, setExpandedVisit] = useState(null);
     // Mock data for visits
     const mockVisits = {
         1: [
-            { id: "v1", date: "2023-04-10", reason: "Blood Test" },
-            { id: "v2", date: "2023-01-15", reason: "Routine Checkup" },
+            { id: "v1", date: "2023-04-10", reason: "Blood Test", details: { labResults: "Normal", medications: "None", diagnoses: "Healthy" } },
+            { id: "v2", date: "2023-01-15", reason: "Routine Checkup", details: { labResults: "Pending", medications: "Vitamin D", diagnoses: "Deficiency" } },
         ],
         2: [
-            { id: "v3", date: "2023-03-20", reason: "Follow-Up" },
+            { id: "v3", date: "2023-03-20", reason: "Follow-Up", details: { labResults: "Improved", medications: "Antibiotics", diagnoses: "Infection Cleared" } },
         ],
         3: [
-            { id: "v4", date: "2023-05-01", reason: "X-Ray" },
+            { id: "v4", date: "2023-05-01", reason: "X-Ray", details: { labResults: "Clear", medications: "None", diagnoses: "No Issues" } },
         ],
     };
 
@@ -149,10 +149,21 @@ const PatientHistory = ({ switchPage, patientId, patientName }) => {
                 data={filteredVisits}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
-                    <View style={styles.visitCard}>
+                    <TouchableOpacity
+                        style={styles.visitCard}
+                        onPress={() => setExpandedVisit(expandedVisit === item.id ? null : item.id)}
+                    >
                         <Text>Date: {item.date}</Text>
                         <Text>Reason: {item.reason}</Text>
-                    </View>
+
+                        {expandedVisit === item.id && (
+                            <>
+                                <Text>Lab Results: {item.details.labResults}</Text>
+                                <Text>Medications: {item.details.medications}</Text>
+                                <Text>Diagnoses: {item.details.diagnoses}</Text>
+                            </>
+                        )}
+                    </TouchableOpacity>
                 )}
             />
 
