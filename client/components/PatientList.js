@@ -59,9 +59,9 @@ const PatientList = ({ switchPage }) => {
             </TouchableOpacity>
             <TouchableOpacity
                 style={styles.homeButton}
-                onPress={() => switchPage('home')}
+                onPress={() => switchPage('healthprodash')}
             >
-                <Text style={styles.clearButtonText}>Home</Text>
+                <Text style={styles.clearButtonText}>Back</Text>
             </TouchableOpacity>
         </View>
     );
