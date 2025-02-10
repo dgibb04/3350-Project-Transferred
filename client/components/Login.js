@@ -31,7 +31,7 @@ export default function Login({ switchPage }) {
       // login success
       if (response.ok) {
         await handleLogin(data.token);
-        switchPage("Home");
+        switchPage("healthprodash");
       } else {
         //login fail
         setError(data.message || "Login failed. Please try again.");
@@ -64,8 +64,8 @@ export default function Login({ switchPage }) {
         <Text style={s.normalButton}>Login</Text>
       </TouchableOpacity>
       <Text>{error}</Text>
-      <TouchableOpacity onPress={() => switchPage('OfflineForm')}>
-        <Text style={s.normalButton}>Log Data Offline</Text>
+      <TouchableOpacity onPress={() => switchPage('offlinedashboard')}>
+        <Text style={s.normalButton}>Use Application Offline</Text>
       </TouchableOpacity>
     </View>
   );

@@ -53,11 +53,11 @@ module.exports = StyleSheet.create({
         backgroundColor: "#1895c7",
         borderRadius: 8,
         alignItems: "center",
-        marginTop: 20,
         color: '#ffffff',
         textAlign: 'center',
         fontSize: 16,
         fontWeight: "bold",
+        margin: 5,
     },
     clearButton: {
         padding: 16,
@@ -67,6 +67,15 @@ module.exports = StyleSheet.create({
         marginTop: 20,
         color: "#ffffff",
         fontSize: 16,
+        fontWeight: "bold",
+    },
+    scrollContainer: {
+        flex: 1,
+        padding: 16,
+        backgroundColor: "#f9f9f9",
+    },
+    heading: {
+        fontSize: 20,
         fontWeight: "bold",
     },
 });
