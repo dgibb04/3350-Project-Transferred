@@ -40,8 +40,8 @@
 - Exit PostgreSQL shell: \q
 4. Navigate to directory containing dump.sql file (group-project-se3350-group-50/server/db)
 5. Run the following command to import the schema:
-- psql -U <username> -d <database_name> -f dump.sql
-- Replace <username> and <database_name> accordingly.
+- psql -U <user_name> -d <database_name> -f dump.sql
+- Replace <user_name> and <database_name> accordingly.
 6. Verify the schema was imported correctly by logging into PostgreSQL and running the following commands:
 - \c <database_name>
 - \dt
