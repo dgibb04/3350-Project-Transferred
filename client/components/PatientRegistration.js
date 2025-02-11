@@ -14,6 +14,7 @@ import { useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
+import {Picker} from '@react-native-picker/picker';
 
 const s = require('../style');
 import { useAuth } from "../contexts/AuthContext";
@@ -111,6 +112,18 @@ const questions = {
         type: 'phone'
     }, // character varying(255)
 }
+
+// Selection / picker example:
+/*
+    pickerTest: {
+        val: '',
+        initialVal: '',
+        questionText: 'Test',
+        required: false,
+        type: 'picker',
+        items: ['Op1', 'Op2', 'Op3']
+    }
+*/
 
 const getInitialData = () => {
     let initialData = {}
@@ -283,6 +296,11 @@ export default function PatientRegistration({ switchPage }) {
                 console.log("Data submitted!")
                 // Send data to server or to local storage based on login state (auth)
                 
+                
+                // Clear all data in the form
+                setFormData(getInitialData());
+                setErrors([]);
+                
             }
         }
     }
@@ -350,6 +368,20 @@ export default function PatientRegistration({ switchPage }) {
         }
     }
     
+    const renderPicker = (question) => {
+        if (questions[question].type !== 'picker') return null;
+        if (questions[question].items.length <= 0) return null;
+        return (
+            <Picker
+                selectedValue={formData[question]}
+                onValueChange={(itemValue, itemIndex) =>
+                    handleChange(question, itemValue)
+                }>
+                {questions[question].items.map((item, i) => <Picker.Item key={i} label={item} value={item} />)}
+            </Picker>
+        );
+    }
+    
     return (
         <ScrollView
             style={s.scrollContainer}
@@ -382,6 +414,8 @@ export default function PatientRegistration({ switchPage }) {
                                 )
                             } else if (questions[question].type == 'date') {
                                 return renderDatePicker(question);
+                            } else if (questions[question].type == 'picker') {
+                                return renderPicker(question);
                             }
                         })()}
                     </View>
