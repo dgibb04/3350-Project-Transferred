@@ -16,6 +16,81 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
+--
+-- Name: contact_lens_frequency; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.contact_lens_frequency AS ENUM (
+    'daily',
+    'non-daily'
+);
+
+
+ALTER TYPE public.contact_lens_frequency OWNER TO postgres;
+
+--
+-- Name: discharge_type; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.discharge_type AS ENUM (
+    'clear',
+    'sticky'
+);
+
+
+ALTER TYPE public.discharge_type OWNER TO postgres;
+
+--
+-- Name: duration_weeks; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.duration_weeks AS ENUM (
+    '<1',
+    '1-4',
+    '4+'
+);
+
+
+ALTER TYPE public.duration_weeks OWNER TO postgres;
+
+--
+-- Name: duration_years; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.duration_years AS ENUM (
+    '<2',
+    '2-5',
+    '5+'
+);
+
+
+ALTER TYPE public.duration_years OWNER TO postgres;
+
+--
+-- Name: eye_side; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.eye_side AS ENUM (
+    'left',
+    'right',
+    'both'
+);
+
+
+ALTER TYPE public.eye_side OWNER TO postgres;
+
+--
+-- Name: onset; Type: TYPE; Schema: public; Owner: postgres
+--
+
+CREATE TYPE public.onset AS ENUM (
+    'sudden',
+    'gradual'
+);
+
+
+ALTER TYPE public.onset OWNER TO postgres;
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -27,11 +102,26 @@ SET default_table_access_method = heap;
 CREATE TABLE public.administrator (
     username character varying(50) NOT NULL,
     password character varying(255) NOT NULL,
-    email character varying(255) NOT NULL
+    email character varying(255) NOT NULL,
+    createdat timestamp without time zone DEFAULT CURRENT_TIMESTAMP
 );
 
 
 ALTER TABLE public.administrator OWNER TO postgres;
+
+--
+-- Name: campworker; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.campworker (
+    campid integer NOT NULL,
+    worker character varying(50) NOT NULL,
+    createdat timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    expiresat date
+);
+
+
+ALTER TABLE public.campworker OWNER TO postgres;
 
 --
 -- Name: dataanalyst; Type: TABLE; Schema: public; Owner: postgres
@@ -41,7 +131,8 @@ CREATE TABLE public.dataanalyst (
     username character varying(50) NOT NULL,
     password character varying(255) NOT NULL,
     speciality character varying(100),
-    email character varying(255) NOT NULL
+    email character varying(255) NOT NULL,
+    createdat timestamp without time zone DEFAULT CURRENT_TIMESTAMP
 );
 
 
@@ -55,7 +146,8 @@ CREATE TABLE public.healthcamp (
     campid integer NOT NULL,
     village character varying(255) NOT NULL,
     latitude numeric NOT NULL,
-    longitude numeric NOT NULL
+    longitude numeric NOT NULL,
+    createdat timestamp without time zone DEFAULT CURRENT_TIMESTAMP
 );
 
 
@@ -91,7 +183,8 @@ CREATE TABLE public.healthcareworker (
     username character varying(50) NOT NULL,
     password character varying(255) NOT NULL,
     department character varying(100),
-    email character varying(255) NOT NULL
+    email character varying(255) NOT NULL,
+    createdat timestamp without time zone DEFAULT CURRENT_TIMESTAMP
 );
 
 
@@ -115,7 +208,8 @@ CREATE TABLE public.patient (
     email character varying(255),
     gender character varying(50),
     relativecontactname character varying(255),
-    relativecontactphone character varying(255)
+    relativecontactphone character varying(255),
+    createdat timestamp without time zone DEFAULT CURRENT_TIMESTAMP
 );
 
 
@@ -126,43 +220,74 @@ ALTER TABLE public.patient OWNER TO postgres;
 --
 
 CREATE TABLE public.questionnaireresponse (
-    questionnaireid integer NOT NULL,
+    questionnaireresponseid integer NOT NULL,
     patient character varying(50) NOT NULL,
     submittedby character varying(50) NOT NULL,
-    glasses boolean,
-    glassesduration integer,
-    lasteyeexam date,
-    symptoms text,
-    eyehealthhistory text,
-    eyesurgeries text,
-    computerusage numeric,
-    familyeyehealthhistory text,
-    sunglasses boolean,
-    chronicconditions text,
-    medications text,
-    medicationallergies text,
-    environmentalallergies text,
-    otherallergies text,
-    tobacco boolean,
-    tobaccodetails text,
-    alcohol boolean,
-    alcoholdetails text,
-    exercise boolean,
-    exercisedetails text,
-    weightchanges text,
-    sleepissues text,
-    cardiovascularhistory text,
-    headaches boolean
+    lossofvision boolean NOT NULL,
+    eyewithloss public.eye_side,
+    lossofvisiononset public.onset,
+    lossofvisionpain boolean,
+    lossofvisionduration public.duration_years,
+    redness boolean NOT NULL,
+    eyewithredness public.eye_side,
+    rednessonset public.onset,
+    rednesspain boolean,
+    rednessduration public.duration_weeks,
+    watering boolean NOT NULL,
+    eyewithwatering public.eye_side,
+    wateringonset public.onset,
+    wateringpain boolean,
+    wateringduration public.duration_weeks,
+    wateringdischarge public.discharge_type,
+    itching boolean NOT NULL,
+    eyewithitching public.eye_side,
+    itchingduration public.duration_weeks,
+    pain boolean NOT NULL,
+    eyewithpain public.eye_side,
+    painonset public.onset,
+    painduration public.duration_weeks,
+    hypertension boolean NOT NULL,
+    diabetesmellitus boolean NOT NULL,
+    heartdiseaes boolean NOT NULL,
+    dropallergy boolean NOT NULL,
+    tabletallergy boolean NOT NULL,
+    seasonalallergy boolean NOT NULL,
+    contactlenses boolean NOT NULL,
+    contactlensesduration integer,
+    contactlensesfrequency public.contact_lens_frequency,
+    cataractorinjurty boolean NOT NULL,
+    retinallasers boolean NOT NULL,
+    createdat timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT questionnaireresponse_check CHECK (((lossofvision = true) OR (eyewithloss IS NULL))),
+    CONSTRAINT questionnaireresponse_check1 CHECK (((lossofvision = true) OR (lossofvisiononset IS NULL))),
+    CONSTRAINT questionnaireresponse_check10 CHECK (((watering = true) OR (wateringpain IS NULL))),
+    CONSTRAINT questionnaireresponse_check11 CHECK (((watering = true) OR (wateringduration IS NULL))),
+    CONSTRAINT questionnaireresponse_check12 CHECK (((watering = true) OR (wateringdischarge IS NULL))),
+    CONSTRAINT questionnaireresponse_check13 CHECK (((itching = true) OR (eyewithitching IS NULL))),
+    CONSTRAINT questionnaireresponse_check14 CHECK (((itching = true) OR (itchingduration IS NULL))),
+    CONSTRAINT questionnaireresponse_check15 CHECK (((pain = true) OR (eyewithpain IS NULL))),
+    CONSTRAINT questionnaireresponse_check16 CHECK (((pain = true) OR (painonset IS NULL))),
+    CONSTRAINT questionnaireresponse_check17 CHECK (((pain = true) OR (painduration IS NULL))),
+    CONSTRAINT questionnaireresponse_check18 CHECK (((contactlenses = true) OR (contactlensesduration IS NULL))),
+    CONSTRAINT questionnaireresponse_check19 CHECK (((contactlenses = true) OR (contactlensesfrequency IS NULL))),
+    CONSTRAINT questionnaireresponse_check2 CHECK (((lossofvision = true) OR (lossofvisionpain IS NULL))),
+    CONSTRAINT questionnaireresponse_check3 CHECK (((lossofvision = true) OR (lossofvisionduration IS NULL))),
+    CONSTRAINT questionnaireresponse_check4 CHECK (((redness = true) OR (eyewithredness IS NULL))),
+    CONSTRAINT questionnaireresponse_check5 CHECK (((redness = true) OR (rednessonset IS NULL))),
+    CONSTRAINT questionnaireresponse_check6 CHECK (((redness = true) OR (rednesspain IS NULL))),
+    CONSTRAINT questionnaireresponse_check7 CHECK (((redness = true) OR (rednessduration IS NULL))),
+    CONSTRAINT questionnaireresponse_check8 CHECK (((watering = true) OR (eyewithwatering IS NULL))),
+    CONSTRAINT questionnaireresponse_check9 CHECK (((watering = true) OR (wateringonset IS NULL)))
 );
 
 
 ALTER TABLE public.questionnaireresponse OWNER TO postgres;
 
 --
--- Name: questionnaireresponse_questionnaireid_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+-- Name: questionnaireresponse_questionnaireresponseid_seq; Type: SEQUENCE; Schema: public; Owner: postgres
 --
 
-CREATE SEQUENCE public.questionnaireresponse_questionnaireid_seq
+CREATE SEQUENCE public.questionnaireresponse_questionnaireresponseid_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
@@ -171,13 +296,13 @@ CREATE SEQUENCE public.questionnaireresponse_questionnaireid_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.questionnaireresponse_questionnaireid_seq OWNER TO postgres;
+ALTER SEQUENCE public.questionnaireresponse_questionnaireresponseid_seq OWNER TO postgres;
 
 --
--- Name: questionnaireresponse_questionnaireid_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+-- Name: questionnaireresponse_questionnaireresponseid_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
 
-ALTER SEQUENCE public.questionnaireresponse_questionnaireid_seq OWNED BY public.questionnaireresponse.questionnaireid;
+ALTER SEQUENCE public.questionnaireresponse_questionnaireresponseid_seq OWNED BY public.questionnaireresponse.questionnaireresponseid;
 
 
 --
@@ -188,21 +313,29 @@ ALTER TABLE ONLY public.healthcamp ALTER COLUMN campid SET DEFAULT nextval('publ
 
 
 --
--- Name: questionnaireresponse questionnaireid; Type: DEFAULT; Schema: public; Owner: postgres
+-- Name: questionnaireresponse questionnaireresponseid; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
-ALTER TABLE ONLY public.questionnaireresponse ALTER COLUMN questionnaireid SET DEFAULT nextval('public.questionnaireresponse_questionnaireid_seq'::regclass);
+ALTER TABLE ONLY public.questionnaireresponse ALTER COLUMN questionnaireresponseid SET DEFAULT nextval('public.questionnaireresponse_questionnaireresponseid_seq'::regclass);
 
 
 --
 -- Data for Name: administrator; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.administrator (username, password, email) FROM stdin;
-admin	$2y$10$IyFkSlqNzZarsHBPQnd2Euv6twXdWRjjMaiW6ayOYUYAKTbJkJYy6	admin@admin.com
-boy	$2a$10$9Qev1l4061AHASpW.n3Mruuhb7beRaVIKd8JjIlVlsPEXX2zYR5P6	boy@gmail.com
-2	$2a$10$N3085ZLyjwlzyhoXtfL/GeCs7C23CvUZ1gby/ZHWEur2URVAYxH2q	harrison@gmail.com
-newAdmin7	$2a$10$4fLRiI204bGY249/hPvgO.yqkoS9xg3E3fzUmQRTUnULVoFbPmaBy	newAdmin7@example.com
+COPY public.administrator (username, password, email, createdat) FROM stdin;
+admin	$2y$10$IyFkSlqNzZarsHBPQnd2Euv6twXdWRjjMaiW6ayOYUYAKTbJkJYy6	admin@admin.com	2025-02-11 16:21:20.115234
+boy	$2a$10$9Qev1l4061AHASpW.n3Mruuhb7beRaVIKd8JjIlVlsPEXX2zYR5P6	boy@gmail.com	2025-02-11 16:21:20.115234
+2	$2a$10$N3085ZLyjwlzyhoXtfL/GeCs7C23CvUZ1gby/ZHWEur2URVAYxH2q	harrison@gmail.com	2025-02-11 16:21:20.115234
+newAdmin7	$2a$10$4fLRiI204bGY249/hPvgO.yqkoS9xg3E3fzUmQRTUnULVoFbPmaBy	newAdmin7@example.com	2025-02-11 16:21:20.115234
+\.
+
+
+--
+-- Data for Name: campworker; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.campworker (campid, worker, createdat, expiresat) FROM stdin;
 \.
 
 
@@ -210,11 +343,11 @@ newAdmin7	$2a$10$4fLRiI204bGY249/hPvgO.yqkoS9xg3E3fzUmQRTUnULVoFbPmaBy	newAdmin7
 -- Data for Name: dataanalyst; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.dataanalyst (username, password, speciality, email) FROM stdin;
-d	$2a$10$XAUa2HjsFG4twb7if0CWVOYUj/NFVoRIcLTEcyXxzkVnpScmu6/FG	\N	d@gmail.com
-	$2a$10$LvJL3mhsZ7kNS6JJ4I/aXOFMehfRXU7UztuwBRCUMcGDedSEuV7Oa	\N	harrison@gmail.com
-2	$2a$10$hTNhMuplr7czI9XBGF./2udpRp9tSYMxpygLAh64yEn2EIduAB/4u	\N	harriso2n@gmail.com
-newDataAnalyst7	$2a$10$eVzUH31YQ4aK58a5tOgFre/pJvqYC8UmWAjgJEc/vq3CPXbuvY3Ki	\N	dataAnalyst7@example.com
+COPY public.dataanalyst (username, password, speciality, email, createdat) FROM stdin;
+d	$2a$10$XAUa2HjsFG4twb7if0CWVOYUj/NFVoRIcLTEcyXxzkVnpScmu6/FG	\N	d@gmail.com	2025-02-11 16:22:23.387748
+	$2a$10$LvJL3mhsZ7kNS6JJ4I/aXOFMehfRXU7UztuwBRCUMcGDedSEuV7Oa	\N	harrison@gmail.com	2025-02-11 16:22:23.387748
+2	$2a$10$hTNhMuplr7czI9XBGF./2udpRp9tSYMxpygLAh64yEn2EIduAB/4u	\N	harriso2n@gmail.com	2025-02-11 16:22:23.387748
+newDataAnalyst7	$2a$10$eVzUH31YQ4aK58a5tOgFre/pJvqYC8UmWAjgJEc/vq3CPXbuvY3Ki	\N	dataAnalyst7@example.com	2025-02-11 16:22:23.387748
 \.
 
 
@@ -222,7 +355,7 @@ newDataAnalyst7	$2a$10$eVzUH31YQ4aK58a5tOgFre/pJvqYC8UmWAjgJEc/vq3CPXbuvY3Ki	\N	
 -- Data for Name: healthcamp; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.healthcamp (campid, village, latitude, longitude) FROM stdin;
+COPY public.healthcamp (campid, village, latitude, longitude, createdat) FROM stdin;
 \.
 
 
@@ -230,12 +363,12 @@ COPY public.healthcamp (campid, village, latitude, longitude) FROM stdin;
 -- Data for Name: healthcareworker; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.healthcareworker (username, password, department, email) FROM stdin;
-harrison	$2a$10$U23TEWihiy2.A8/rvwoV3OzXTvtFyOiVQcrq6H4mz6bbQtpFrDRRS	\N	harrison@gmail.com
-ha	$2a$10$uv3EC0U/kpyb2f4G9/CBK.1FieyuQtJF1.p2cL0TpFK2cWL5XLBVS	\N	ha@gmail.co
-admin	$2a$10$.fiqX8qrCW54VAHyumFwGu18d8j8R7.ySyJkG9PycXWXDWESptU1a	\N	admin@gmail.com
-harrisonb	$2a$10$to9U.AOYs5IDt5pwVsaLmek/TfR0P.ljF/LlB1tvxtHPnNdbaW5my	\N	harrisonb@example.com
-newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N	healthWorker7@example.com
+COPY public.healthcareworker (username, password, department, email, createdat) FROM stdin;
+harrison	$2a$10$U23TEWihiy2.A8/rvwoV3OzXTvtFyOiVQcrq6H4mz6bbQtpFrDRRS	\N	harrison@gmail.com	2025-02-11 16:23:09.984283
+ha	$2a$10$uv3EC0U/kpyb2f4G9/CBK.1FieyuQtJF1.p2cL0TpFK2cWL5XLBVS	\N	ha@gmail.co	2025-02-11 16:23:09.984283
+admin	$2a$10$.fiqX8qrCW54VAHyumFwGu18d8j8R7.ySyJkG9PycXWXDWESptU1a	\N	admin@gmail.com	2025-02-11 16:23:09.984283
+harrisonb	$2a$10$to9U.AOYs5IDt5pwVsaLmek/TfR0P.ljF/LlB1tvxtHPnNdbaW5my	\N	harrisonb@example.com	2025-02-11 16:23:09.984283
+newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N	healthWorker7@example.com	2025-02-11 16:23:09.984283
 \.
 
 
@@ -243,7 +376,7 @@ newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N
 -- Data for Name: patient; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.patient (registeredby, healthcardno, fullname, language, homelocation, dateofbirth, height, weight, healthcamp, phonenumber, email, gender, relativecontactname, relativecontactphone) FROM stdin;
+COPY public.patient (registeredby, healthcardno, fullname, language, homelocation, dateofbirth, height, weight, healthcamp, phonenumber, email, gender, relativecontactname, relativecontactphone, createdat) FROM stdin;
 \.
 
 
@@ -251,7 +384,7 @@ COPY public.patient (registeredby, healthcardno, fullname, language, homelocatio
 -- Data for Name: questionnaireresponse; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.questionnaireresponse (questionnaireid, patient, submittedby, glasses, glassesduration, lasteyeexam, symptoms, eyehealthhistory, eyesurgeries, computerusage, familyeyehealthhistory, sunglasses, chronicconditions, medications, medicationallergies, environmentalallergies, otherallergies, tobacco, tobaccodetails, alcohol, alcoholdetails, exercise, exercisedetails, weightchanges, sleepissues, cardiovascularhistory, headaches) FROM stdin;
+COPY public.questionnaireresponse (questionnaireresponseid, patient, submittedby, lossofvision, eyewithloss, lossofvisiononset, lossofvisionpain, lossofvisionduration, redness, eyewithredness, rednessonset, rednesspain, rednessduration, watering, eyewithwatering, wateringonset, wateringpain, wateringduration, wateringdischarge, itching, eyewithitching, itchingduration, pain, eyewithpain, painonset, painduration, hypertension, diabetesmellitus, heartdiseaes, dropallergy, tabletallergy, seasonalallergy, contactlenses, contactlensesduration, contactlensesfrequency, cataractorinjurty, retinallasers, createdat) FROM stdin;
 \.
 
 
@@ -263,10 +396,10 @@ SELECT pg_catalog.setval('public.healthcamp_campid_seq', 1, false);
 
 
 --
--- Name: questionnaireresponse_questionnaireid_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+-- Name: questionnaireresponse_questionnaireresponseid_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.questionnaireresponse_questionnaireid_seq', 1, false);
+SELECT pg_catalog.setval('public.questionnaireresponse_questionnaireresponseid_seq', 1, false);
 
 
 --
@@ -378,7 +511,23 @@ ALTER TABLE ONLY public.patient
 --
 
 ALTER TABLE ONLY public.questionnaireresponse
-    ADD CONSTRAINT questionnaireresponse_pkey PRIMARY KEY (questionnaireid);
+    ADD CONSTRAINT questionnaireresponse_pkey PRIMARY KEY (questionnaireresponseid);
+
+
+--
+-- Name: campworker campworker_campid_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.campworker
+    ADD CONSTRAINT campworker_campid_fkey FOREIGN KEY (campid) REFERENCES public.healthcamp(campid);
+
+
+--
+-- Name: campworker campworker_worker_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.campworker
+    ADD CONSTRAINT campworker_worker_fkey FOREIGN KEY (worker) REFERENCES public.healthcareworker(username);
 
 
 --
