@@ -78,6 +78,9 @@ module.exports = StyleSheet.create({
         fontSize: 20,
         fontWeight: "bold",
     },
+    requiredText: {
+        color: 'red',
+    }
 });
 
 // Example of how to use these:
