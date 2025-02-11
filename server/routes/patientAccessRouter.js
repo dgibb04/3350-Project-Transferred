@@ -4,22 +4,28 @@ const {
   fetchPatientsForHealthcareWorker, 
   fetchPatientQuestionnaires,
   fetchExpandedQuestionnaire, 
+  fetchPatientData,
 } = require("../controllers/patientAccessController");
 
 const router = Router();
 
-// 🟢 Authenticate first, then check role
-router.get("/patients", 
+
+router.get("/patients/:healthcardno", 
   authorizeRole(["HealthcareWorker"]), 
-  fetchPatientsForHealthcareWorker
+  fetchPatientData
 );
+
+router.get("/patients", 
+    authorizeRole(["HealthcareWorker"]), 
+    fetchPatientsForHealthcareWorker
+  );
 
 router.get("/questionnaires/:healthcardno", 
   authorizeRole(["HealthcareWorker"]), 
   fetchPatientQuestionnaires
 );
 
-router.get("/questionnaires/:patientId/:questionnaireId", 
+router.get("/questionnaires/:healthcardno/:questionnaireId", 
     authorizeRole(["HealthcareWorker"]), 
     fetchExpandedQuestionnaire
   );

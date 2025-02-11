@@ -1,4 +1,4 @@
-const { getPatientsForHealthcareWorker, getPatientQuestionnaires, getExpandedQuestionnaire } = require("../models/PatientAccess");
+const { getPatientsForHealthcareWorker, getPatientQuestionnaires, getExpandedQuestionnaire,getPatientData } = require("../models/PatientAccess");
 
 // 🟢 Get all patients assigned to the authenticated healthcare worker
 const fetchPatientsForHealthcareWorker = async (req, res, next) => {
@@ -40,10 +40,10 @@ const fetchPatientQuestionnaires = async (req, res, next) => {
 const fetchExpandedQuestionnaire = async (req, res, next) => {
   try {
 
-    const { patientId, questionnaireId } = req.params;
+    const { healthcardno, questionnaireId } = req.params;
 
     // Fetch the questionnaire
-    const questionnaire = await getExpandedQuestionnaire(patientId, questionnaireId);
+    const questionnaire = await getExpandedQuestionnaire(healthcardno, questionnaireId);
 
     if (!questionnaire) {
       return res.status(404).json({ message: "Questionnaire not found" });
@@ -55,6 +55,24 @@ const fetchExpandedQuestionnaire = async (req, res, next) => {
   }
 };
 
+// 🟢 Fetch a specific patients full details
+const fetchPatientData = async (req, res, next) => {
+    try {
+  
+      const {healthcardno} = req.params;
+  
+      // Fetch the patient
+      const patient = await getPatientData(healthcardno, req.user.username );
+  
+      if (!patient) {
+        return res.status(404).json({ message: "Patient not found" });
+      }
+  
+      res.status(200).json(patient);
+    } catch (err) {
+      return next(err);
+    }
+  };
 
 
-module.exports = { fetchPatientsForHealthcareWorker, fetchPatientQuestionnaires, fetchExpandedQuestionnaire };
+module.exports = { fetchPatientsForHealthcareWorker, fetchPatientQuestionnaires, fetchExpandedQuestionnaire, fetchPatientData };

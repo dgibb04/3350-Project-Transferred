@@ -13,9 +13,11 @@ import {
 const PatientHistory = ({ pageParams, switchPage }) => {
     const [patientId, setPatientId] = useState(null);
     const [patientName, setPatientName] = useState("");
+    const [patientInfo, setPatientInfo]= useState({});
     const [questionnaires, setQuestionnaires] = useState([]);
     const [filteredQuestionnaires, setFilteredQuestionnaires] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [questionnairesLoading, setQuestionnairesLoading] = useState(true);
+    const [patientLoading, setPatientLoading] = useState(true);
     const [expandedId, setExpandedId] = useState(null);
     const [expandedData, setExpandedData] = useState({});
     const [startDate, setStartDate] = useState("");
@@ -68,9 +70,39 @@ const PatientHistory = ({ pageParams, switchPage }) => {
     useEffect(() => {
         if (!patientId) return;
 
+        const fetchPatientData = async () => {
+            try {
+                setPatientLoading(true);
+                const token = await AsyncStorage.getItem("token");
+                
+                const response = await fetch(
+                    `http://localhost:5000/api/patient-data/patients/${patientId}`,
+                    {
+                        headers: { Authorization: `Bearer ${token}` },
+                    }
+                );
+
+                const data = await response.json();
+                console.log("Fetched Patient:", data); // Debugging
+
+                if (response.ok && Array.isArray(data)) {
+                    setPatientInfo(data[0]);
+                    console.log("This is patient info: ", patientInfo);
+                    
+                } else {
+                    console.error("Error fetching patient:", data.message);
+                }
+            } catch (error) {
+                console.error("Fetch error:", error);
+            } finally {
+                setPatientLoading(false);
+            }
+        };
+
+
         const fetchQuestionnaires = async () => {
             try {
-                setLoading(true);
+                setQuestionnairesLoading(true);
                 const token = await AsyncStorage.getItem("token");
                 
                 const response = await fetch(
@@ -92,10 +124,10 @@ const PatientHistory = ({ pageParams, switchPage }) => {
             } catch (error) {
                 console.error("Fetch error:", error);
             } finally {
-                setLoading(false);
+                setQuestionnairesLoading(false);
             }
         };
-
+        fetchPatientData();
         fetchQuestionnaires();
     }, [patientId]);
 
@@ -173,6 +205,50 @@ const PatientHistory = ({ pageParams, switchPage }) => {
 
     return (
         <View style={styles.container}>
+    {patientLoading ? (
+        <ActivityIndicator size="large" color="#6200ee" />
+    ) : (
+        <View style={styles.card}>
+            {/* Patient Details */}
+            <View style={styles.patientInfo}>
+                <Text style={styles.label}>Name: <Text style={styles.value}>{patientInfo.fullname || "N/A"}</Text></Text>
+                <Text style={styles.label}>Health Card #: <Text style={styles.value}>{patientInfo.healthcardno || "N/A"}</Text></Text>
+                <Text style={styles.label}>Gender: <Text style={styles.value}>{patientInfo.gender || "N/A"}</Text></Text>
+                <Text style={styles.label}>Date of Birth: <Text style={styles.value}>{patientInfo.dateofbirth || "N/A"}</Text></Text>
+                <Text style={styles.label}>Language: <Text style={styles.value}>{patientInfo.language || "N/A"}</Text></Text>
+                <Text style={styles.label}>Home Location: <Text style={styles.value}>{patientInfo.homelocation || "N/A"}</Text></Text>
+                <Text style={styles.label}>Phone: <Text style={styles.value}>{patientInfo.phonenumber || "N/A"}</Text></Text>
+                <Text style={styles.label}>Email: <Text style={styles.value}>{patientInfo.email || "N/A"}</Text></Text>
+                <Text style={styles.label}>Relative Contact: <Text style={styles.value}>{patientInfo.relativecontactname || "N/A"} ({patientInfo.relativecontactphone || "N/A"})</Text></Text>
+            </View>
+        </View>
+    )}
+
+
+    
+    
+
+{/*CREATE TABLE public.patient (
+    registeredby character varying(50) NOT NULL,
+    healthcardno character varying(50) NOT NULL,
+    fullname character varying(255) NOT NULL,
+    language character varying(255),
+    homelocation character varying(255),
+    dateofbirth date NOT NULL,
+    height numeric(10,2),
+    weight numeric(10,2),
+    healthcamp integer NOT NULL,
+    phonenumber character varying(255),
+    email character varying(255),
+    gender character varying(50),
+    relativecontactname character varying(255),
+    relativecontactphone character varying(255)
+); */}
+
+
+
+
+
             <Text style={styles.header}>Questionnaire History for {patientName}</Text>
 
             {/* Date Filters */}
@@ -210,7 +286,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
                 </TouchableOpacity>
             </View>
 
-            {loading ? (
+            {questionnairesLoading ? (
                 <ActivityIndicator size="large" color="#6200ee" />
             ) : (
                 <FlatList
@@ -310,7 +386,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "#f5f5f5", // Light background color for the whole screen
         padding: 16,
     },
     header: {
@@ -318,6 +394,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
         marginBottom: 16,
         textAlign: "center",
+        color: "#333", // Darker text for visibility
     },
     dateFiltersContainer: {
         flexDirection: "row",
@@ -338,7 +415,7 @@ const styles = StyleSheet.create({
         borderColor: "#ccc",
         borderRadius: 8,
         padding: 10,
-        backgroundColor: "#fff",
+        backgroundColor: "#fff", // White background for the input
     },
     filterActionsContainer: {
         flexDirection: "row",
@@ -349,39 +426,39 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 12,
         marginHorizontal: 5,
-        backgroundColor: "#6200ee",
+        backgroundColor: "#6200ee", // Primary button color
         borderRadius: 8,
         alignItems: "center",
     },
     clearButton: {
-        backgroundColor: "#ff4444",
+        backgroundColor: "#ff4444", // Clear button with red color
     },
     filterButtonText: {
-        color: "#ffffff",
+        color: "#ffffff", // White text color on the button
         fontSize: 16,
         fontWeight: "bold",
     },
     questionnaireCard: {
         padding: 16,
         marginBottom: 10,
-        backgroundColor: "#ffffff",
+        backgroundColor: "#ffffff", // White background for each questionnaire item
         borderRadius: 8,
-        elevation: 3,
+        elevation: 3, // Light shadow for better card visibility
     },
     title: {
         fontSize: 18,
         fontWeight: "bold",
-        color: "#333",
+        color: "#333", // Dark text for readability
         marginBottom: 5,
     },
     subtitle: {
         fontSize: 16,
-        color: "#666",
+        color: "#666", // Lighter color for the subtitle
     },
     expandedView: {
         marginTop: 10,
         padding: 10,
-        backgroundColor: "#e8eaf6",
+        backgroundColor: "#e8eaf6", // Light blue background for expanded data
         borderRadius: 8,
     },
     expandedText: {
@@ -392,34 +469,50 @@ const styles = StyleSheet.create({
     expandButton: {
         marginTop: 10,
         padding: 10,
-        backgroundColor: "#6200ee",
+        backgroundColor: "#6200ee", // Same button color as filter buttons
         borderRadius: 8,
         alignItems: "center",
     },
     expandButtonText: {
-        color: "#ffffff",
+        color: "#ffffff", // White text on the expand button
         fontSize: 16,
     },
     navigationButton: {
         padding: 16,
-        backgroundColor: "#6200ee",
+        backgroundColor: "#6200ee", // Primary button color for navigation
         borderRadius: 8,
         alignItems: "center",
         marginTop: 10,
     },
     homeButton: {
-        backgroundColor: "#ff5722",
+        backgroundColor: "#ff5722", // Red background for "home" button
     },
     navigationButtonText: {
-        color: "#ffffff",
+        color: "#ffffff", // White text for navigation buttons
         fontSize: 16,
         fontWeight: "bold",
     },
     errorText: {
         fontSize: 18,
-        color: "#d32f2f",
+        color: "#d32f2f", // Red color for error messages
         textAlign: "center",
         marginBottom: 20,
+    },
+    patientInfo: {
+        marginBottom: 20,
+        backgroundColor: "#fff", // White background for patient information section
+        padding: 16,
+        borderRadius: 8,
+        elevation: 3, // Light shadow to separate the patient info section
+    },
+    label: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#333", // Label text in bold for visibility
+    },
+    value: {
+        fontSize: 16,
+        color: "#666", // Light gray for patient info values
     },
 });
 

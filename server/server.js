@@ -5,7 +5,6 @@ const dataAnalystRouter = require("./routes/dataAnalystRouter");
 const healthWorkerRouter = require("./routes/healthWorkerRouter");
 const userRouter= require("./routes/userRouter")
 const patientAccessRouter= require("./routes/patientAccessRouter");
-const userRouter = require("./routes/userRouter");
 const { authorizeRole } = require("./middlewares/authMiddleware");
 const passport = require("passport");
 const port = 5000;
