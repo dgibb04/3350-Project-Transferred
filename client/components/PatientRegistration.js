@@ -192,20 +192,99 @@ export default function PatientRegistration({ switchPage }) {
             }
         });
         
+        // Get email types and check them
+        Object.keys(questions)
+            .filter(q => questions[q].type === 'email')
+            .forEach(eQuestion => {
+                const email = formData[eQuestion] || "";
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (email == "") return;
+                if (!emailRegex.test(email)) {
+                    addError(eQuestion, 'Invalid email address.');
+                }
+            });
+
+        // Get phone types and check them
+        Object.keys(questions)
+            .filter(q => questions[q].type === 'phone')
+            .forEach(pQuestion => {
+                const phone = formData[pQuestion] || "";
+                const phoneRegex = /^(\+\d{1,2}\s)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}$/;
+                if (phone == "") return;
+                if (!phoneRegex.test(phone)) {
+                    addError(pQuestion, 'Invalid phone number.\nPlease match one of the following:\n' +
+                        "123-456-7890\n" +
+                        "(123) 456-7890\n" +
+                        "123 456 7890\n" +
+                        "123.456.7890\n" +
+                        "+91 (123) 456-7890\n"
+                    );
+                }
+            });
+
+        // Get number types and check them (00.00)
+        Object.keys(questions)
+            .filter(q => questions[q].type === 'number')
+            .forEach(nQuestion => {
+                const number = formData[nQuestion] || "";
+                if (number == "") return;
+                if (isNaN(number) || !/^\d+(\.\d+)?$/.test(number)) {
+                    addError(nQuestion, 'Must be a valid number (e.g., 12.34).');
+                }
+            });
+        
+        
+        // Get int types and check them (0)
+        Object.keys(questions)
+            .filter(q => questions[q].type === 'int')
+            .forEach(iQuestion => {
+                const int = formData[iQuestion] || "";
+                if (int == "") return;
+                if (!/^\d+$/.test(int)) {
+                    addError(iQuestion, 'Must be a whole number.');
+                }
+            });
+            
+        // Dont allow HTML tags
+        Object.keys(questions)
+            .filter(q => questions[q].type === 'string')
+            .forEach((question) => {
+                const string = formData[question] || "";
+                if (/<[^>]*>?/gm.test(string)) {
+                    addError(question, 'Remove code!')
+                }
+            })
+
         setErrors(newErrors);
         
-        if (!Object.keys(newErrors).length > 0) return true;
-        else return false;
-        
+        return Object.keys(newErrors).length === 0;
     }
 
     const handleSubmit = () => {
-        
+        // Check the form data is valid before allowing submission
         if (isFormValid(formData)) {
-            console.log('valid!')
-            // Send data to server or to local storage based on login state (auth)
+            // Check user wants to submit form
+            if (Platform.OS === "web") {
+                if (window.confirm("Submit form?")) {
+                    submitForm();
+                }
+            } else {
+                Alert.alert(
+                    "Submit form?", 
+                    [
+                        { text: "Cancel", style: "cancel" },
+                        { text: "OK", onPress: () => submitForm() }
+                    ]
+                );
+            }
+            // Logic to save data
+            function submitForm() {
+            
+                console.log("Data submitted!")
+                // Send data to server or to local storage based on login state (auth)
+                
+            }
         }
-        
     }
     
     const handleBackPress = () => {
@@ -256,9 +335,7 @@ export default function PatientRegistration({ switchPage }) {
                 />
             );
         } else if (Platform.OS === 'android') {
-            
             // This definitely doesnt work on android so test and fix it
-            
             return (
                 <Button
                     title="Select Date"
@@ -273,8 +350,6 @@ export default function PatientRegistration({ switchPage }) {
         }
     }
     
-    
-
     return (
         <ScrollView
             style={s.scrollContainer}
@@ -292,22 +367,9 @@ export default function PatientRegistration({ switchPage }) {
                 return (
                     <View key={question} style={s.inputGroup}>
                         <Text style={s.label}>{questions[question].questionText ? questions[question].questionText : "Question"}</Text>
-                        
-                        {/*errors[question] ? () => {
-                            errors[question].map(e => {
-                                return (<Text style={s.requiredText}>{e}</Text>);
-                            });
-                        } : (null) */}
-                        
-                        
-                        
                         {errors[question] && errors[question].map((e, index) => (
                             <Text key={index} style={s.requiredText}>{e}</Text>
                         ))}
-
-
-                        
-                        
                         {(() => {
                             const textBoxTypes = ['string', 'number', 'int', 'phone', 'email']
                             if (textBoxTypes.includes(questions[question].type)) {
@@ -327,24 +389,14 @@ export default function PatientRegistration({ switchPage }) {
             })
             }
             
-
-
-
-
-
             <TouchableOpacity onPress={handleClearForm}>
                 <Text style={s.normalButton}>Clear Form</Text>
             </TouchableOpacity>
-
-
-
+            
             <TouchableOpacity onPress={handleSubmit}>
                 <Text style={s.normalButton}>Submit</Text>
             </TouchableOpacity>
-
-
-
+            
         </ScrollView>
     );
-
 }
