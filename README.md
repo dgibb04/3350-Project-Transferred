@@ -46,10 +46,12 @@
 - \c <database_name>
 - \dt
 - If you see the tables listed, you have successfully imported the SQL schema. To check schema details of a specific table, run: \d <table_name>
+NOTE: If the dump.sql file is not being overwritten, run the following command from the server/db directory: rm dump.sql. Then, run the command to import the schema (step 5).
 
 ## Pushing Database Changes to Github
-1. Create the dump file. Switch to the directory where the dump file will be created (group-project-se3350-group-50/server/db). Run the following command in the terminal: pg_dump -U <username> -F p -d <database_name> -f dump.sql . Replace <username> and <database_name> with the postgres username and database name on your local machine.
+1. Create the dump file. Switch to the directory where the dump file will be created (group-project-se3350-group-50/server/db). Run the following command in the terminal: pg_dump -U <username> -F p -d <database_name> -f dump.sql . Replace <user_name> and <database_name> with the postgres username and database name on your local machine.
 2. Commit the changes to Github and push to your individual branch.
 3. Verify that the changes were successfully pushed to Github before merging to the main branch.
+4. NOTE: If the changes are not overridding the old dump.sql file, execute the following command: rm dump.sql, then proceed with creating the dump file from scratch.
 
 
