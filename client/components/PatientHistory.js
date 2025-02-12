@@ -189,6 +189,164 @@ const PatientHistory = ({ pageParams, switchPage }) => {
         setFilteredQuestionnaires(questionnaires);
     };
 
+    const renderExpandedQuestionnaire = (expandedData) => {
+        return (
+            <View style={styles.expandedView}>
+                {/* Main Questions */}
+                <Text style={styles.expandedText}>
+                    Loss of Vision: {expandedData.lossofvision ? "Yes" : "No"}
+                </Text>
+    
+                {/* Subquestions for 'Loss of Vision' */}
+                {expandedData.lossofvision && (
+                    <>
+                        <Text style={styles.expandedText}>
+                            Eye with Loss: {expandedData.eyewithloss || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Loss of Vision Onset: {expandedData.lossofvisiononset || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Loss of Vision Pain: {expandedData.lossofvisionpain ? "Yes" : "No"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Loss of Vision Duration: {expandedData.lossofvisionduration || "N/A"}
+                        </Text>
+                    </>
+                )}
+    
+                {/* Main Questions */}
+                <Text style={styles.expandedText}>
+                    Redness: {expandedData.redness ? "Yes" : "No"}
+                </Text>
+    
+                {/* Subquestions for 'Redness' */}
+                {expandedData.redness && (
+                    <>
+                        <Text style={styles.expandedText}>
+                            Eye with Redness: {expandedData.eyewithredness || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Redness Onset: {expandedData.rednessonset || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Redness Pain: {expandedData.rednesspain ? "Yes" : "No"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Redness Duration: {expandedData.rednessduration || "N/A"}
+                        </Text>
+                    </>
+                )}
+    
+                {/* Main Questions */}
+                <Text style={styles.expandedText}>
+                    Watering: {expandedData.watering ? "Yes" : "No"}
+                </Text>
+    
+                {/* Subquestions for 'Watering' */}
+                {expandedData.watering && (
+                    <>
+                        <Text style={styles.expandedText}>
+                            Eye with Watering: {expandedData.eyewithwatering || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Watering Onset: {expandedData.wateringonset || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Watering Pain: {expandedData.wateringpain ? "Yes" : "No"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Watering Duration: {expandedData.wateringduration || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Watering Discharge: {expandedData.wateringdischarge || "N/A"}
+                        </Text>
+                    </>
+                )}
+    
+                {/* Main Questions */}
+                <Text style={styles.expandedText}>
+                    Itching: {expandedData.itching ? "Yes" : "No"}
+                </Text>
+    
+                {/* Subquestions for 'Itching' */}
+                {expandedData.itching && (
+                    <>
+                        <Text style={styles.expandedText}>
+                            Eye with Itching: {expandedData.eyewithitching || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Itching Duration: {expandedData.itchingduration || "N/A"}
+                        </Text>
+                    </>
+                )}
+    
+                {/* Main Questions */}
+                <Text style={styles.expandedText}>
+                    Pain: {expandedData.pain ? "Yes" : "No"}
+                </Text>
+    
+                {/* Subquestions for 'Pain' */}
+                {expandedData.pain && (
+                    <>
+                        <Text style={styles.expandedText}>
+                            Eye with Pain: {expandedData.eyewithpain || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Pain Onset: {expandedData.painonset || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Pain Duration: {expandedData.painduration || "N/A"}
+                        </Text>
+                    </>
+                )}
+    
+                {/* Other fields */}
+                <Text style={styles.expandedText}>
+                    Hypertension: {expandedData.hypertension ? "Yes" : "No"}
+                </Text>
+                <Text style={styles.expandedText}>
+                    Diabetes Mellitus: {expandedData.diabetesmellitus ? "Yes" : "No"}
+                </Text>
+                <Text style={styles.expandedText}>
+                    Heart Diseases: {expandedData.heartdiseaes ? "Yes" : "No"}
+                </Text>
+                <Text style={styles.expandedText}>
+                    Drop Allergy: {expandedData.dropallergy ? "Yes" : "No"}
+                </Text>
+                <Text style={styles.expandedText}>
+                    Tablet Allergy: {expandedData.tabletallergy ? "Yes" : "No"}
+                </Text>
+                <Text style={styles.expandedText}>
+                    Seasonal Allergy: {expandedData.seasonalallergy ? "Yes" : "No"}
+                </Text>
+                <Text style={styles.expandedText}>
+                    Contact Lenses: {expandedData.contactlenses ? "Yes" : "No"}
+                </Text>
+    
+                {/* Subquestions for Contact Lenses */}
+                {expandedData.contactlenses && (
+                    <>
+                        <Text style={styles.expandedText}>
+                            Contact Lenses Duration: {expandedData.contactlensesduration || "N/A"}
+                        </Text>
+                        <Text style={styles.expandedText}>
+                            Contact Lenses Frequency: {expandedData.contactlensesfrequency || "N/A"}
+                        </Text>
+                    </>
+                )}
+    
+                <Text style={styles.expandedText}>
+                    Cataract or Injury: {expandedData.cataractorinjurty ? "Yes" : "No"}
+                </Text>
+                <Text style={styles.expandedText}>
+                    Retinal Lasers: {expandedData.retinallasers ? "Yes" : "No"}
+                </Text>
+            </View>
+        );
+    };
+    
+
     if (!patientId || !patientName) {
         return (
             <View style={styles.container}>
@@ -311,55 +469,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
                                 </TouchableOpacity>
 
                                 {/* Expanded Questionnaire Details */}
-                                {expandedId === item.id && expandedData[item.id] && (
-                                    <View style={styles.expandedView}>
-                                        <Text style={styles.expandedText}>
-                                            Symptoms: {expandedData[item.id].symptoms || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Eye Health History: {expandedData[item.id].eyehealthhistory || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Glasses: {expandedData[item.id].glasses ? "Yes" : "No"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Family Eye Health History: {expandedData[item.id].familyeyehealthhistory || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Chronic Conditions: {expandedData[item.id].chronicconditions || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Medications: {expandedData[item.id].medications || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Medication Allergies: {expandedData[item.id].medicationallergies || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Environmental Allergies: {expandedData[item.id].environmentalallergies || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Tobacco Use: {expandedData[item.id].tobacco ? "Yes" : "No"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Alcohol Consumption: {expandedData[item.id].alcohol ? "Yes" : "No"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Exercise: {expandedData[item.id].exercise ? "Yes" : "No"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Weight Changes: {expandedData[item.id].weightchanges || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Sleep Issues: {expandedData[item.id].sleepissues || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Cardiovascular History: {expandedData[item.id].cardiovascularhistory || "No Data"}
-                                        </Text>
-                                        <Text style={styles.expandedText}>
-                                            Headaches: {expandedData[item.id].headaches ? "Yes" : "No"}
-                                        </Text>
-                                    </View>
-                                )}
+                                {expandedId === item.id && expandedData[item.id] && renderExpandedQuestionnaire(expandedData[item.id])}
                             </View>
                         );
                     }}
