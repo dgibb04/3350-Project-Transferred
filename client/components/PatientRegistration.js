@@ -1,36 +1,120 @@
 // Patient Registration Form
 // Can be accessed online or offline. Stores data locally if not logged in (synonomous with the user being offline)
-
 import {
     ScrollView,
     Text,
-    TextInput,
-    View,
     Platform,
-    Alert,
-    TouchableOpacity,
 } from "react-native";
-import { useState } from 'react';
-
+import FormGenerator from "./FormGenerator";
 const s = require('../style');
 import { useAuth } from "../contexts/AuthContext";
 
-const initialFormData = {
-    fullName: "",
-    dateOfBirth: "",
-    governmentId: "",
-    gender: "",
-    relativeContactName: "",
-    relativeContactPhone: "",
-    campReference: "", // reference to camp for location
-    phone: null,
-    email: null, //(optional) 
-    occupation: "",
-    language: "",
-    height: "",
-    weight: ""
+// List of questions for the patient form
+const questions = {
+    healthCardNo: {
+        val: '',
+        initialVal: '',
+        questionText: 'Health Card No / Government ID:',
+        required: true,
+        type: 'string'
+    }, // character varying(50) NOT NULL
+    fullName: {
+        val: '',
+        initialVal: '',
+        questionText: 'Full Name:',
+        required: true,
+        type: 'string'
+    }, // character varying(255) NOT NULL
+    language: {
+        val: '',
+        initialVal: '',
+        questionText: 'Primary Language Spoken:',
+        required: false,
+        type: 'string'
+    }, // character varying(255)
+    homeLocation: {
+        val: '',
+        initialVal: '',
+        questionText: 'Home Location:',
+        required: false,
+        type: 'string'
+    }, // character varying(255)
+    dateOfBirth: {
+        val: null,
+        initialVal: null,
+        questionText: 'Date of Birth:',
+        required: true,
+        type: 'date'
+    }, // date NOT NULL
+    height: {
+        val: '',
+        initialVal: '',
+        questionText: 'Height:',
+        required: false,
+        type: 'number'
+    }, // numeric(10,2)
+    weight: {
+        val: '',
+        initialVal: '',
+        questionText: 'Weight:',
+        required: false,
+        type: 'number'
+    }, // numeric(10,2)
+    healthcamp: {
+        val: '',
+        initialVal: '',
+        questionText: 'Health Camp Number:',
+        required: true,
+        type: 'int'
+    }, // integer NOT NULL
+    phoneNumber: {
+        val: '',
+        initialVal: '',
+        questionText: 'Phone Number:',
+        required: false,
+        type: 'phone'
+    }, // character varying(255)
+    email: {
+        val: '',
+        initialVal: '',
+        questionText: 'Email:',
+        required: false,
+        type: 'email'
+    }, // character varying(255)
+    gender: {
+        val: '',
+        initialVal: '',
+        questionText: 'Gender:',
+        required: false,
+        type: 'string'
+    }, // character varying(50)
+    relativeContactName: {
+        val: '',
+        initialVal: '',
+        questionText: 'Relative / Contact Person:',
+        required: false,
+        type: 'string'
+    }, // character varying(255)
+    relativeContactPhone: {
+        val: '',
+        initialVal: '',
+        questionText: 'Contact Phone Number:',
+        required: false,
+        type: 'phone'
+    }, // character varying(255)
 }
 
+// Selection / picker example:
+/*
+    pickerTest: {
+        val: '',
+        initialVal: '',
+        questionText: 'Test',
+        required: false,
+        type: 'picker',
+        items: ['Op1', 'Op2', 'Op3']
+    }
+*/
 
 export default function PatientRegistration({ switchPage }) {
 
@@ -39,45 +123,10 @@ export default function PatientRegistration({ switchPage }) {
     // Should return to healthcareProvider home page if logged in, or to where the form is accessed when not logged in (if not logged in)
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
 
-
-    
-    const [formData, setFormData] = useState(initialFormData);
-
-    const [errorMessage, setErrorMessage] = useState("");
-
-    // Update the state to align with the form inputs
-    const handleChange = (field, value) => {
-        setFormData({ ...formData, [field]: value });
-    };
-
-    const handleClearForm = () => {
-        setFormData(initialFormData); // Reset form state
-        setErrorMessage(""); // Clear any error messages
-    }
-
-    const handleSubmit = () => {
-        
-        /*
-        if (!isFormValid(formData.generalHealth)) {
-            setErrorMessage("Please fill out all required fields before submitting.");
-        } else {
-            setErrorMessage("");
-            console.log("Form submitted successfully", formData);
-
-            if (Platform.OS === 'web') {
-                alert(
-                    "Success: " +
-                    "Form submitted successfully!"
-                );
-            } else {
-                Alert.alert(
-                    "Success",
-                    "Form submitted successfully!",
-                    [{ text: "OK" }] // Dismiss alert on "OK" press
-                );
-            }
-        }
-        */
+    const handleSubmit = (formData) => {
+        // Send data to server or to local storage based on login state (auth)
+        console.log('Data submitted!');
+        console.log(formData);
     }
 
     return (
@@ -87,38 +136,9 @@ export default function PatientRegistration({ switchPage }) {
             keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
         >
             <Text style={s.heading}>Patient Registration Form</Text>
-            
-            {/* Return to previous page based on logged in state */}
-            <TouchableOpacity onPress={() => switchPage(returnTo)} style={s.backButton}>
-                <Text style={s.normalButton}>Back</Text>
-            </TouchableOpacity>
-            
 
-            <View style={s.inputGroup}>
-                <Text style={s.label}>Full Name</Text>
-                <TextInput
-                    style={s.input}
-                    value={formData.fullName}
-                    onChangeText={(value) => handleChange("fullName", value)}
-                />
-            </View>
-
-
-
-
-
-
-
-
-
-
-            <TouchableOpacity onPress={handleSubmit}>
-                <Text style={s.normalButton}>Submit</Text>
-            </TouchableOpacity>
-
-
+            <FormGenerator questions={questions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
 
         </ScrollView>
     );
-
 }
