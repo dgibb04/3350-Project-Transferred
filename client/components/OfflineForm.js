@@ -6,8 +6,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import 'react-datepicker/dist/react-datepicker.css';
 const s = require('../style');
 
-import ODash from './ODash';
-
 export default function OfflineForm({ switchPage }) {
     const [healthCardNumber, setHealthCardNumber] = useState('');
     const [selectedDate, setSelectedDate] = useState(null);
@@ -93,8 +91,8 @@ export default function OfflineForm({ switchPage }) {
             <Text style={s.title}>Offline Data Entry Form</Text>
 
             <View style={s.horizontalMenu}>
-                <TouchableOpacity onPress={() => switchPage('Login')}>
-                    <Text style={s.normalButton}>Back to Login</Text>
+                <TouchableOpacity onPress={() => switchPage('offlinedashboard')}>
+                    <Text style={s.normalButton}>Back</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => switchPage('ManageForms')}> 
                     <Text style={s.normalButton}>Delete Local Forms</Text>
@@ -125,10 +123,6 @@ export default function OfflineForm({ switchPage }) {
                 
                 <TouchableOpacity onPress={handleFormSubmission}>
                     <Text style={s.normalButton}>Submit</Text>
-                </TouchableOpacity>
-                
-                <TouchableOpacity onPress={() => switchPage('odash')}>
-                    <Text style={s.normalButton}>Log Patient Data (Offline)</Text>
                 </TouchableOpacity>
                 
             </View>

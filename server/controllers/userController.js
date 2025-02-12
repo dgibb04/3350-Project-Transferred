@@ -17,12 +17,12 @@ const {
 
 const getAllUsers = async (req, res, next) => {
   try {
-    const administators = await getAdministrators();
+    const administrators = await getAdministrators();
     const healthcareWorkers = await getHealthcareWorkers();
     const dataAnalysts = await getDataAnalysts();
 
     return res.status(200).json({
-      administators,
+      administrators,
       healthcareWorkers,
       dataAnalysts,
     });
@@ -85,8 +85,6 @@ const loginUser = async (req, res) => {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      console.log(user.password)
-      console.log(password)
       return res.status(401).json({ message: "Invalid credentials" });
     }
 

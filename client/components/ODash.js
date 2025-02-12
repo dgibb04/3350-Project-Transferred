@@ -1,3 +1,5 @@
+// OLD
+
 // Offline dashboard
 import { Text, View, TouchableOpacity } from 'react-native';
 const s = require('../style');

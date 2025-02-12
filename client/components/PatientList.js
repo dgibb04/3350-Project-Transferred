@@ -1,32 +1,57 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     Text,
     StyleSheet,
     FlatList,
     TouchableOpacity,
+    ActivityIndicator,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const PatientList = ({ switchPage }) => {
-    const mockPatients = [
-        { id: 1, name: "John Doe" },
-        { id: 2, name: "Jane Smith" },
-        { id: 3, name: "Robert Brown" },
-    ];
+const PatientList = ({ switchPage}) => {
+    const [patients, setPatients] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-    // Save selected patient to AsyncStorage and navigate to PatientHistory
-    const handlePatientClick = async (patientId, patientName) => {
-        const patientData = { patientId, patientName };
+    // Fetch patients from backend
+    useEffect(() => {
+        const fetchPatients = async () => {
+            try {
+                setLoading(true);
+                const token = await AsyncStorage.getItem("token");
+                const response = await fetch(
+                    "http://localhost:5000/api/patient-data/patients",
+                    {
+                        headers: { Authorization: `Bearer ${token}` },
+                    }
+                );
+                const data = await response.json();
+                console.log("Fetched Patients:", data);  // Debugging
+    
+                if (response.ok && Array.isArray(data)) {
+                    setPatients(data);
+                } else {
+                    console.error("Error fetching patients:", data.message);
+                }
+            } catch (error) {
+                console.error("Fetch error:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+    
+        fetchPatients();
+    }, []);
+    
 
-        // Save patient data to AsyncStorage
-        await AsyncStorage.setItem("selectedPatient", JSON.stringify(patientData));
-
-        // Navigate to the PatientHistory page
+    //switch the page
+    const handlePatientClick = async (id, name) => {
+        const patientData = { patientId: id, patientName: name };
         switchPage("PatientHistory", patientData);
     };
+    
 
-    // Clear saved patient data from AsyncStorage
+    // Clear stored patient data
     const clearSavedPatient = async () => {
         await AsyncStorage.removeItem("selectedPatient");
         alert("Saved patient data cleared!");
@@ -36,33 +61,41 @@ const PatientList = ({ switchPage }) => {
         <View style={styles.container}>
             <Text style={styles.header}>Patient List</Text>
 
-            {/* List of patients */}
-            <FlatList
-                data={mockPatients}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item }) => (
-                    <TouchableOpacity
-                        style={styles.patientCard}
-                        onPress={() => handlePatientClick(item.id, item.name)}
-                    >
-                        <Text style={styles.patientName}>{item.name}</Text>
-                    </TouchableOpacity>
-                )}
-            />
+            {loading ? (
+                <ActivityIndicator size="large" color="#6200ee" />
+            ) : (
+                
+                <FlatList
+                    data={patients.filter(Boolean)}  // Ensure no null/undefined values
+                    keyExtractor={(item) => item.id.toString()}  // Use id directly, no fallback
+                    renderItem={({ item }) => (
+                        <TouchableOpacity
+                            style={styles.patientCard}
+                            onPress={() => handlePatientClick(item.id, item.name)}
+                        >
+                            <Text style={styles.patientName}>{item.name}</Text>
+                        </TouchableOpacity>
+                    )}
+                />
 
-            {/* Clear data button */}
+            )}
+
+            {/* Clear saved patient data */}
             <TouchableOpacity
                 style={styles.clearButton}
                 onPress={clearSavedPatient}
             >
                 <Text style={styles.clearButtonText}>Clear Saved Patient Data</Text>
             </TouchableOpacity>
+
+            {/* Back button */}
             <TouchableOpacity
                 style={styles.homeButton}
-                onPress={() => switchPage('home')}
+                onPress={() => switchPage('healthprodash')}
             >
-                <Text style={styles.clearButtonText}>Home</Text>
+                <Text style={styles.clearButtonText}>Back</Text>
             </TouchableOpacity>
+            
         </View>
     );
 };
