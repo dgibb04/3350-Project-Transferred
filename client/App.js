@@ -1,6 +1,14 @@
 import "@expo/metro-runtime";
 import { useState, useEffect } from "react";
-import { Platform, View, SafeAreaView, Text, Button } from "react-native";
+import {
+  Platform,
+  View,
+  SafeAreaView,
+  Text,
+  Button,
+  ScrollView,
+  StyleSheet
+} from "react-native";
 
 // Component imports
 import Login from "./components/Login";
@@ -173,22 +181,23 @@ function AppContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <AppContent />
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        keyboardShouldPersistTaps="handled"
+      >
+        <AppContent />
+      </ScrollView>
     </AuthProvider>
   );
 }
 
 // Example of component specific styles - use them with:     <View style={styles.container}></View>
 // Make sure 'import { StyleSheet } from "react-native";' is included at the top
-/*
+
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#fff',
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
+  scrollContainer: {
+    flexGrow: 1,
+  },
 });
-*/
 
 // Example of global styles is in components/Home.js
