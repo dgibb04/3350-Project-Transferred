@@ -169,6 +169,7 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
             } else {
                 Alert.alert(
                     "Submit form?",
+                    "Are you sure you want to submit the form?", // Message (required for android)
                     [
                         { text: "Cancel", style: "cancel" },
                         { text: "OK", onPress: () => submitForm() }
@@ -236,7 +237,6 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
                 />
             );
         } else if (Platform.OS === 'android') {
-            // This definitely doesnt work on android so test and fix it
             return (
                 <View>
                     <Text>{
