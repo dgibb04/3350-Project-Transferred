@@ -1,5 +1,5 @@
 // Creates a form based on a given object. Check PatientRegistration.js for an example of the object format
-import { Text, TextInput, View, Platform, Alert, TouchableOpacity } from "react-native";
+import { Text, TextInput, View, Platform, Alert, TouchableOpacity, Button } from "react-native";
 import { useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import ReactDatePicker from 'react-datepicker';
@@ -23,10 +23,12 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
 
     const [formData, setFormData] = useState(getInitialData(questions));
     const [errors, setErrors] = useState({});
+    const [showDatePicker, setShowDatePicker] = useState((Platform.OS == 'android') ? false : true);
 
     // Update the state to align with the form inputs
     const handleChange = (field, value) => {
         setFormData({ ...formData, [field]: value });
+        if (Platform.OS === 'android') setShowDatePicker(false);
     };
 
     const handleClearForm = () => {
@@ -236,17 +238,23 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
         } else if (Platform.OS === 'android') {
             // This definitely doesnt work on android so test and fix it
             return (
-                <Button
-                    title="Select Date"
-                    onPress={() => {
+                <View>
+                    <Text>{
+                        formData[question] ? formData[question].toISOString().split('T')[0] : ''
+                    }</Text>
+                    <Button
+                        title="Select Date"
+                        onPress={() => {setShowDatePicker(true)}}
+                    />
+                    {showDatePicker && 
                         <DateTimePicker
-                            value={formData[question] || new Date()}
-                            mode="date"
-                            display="default"
-                            onChange={(e, newDate) => newDate && handleChange(question, newDate)}
+                        value={formData[question] || new Date()}
+                        mode="date"
+                        display="default"
+                        onChange={(e, newDate) => newDate && handleChange(question, newDate)}
                         />
-                    }}
-                />
+                    }
+                </View>
             );
         }
     }
