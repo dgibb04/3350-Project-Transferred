@@ -5,6 +5,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Picker } from '@react-native-picker/picker';
+import { useAuth } from "../contexts/AuthContext";
 
 const s = require('../style');
 
@@ -17,6 +18,8 @@ const getInitialData = (questions) => {
 }
 
 const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
+
+    const { isAuthenticated } = useAuth();
 
     const [formData, setFormData] = useState(getInitialData(questions));
     const [errors, setErrors] = useState({});
@@ -267,6 +270,12 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
             <TouchableOpacity onPress={handleBackPress} style={s.backButton}>
                 <Text style={s.normalButton}>Back</Text>
             </TouchableOpacity>
+            
+            {!isAuthenticated && (
+                <TouchableOpacity onPress={() => switchPage('ManageForms')} style={s.backButton}>
+                    <Text style={s.normalButton}>Manage Offline Forms</Text>
+                </TouchableOpacity>
+            )}
 
             {Object.keys(questions).map(question => (
                 <View key={question} style={s.inputGroup}>
