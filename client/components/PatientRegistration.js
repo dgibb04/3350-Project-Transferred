@@ -125,6 +125,8 @@ export default function PatientRegistration({ switchPage }) {
 
     const handleSubmit = (formData) => {
         // Send data to server or to local storage based on login state (auth)
+        // API CALL HERE:
+        
         console.log('Data submitted!');
         console.log(formData);
     }
