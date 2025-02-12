@@ -8,6 +8,7 @@ import {
 import FormGenerator from "./FormGenerator";
 const s = require('../style');
 import { useAuth } from "../contexts/AuthContext";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // List of questions for the patient form
 const questions = {
@@ -123,11 +124,30 @@ export default function PatientRegistration({ switchPage }) {
     // Should return to healthcareProvider home page if logged in, or to where the form is accessed when not logged in (if not logged in)
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
 
-    const handleSubmit = (formData) => {
+    const handleSubmit = async (formData) => {
         // Send data to server or to local storage based on login state (auth)
+        if (!isAuthenticated) {
+            await saveOffline(formData);
+        }
+        else {
+            // TODO: send to server
+        }
         console.log('Data submitted!');
         console.log(formData);
     }
+
+    const saveOffline = async (formData) => {
+        try {
+            let date = new Date();
+            date = date.toISOString().split('T')[0];
+            const fileName = `${formData.healthCardNo}_${date}.json`;
+
+            await AsyncStorage.setItem(fileName, JSON.stringify(formData));
+            console.log(`Form data saved as ${fileName}`);
+        } catch (error) {
+            console.error("Error saving form data:", error);
+        }
+    };
 
     return (
         <ScrollView
