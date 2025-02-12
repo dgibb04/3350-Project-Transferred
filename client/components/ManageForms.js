@@ -28,6 +28,7 @@ export default function ManageForms({ switchPage }) {
                     ...form,
                     fileName,
                     formattedDate,
+                    registration: fileName.match(/registration/i) ? 'Registration' : 'Questionnaire'                
                 };
             });
 
@@ -93,6 +94,7 @@ export default function ManageForms({ switchPage }) {
                 <View style={{ padding: 10, borderBottomWidth: 1 }}>
                     <Text>Patient Health Card #: {item.healthCardNo}</Text>
                     <Text>Date of Appointment: {formatDate(item.formattedDate)}</Text>
+                    <Text>{item.registration}</Text>
                     <TouchableOpacity onPress={() => deleteForm(item.fileName)}>
                         <Text style={{color: 'red'}}>Delete</Text>
                     </TouchableOpacity>
