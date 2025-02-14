@@ -48,7 +48,7 @@ export default function AdminPanel() {
           role: "Administrator",
           id: index,
         })),
-        ...(data.dataAnalystss || []).map((user, index) => ({
+        ...(data.dataAnalysts || []).map((user, index) => ({
           ...user,
           role: "Data Analyst",
           id: (data.administrators?.length || 0) + index,
@@ -241,7 +241,7 @@ export default function AdminPanel() {
       {/* Users List */}
       <Text style={styles.sectionTitle}>Registered Users</Text>
       <FlatList
-        data={users}
+        data={filteredUsers}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.userRow}>
