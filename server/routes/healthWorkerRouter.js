@@ -15,6 +15,6 @@ router.post("/", authorizeRole(["Administrator"]), registerHealthcareWorker);
 router.get("/", authorizeRole(["Administrator"]), getAllHealthcareWorkers);
 
 // delete health workers
-router.delete("/:id", authorizeRole(["Administrator"]), deleteHealthcareWorker);
+router.delete("/:username", authorizeRole(["Administrator"]), deleteHealthcareWorker);
 
 module.exports = router;

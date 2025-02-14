@@ -35,9 +35,9 @@ const registerHealthcareWorker = async (req, res, next) => {
 
 const deleteHealthcareWorker = async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const { username } = req.params;
 
-    const deletedHealthcareWorker = await deleteHW(id);
+    const deletedHealthcareWorker = await deleteHW(username);
     if (!deletedHealthcareWorker) {
       return res.status(404).json({ message: "HealthcareWorker not found" });
     }

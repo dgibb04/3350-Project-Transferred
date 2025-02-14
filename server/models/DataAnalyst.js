@@ -19,16 +19,16 @@ const getDataAnalysts = async () => {
   return result.rows;
 };
 
-const updateDataAnalyst = async (id, username, email, hashedPassword) => {
+const updateDataAnalyst = async (oldUsername, username, email, hashedPassword) => {
   const query =
-    "UPDATE DataAnalyst SET username = $1, email = $2, password = $3 WHERE id = $4 RETURNING *";
-  const result = await pool.query(query, [username, email, hashedPassword, id]);
+    "UPDATE DataAnalyst SET username = $1, email = $2, password = $3 WHERE username = $4 RETURNING *";
+  const result = await pool.query(query, [username, email, hashedPassword, oldUsername]);
   return result.rows[0];
 };
 
-const deleteDataAnalyst = async (id) => {
-  const query = "DELETE FROM DataAnalyst WHERE id = $1 RETURNING *";
-  const result = await pool.query(query, [id]);
+const deleteDataAnalyst = async (username) => {
+  const query = "DELETE FROM DataAnalyst WHERE username = $1 RETURNING *";
+  const result = await pool.query(query, [username]);
   return result.rows[0];
 };
 

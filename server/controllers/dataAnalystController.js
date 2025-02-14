@@ -35,9 +35,9 @@ const registerDataAnalyst = async (req, res, next) => {
 
 const deleteDataAnalyst = async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const { username } = req.params;
 
-    const deletedDataAnalyst = await deleteDA(id);
+    const deletedDataAnalyst = await deleteDA(username);
     if (!deletedDataAnalyst) {
       return res.status(404).json({ message: "DataAnalyst not found" });
     }
