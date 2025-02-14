@@ -131,7 +131,6 @@ export default function AdminPanel() {
       });
 
       if (response.ok) {
-        Alert.alert("Success", "User created successfully!");
         fetchUsers(); // Refresh user list
         setUsername("");
         setEmail("");
@@ -147,34 +146,35 @@ export default function AdminPanel() {
     }
   };
 
-  const handleDeleteUser = async (userId) => {
-    Alert.alert(
-      "Confirm Delete",
-      "Are you sure you want to delete this user?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const response = await fetch(`${API_URL}/users/${userId}`, {
-                method: "DELETE",
-              });
+  const handleDeleteUser = async (user) => {
+    try {
+      let endpoint;
+      switch (user.role) {
+        case "Administrator":
+          endpoint = `${API_URL}/api/admin/${user.username}`;
+          break;
+        case "Healthcare Worker":
+          endpoint = `${API_URL}/api/health-worker/${user.username}`;
+          break;
+        case "Data Analyst":
+          endpoint = `${API_URL}/api/data-analyst/${user.username}`;
+          break;
+      }
 
-              if (response.ok) {
-                Alert.alert("Deleted", "User successfully deleted.");
-                fetchUsers(); // Refresh user list
-              } else {
-                Alert.alert("Error", "Failed to delete user.");
-              }
-            } catch (error) {
-              console.error("Error deleting user:", error);
-            }
-          },
+      const response = await fetch(endpoint, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      ]
-    );
+      });
+
+      if (response.ok) {
+        fetchUsers(); // Refresh user list
+      }
+    } catch (error) {
+      console.error("Error deleting user:", error);
+    }
   };
 
   return (
@@ -252,7 +252,7 @@ export default function AdminPanel() {
             </View>
             {user.username !== item.username && user.email !== item.email && (
               <TouchableOpacity
-                onPress={() => handleDeleteUser(item.id)}
+                onPress={() => handleDeleteUser(item)}
                 style={styles.deleteButton}
               >
                 <Text style={styles.deleteButtonText}>Delete</Text>
