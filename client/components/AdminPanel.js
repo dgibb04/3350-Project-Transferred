@@ -12,9 +12,10 @@ import {
 import { API_URL } from "../util/config"; // Adjust based on your project structure
 import Dropdown from "./Dropdown";
 import { useAuth } from "../contexts/AuthContext";
+const s = require("../style");
 
 export default function AdminPanel() {
-  const { user } = useAuth();
+  const { user, handleLogout } = useAuth();
   const [users, setUsers] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [username, setUsername] = useState("");
@@ -181,6 +182,10 @@ export default function AdminPanel() {
     <View style={styles.container}>
       <Text style={styles.title}>Admin Panel</Text>
 
+      <TouchableOpacity onPress={handleLogout}>
+        <Text style={s.normalButton}>Logout</Text>
+      </TouchableOpacity>
+
       {/* New User Form */}
       <Text style={styles.sectionTitle}>Create New User</Text>
 
@@ -250,7 +255,7 @@ export default function AdminPanel() {
               <Text style={styles.userText}>{item.email}</Text>
               <Text style={styles.userText}>{item.role}</Text>
             </View>
-            {user.username !== item.username && user.email !== item.email && (
+            {user?.username !== item.username && user?.email !== item.email && (
               <TouchableOpacity
                 onPress={() => handleDeleteUser(item)}
                 style={styles.deleteButton}
