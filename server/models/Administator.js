@@ -19,16 +19,16 @@ const getAdministrators = async () => {
   return result.rows;
 };
 
-const updateAdministrator = async (id, username, email, hashedPassword) => {
+const updateAdministrator = async (oldUsername, username, email, hashedPassword) => {
   const query =
-    "UPDATE Administrator SET username = $1, email = $2, password = $3 WHERE id = $4 RETURNING *";
-  const result = await pool.query(query, [username, email, hashedPassword, id]);
+    "UPDATE Administrator SET username = $1, email = $2, password = $3 WHERE username = $4 RETURNING *";
+  const result = await pool.query(query, [username, email, hashedPassword, oldUsername]);
   return result.rows[0];
 };
 
-const deleteAdministrator = async (id) => {
-  const query = "DELETE FROM Administrator WHERE id = $1 RETURNING *";
-  const result = await pool.query(query, [id]);
+const deleteAdministrator = async (username) => {
+  const query = "DELETE FROM Administrator WHERE username = $1 RETURNING *";
+  const result = await pool.query(query, [username]);
   return result.rows[0];
 };
 

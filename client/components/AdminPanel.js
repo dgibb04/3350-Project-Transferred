@@ -12,9 +12,10 @@ import {
 import { API_URL } from "../util/config"; // Adjust based on your project structure
 import Dropdown from "./Dropdown";
 import { useAuth } from "../contexts/AuthContext";
+const s = require("../style");
 
 export default function AdminPanel() {
-  const { user } = useAuth();
+  const { user, handleLogout } = useAuth();
   const [users, setUsers] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [username, setUsername] = useState("");
@@ -48,7 +49,7 @@ export default function AdminPanel() {
           role: "Administrator",
           id: index,
         })),
-        ...(data.dataAnalystss || []).map((user, index) => ({
+        ...(data.dataAnalysts || []).map((user, index) => ({
           ...user,
           role: "Data Analyst",
           id: (data.administrators?.length || 0) + index,
@@ -131,7 +132,6 @@ export default function AdminPanel() {
       });
 
       if (response.ok) {
-        Alert.alert("Success", "User created successfully!");
         fetchUsers(); // Refresh user list
         setUsername("");
         setEmail("");
@@ -147,39 +147,44 @@ export default function AdminPanel() {
     }
   };
 
-  const handleDeleteUser = async (userId) => {
-    Alert.alert(
-      "Confirm Delete",
-      "Are you sure you want to delete this user?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const response = await fetch(`${API_URL}/users/${userId}`, {
-                method: "DELETE",
-              });
+  const handleDeleteUser = async (user) => {
+    try {
+      let endpoint;
+      switch (user.role) {
+        case "Administrator":
+          endpoint = `${API_URL}/api/admin/${user.username}`;
+          break;
+        case "Healthcare Worker":
+          endpoint = `${API_URL}/api/health-worker/${user.username}`;
+          break;
+        case "Data Analyst":
+          endpoint = `${API_URL}/api/data-analyst/${user.username}`;
+          break;
+      }
 
-              if (response.ok) {
-                Alert.alert("Deleted", "User successfully deleted.");
-                fetchUsers(); // Refresh user list
-              } else {
-                Alert.alert("Error", "Failed to delete user.");
-              }
-            } catch (error) {
-              console.error("Error deleting user:", error);
-            }
-          },
+      const response = await fetch(endpoint, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      ]
-    );
+      });
+
+      if (response.ok) {
+        fetchUsers(); // Refresh user list
+      }
+    } catch (error) {
+      console.error("Error deleting user:", error);
+    }
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Admin Panel</Text>
+
+      <TouchableOpacity onPress={handleLogout}>
+        <Text style={s.normalButton}>Logout</Text>
+      </TouchableOpacity>
 
       {/* New User Form */}
       <Text style={styles.sectionTitle}>Create New User</Text>
@@ -241,7 +246,7 @@ export default function AdminPanel() {
       {/* Users List */}
       <Text style={styles.sectionTitle}>Registered Users</Text>
       <FlatList
-        data={users}
+        data={filteredUsers}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.userRow}>
@@ -250,9 +255,9 @@ export default function AdminPanel() {
               <Text style={styles.userText}>{item.email}</Text>
               <Text style={styles.userText}>{item.role}</Text>
             </View>
-            {user.username !== item.username && user.email !== item.email && (
+            {user?.username !== item.username && user?.email !== item.email && (
               <TouchableOpacity
-                onPress={() => handleDeleteUser(item.id)}
+                onPress={() => handleDeleteUser(item)}
                 style={styles.deleteButton}
               >
                 <Text style={styles.deleteButtonText}>Delete</Text>

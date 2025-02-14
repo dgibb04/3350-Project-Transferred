@@ -15,6 +15,6 @@ router.post("/", authorizeRole(["Administrator"]), registerDataAnalyst);
 router.get("/", authorizeRole(["Administrator"]), getAllDataAnalysts);
 
 // delete data analyst
-router.delete("/:id", authorizeRole(["Administrator"]), deleteDataAnalyst);
+router.delete("/:username", authorizeRole(["Administrator"]), deleteDataAnalyst);
 
 module.exports = router;
