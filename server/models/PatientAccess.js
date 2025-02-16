@@ -71,7 +71,7 @@ const getPatientQuestionnaires = async (healthcardno, username) => {
 
   // Fetch questionnaire responses for the patient
   const query = `
-    SELECT questionnaireid AS id, lasteyeexam AS date
+    SELECT questionnaireresponseid AS id, createdat AS date
     FROM questionnaireresponse 
     WHERE patient = $1
   `;
@@ -85,7 +85,7 @@ const getExpandedQuestionnaire = async (healthcardno, questionnaireId) => {
   const query = `
     SELECT * 
     FROM questionnaireresponse 
-    WHERE patient = $1 AND questionnaireid = $2
+    WHERE patient = $1 AND questionnaireresponseid = $2
   `;
   const result = await pool.query(query, [healthcardno, questionnaireId]);
   return result.rows[0]; // Expecting one row

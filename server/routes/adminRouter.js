@@ -16,7 +16,7 @@ adminRouter.get("/", authorizeRole(["Administrator"]), getAllAdministrators);
 
 // delete administrator
 adminRouter.delete(
-  "/:id",
+  "/:username",
   authorizeRole(["Administrator"]),
   deleteAdministrator
 );

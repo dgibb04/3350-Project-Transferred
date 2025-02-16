@@ -22,11 +22,13 @@ export default function ManageForms({ switchPage }) {
 
             const forms = formData.map((data, index) => {
                 const form = JSON.parse(data);
-                const formattedDate = new Date(form.selectedDate);
+                const fileName = keys[index];
+                const formattedDate = new Date(fileName.match(/(\d{2}-\d{2}-\d{4}|\d{4}-\d{2}-\d{2})/)[0]);
                 return {
                     ...form,
-                    fileName: keys[index],
+                    fileName,
                     formattedDate,
+                    registration: fileName.match(/registration/i) ? 'Registration' : 'Questionnaire'                
                 };
             });
 
@@ -40,7 +42,7 @@ export default function ManageForms({ switchPage }) {
 
     // Search through forms by health card
     const filteredForms = formList.filter(form =>
-        form.healthCardNumber.includes(searchText)
+        form.healthCardNo.includes(searchText)
     );
 
     // Delete a form
@@ -90,8 +92,9 @@ export default function ManageForms({ switchPage }) {
             keyExtractor={item => item.fileName}
             renderItem={({ item }) => (
                 <View style={{ padding: 10, borderBottomWidth: 1 }}>
-                    <Text>Patient Health Card #: {item.healthCardNumber}</Text>
+                    <Text>Patient Health Card #: {item.healthCardNo}</Text>
                     <Text>Date of Appointment: {formatDate(item.formattedDate)}</Text>
+                    <Text>{item.registration}</Text>
                     <TouchableOpacity onPress={() => deleteForm(item.fileName)}>
                         <Text style={{color: 'red'}}>Delete</Text>
                     </TouchableOpacity>
@@ -100,7 +103,7 @@ export default function ManageForms({ switchPage }) {
             style={{height: '300px', overflow: 'scroll'}}
         />
             <View style={s.horizontalMenu}>
-                <TouchableOpacity onPress={() => switchPage('OfflineForm')}>
+                <TouchableOpacity onPress={() => switchPage('PatientForm')}>
                     <Text style={s.normalButton}>Back to Form</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={deleteAll}>

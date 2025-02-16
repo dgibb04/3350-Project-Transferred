@@ -19,16 +19,16 @@ const getHealthcareWorkers = async () => {
   return result.rows;
 };
 
-const updateHealthcareWorker = async (id, username, email, hashedPassword) => {
+const updateHealthcareWorker = async (oldUsername, username, email, hashedPassword) => {
   const query =
-    "UPDATE HealthcareWorker SET username = $1, email = $2, password = $3 WHERE id = $4 RETURNING *";
-  const result = await pool.query(query, [username, email, hashedPassword, id]);
+    "UPDATE HealthcareWorker SET username = $1, email = $2, password = $3 WHERE username = $4 RETURNING *";
+  const result = await pool.query(query, [username, email, hashedPassword, oldUsername]);
   return result.rows[0];
 };
 
-const deleteHealthcareWorker = async (id) => {
-  const query = "DELETE FROM HealthcareWorker WHERE id = $1 RETURNING *";
-  const result = await pool.query(query, [id]);
+const deleteHealthcareWorker = async (username) => {
+  const query = "DELETE FROM HealthcareWorker WHERE username = $1 RETURNING *";
+  const result = await pool.query(query, [username]);
   return result.rows[0];
 };
 
