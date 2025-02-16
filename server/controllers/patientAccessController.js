@@ -77,14 +77,17 @@ const fetchPatientData = async (req, res, next) => {
   };
 
 const registerPatient = async (req, res, next) => {
+
   try {
+    console.log("Raw request body received:", req.body);
+
     const {
       dateOfBirth,
       email,
       fullName,
       gender,
       healthCardNo,
-      healthCamp,
+      healthcamp,
       height,
       homeLocation,
       language,
@@ -94,19 +97,24 @@ const registerPatient = async (req, res, next) => {
       weight,
     } = req.body;
     
-    const patientExists = await getPatient(healthCardNo, email);
+    const registeredBy = req.user.username;
+    console.log(`Registered By: ${registeredBy}`);
 
-    if (patientExists.rows.length > 0) {
+    const patientExists = await getPatient(healthCardNo, email);
+    console.log(patientExists);
+
+    if (patientExists && patientExists.rows.length > 0) {
       return res.status(400).json({message: "Patient already registered."});
     }
 
     const newPatient = await createPatient(
+      registeredBy,
       dateOfBirth,
       email,
       fullName,
       gender,
       healthCardNo,
-      healthCamp,
+      healthcamp,
       height,
       homeLocation,
       language,

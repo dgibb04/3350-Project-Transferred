@@ -4,17 +4,18 @@ const pool = require("../db/db");
 const getPatient = async (healthCardNo, email) => {
   const query = `SELECT * FROM Patient WHERE healthCardNo = $1 OR email = $2`;
   const result = await pool.query(query, [healthCardNo, email]);
-  return result.rows;
+  return result;
 }
 
 // register patient
 const createPatient = async (
+  registeredBy,
   dateOfBirth,
   email,
   fullName,
   gender,
   healthCardNo,
-  healthCamp,
+  healthcamp,
   height,
   homeLocation,
   language,
@@ -23,14 +24,16 @@ const createPatient = async (
   relativeContactPhone,
   weight
 ) => {
-  const query = `INSERT INTO Patient (dateofbirth, email, fullname, gender, healthcardno, healthcamp, height, homelocation, language, phonenumber, relativecontactname, relativecontactphone, weight) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`;
+  console.log("Healthcamp: ", healthcamp);
+  const query = `INSERT INTO Patient (registeredBy, dateofbirth, email, fullname, gender, healthcardno, healthcamp, height, homelocation, language, phonenumber, relativecontactname, relativecontactphone, weight) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`;
   const result = await pool.query(query, [
+    registeredBy,
     dateOfBirth,
     email,
     fullName,
     gender,
     healthCardNo,
-    healthCamp,
+    healthcamp,
     height,
     homeLocation,
     language,
