@@ -36,9 +36,9 @@ const registerAdministrator = async (req, res, next) => {
 
 const deleteAdministrator = async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const { username } = req.params;
 
-    const deletedAdmin = await deleteAdmin(id);
+    const deletedAdmin = await deleteAdmin(username);
     if (!deletedAdmin) {
       return res.status(404).json({ message: "Administrator not found" });
     }

@@ -140,7 +140,7 @@ export default function PatientRegistration({ switchPage }) {
         try {
             let date = new Date();
             date = date.toISOString().split('T')[0];
-            const fileName = `${formData.healthCardNo}_${date}.json`;
+            const fileName = `${formData.healthCardNo}_${date}_registration.json`;
 
             await AsyncStorage.setItem(fileName, JSON.stringify(formData));
             console.log(`Form data saved as ${fileName}`);
