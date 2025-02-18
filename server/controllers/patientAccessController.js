@@ -181,7 +181,7 @@ const submitQuestionnaire = async (req, res, next) => {
       return res.status(404).json({message: "Patient health card number is invalid."});
     }
 
-    // REPLACE THIS WITH QUESTIONNAIRE INSERT
+    // REPLACE THIS WITH QUESTIONNAIRE INSERTION
 
     // const newPatient = await createPatient(
     //   registeredBy,
