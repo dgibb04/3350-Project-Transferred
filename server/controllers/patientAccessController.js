@@ -130,5 +130,81 @@ const registerPatient = async (req, res, next) => {
   }
 }
 
+const submitQuestionnaire = async (req, res, next) => {
+  try {
+    console.log("Raw request body received:", req.body);
+
+    const {
+      healthCardNo,
+      visionLoss,
+      visionLossEye,
+      visionLossOnset,
+      visionLossPain,
+      visionLossDuration,
+      redness,
+      rednessEye,
+      rednessOnset,
+      rednessPain,
+      rednessDuration,
+      watering,
+      wateringEye,
+      wateringOnset,
+      wateringDuration,
+      wateringType,
+      itching,
+      itchingEye,
+      itchingDuration,
+      pain,
+      painEye,
+      painOnset,
+      painDuration,
+      HTN,
+      DM,
+      heartDisease,
+      allergyDrops,
+      allergyTablets,
+      allergySeasonal,
+      contactLenses,
+      contactLensesLength,
+      contactLensesFrequency,
+      surgery,
+      lasers
+    } = req.body;
+    
+    const submittedBy = req.user.username;
+    console.log(`Submitted By: ${submittedBy}`);
+
+    const patientExists = await getPatient(healthCardNo, email);
+    console.log(patientExists);
+
+    if (patientExists.rows.length == 0) {
+      return res.status(404).json({message: "Patient health card number is invalid."});
+    }
+
+    // REPLACE THIS WITH QUESTIONNAIRE INSERT
+
+    // const newPatient = await createPatient(
+    //   registeredBy,
+    //   dateOfBirth,
+    //   email,
+    //   fullName,
+    //   gender,
+    //   healthCardNo,
+    //   healthcamp,
+    //   height,
+    //   homeLocation,
+    //   language,
+    //   phoneNumber,
+    //   relativeContactName,
+    //   relativeContactPhone,
+    //   weight
+    // );
+    // res.status(201).json({message: "Successfully registered patient.", newPatient});
+
+  } catch (error) {
+    return next(error)
+  }
+}
+
 
 module.exports = { fetchPatientsForHealthcareWorker, fetchPatientQuestionnaires, fetchExpandedQuestionnaire, fetchPatientData, registerPatient };

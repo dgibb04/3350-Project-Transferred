@@ -279,7 +279,7 @@ const questions = {
         questionText: 'Frequency?',
         required: false,
         type: 'picker',
-        items: ['Daily', 'Non daily']
+        items: ['daily', 'non-daily']
     },
     surgery: {
         val: '',
@@ -349,6 +349,23 @@ export default function Questionnaire({ switchPage }) {
         }
         else {
             // TODO: send to server
+            const token = await AsyncStorage.getItem("token");
+
+            console.log("Sending questionnaire request with body: ", JSON.stringify(formData));
+
+            const response = await fetch(
+                "http://localhost:5000/api/patient-data/questionnaires",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData),
+                }
+            );
+
+            const result = await response.json();
         }
         console.log('Data submitted!');
         console.log(formData);
