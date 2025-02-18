@@ -1,4 +1,6 @@
-const { getPatientsForHealthcareWorker, getPatientQuestionnaires, getExpandedQuestionnaire,getPatientData } = require("../models/PatientAccess");
+const bcrypt = require('bcryptjs');
+
+const { getPatientsForHealthcareWorker, getPatientQuestionnaires, getExpandedQuestionnaire,getPatientData, getPatient, createPatient } = require("../models/PatientAccess");
 
 // 🟢 Get all patients assigned to the authenticated healthcare worker
 const fetchPatientsForHealthcareWorker = async (req, res, next) => {
@@ -74,5 +76,59 @@ const fetchPatientData = async (req, res, next) => {
     }
   };
 
+const registerPatient = async (req, res, next) => {
 
-module.exports = { fetchPatientsForHealthcareWorker, fetchPatientQuestionnaires, fetchExpandedQuestionnaire, fetchPatientData };
+  try {
+    console.log("Raw request body received:", req.body);
+
+    const {
+      dateOfBirth,
+      email,
+      fullName,
+      gender,
+      healthCardNo,
+      healthcamp,
+      height,
+      homeLocation,
+      language,
+      phoneNumber,
+      relativeContactName,
+      relativeContactPhone,
+      weight,
+    } = req.body;
+    
+    const registeredBy = req.user.username;
+    console.log(`Registered By: ${registeredBy}`);
+
+    const patientExists = await getPatient(healthCardNo, email);
+    console.log(patientExists);
+
+    if (patientExists && patientExists.rows.length > 0) {
+      return res.status(400).json({message: "Patient already registered."});
+    }
+
+    const newPatient = await createPatient(
+      registeredBy,
+      dateOfBirth,
+      email,
+      fullName,
+      gender,
+      healthCardNo,
+      healthcamp,
+      height,
+      homeLocation,
+      language,
+      phoneNumber,
+      relativeContactName,
+      relativeContactPhone,
+      weight
+    );
+    res.status(201).json({message: "Successfully registered patient.", newPatient});
+
+  } catch (error) {
+    return next(error)
+  }
+}
+
+
+module.exports = { fetchPatientsForHealthcareWorker, fetchPatientQuestionnaires, fetchExpandedQuestionnaire, fetchPatientData, registerPatient };

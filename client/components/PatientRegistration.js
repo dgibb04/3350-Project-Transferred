@@ -131,9 +131,41 @@ export default function PatientRegistration({ switchPage }) {
         }
         else {
             // TODO: send to server
+
+            console.log("Form: ", formData);
+
+            const token = await AsyncStorage.getItem("token");
+
+            const processedData = {
+                ...formData,
+                healthcamp: parseInt(formData.healthcamp, 10),  
+                height: parseFloat(formData.height),        
+                weight: parseFloat(formData.weight),           
+            };
+
+            console.log("Sending Request With Body:", JSON.stringify(processedData));
+
+            const response = await fetch(
+                "http://localhost:5000/api/patient-data/patients",
+                {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}` 
+                    },
+                    body: JSON.stringify(processedData),
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok){
+                throw new Error(result.message || 'Failed to register patient.');
+            }
+
+            console.log("Successfully registered patient: ", result);
         }
         console.log('Data submitted!');
-        console.log(formData);
     }
 
     const saveOffline = async (formData) => {

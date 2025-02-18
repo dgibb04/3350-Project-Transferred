@@ -1,5 +1,50 @@
 const pool = require("../db/db");
 
+// get patient, used to check if a patient with a given id or email exists already
+const getPatient = async (healthCardNo, email) => {
+  const query = `SELECT * FROM Patient WHERE healthCardNo = $1 OR email = $2`;
+  const result = await pool.query(query, [healthCardNo, email]);
+  return result;
+}
+
+// register patient
+const createPatient = async (
+  registeredBy,
+  dateOfBirth,
+  email,
+  fullName,
+  gender,
+  healthCardNo,
+  healthcamp,
+  height,
+  homeLocation,
+  language,
+  phoneNumber,
+  relativeContactName,
+  relativeContactPhone,
+  weight
+) => {
+  console.log("Healthcamp: ", healthcamp);
+  const query = `INSERT INTO Patient (registeredBy, dateofbirth, email, fullname, gender, healthcardno, healthcamp, height, homelocation, language, phonenumber, relativecontactname, relativecontactphone, weight) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`;
+  const result = await pool.query(query, [
+    registeredBy,
+    dateOfBirth,
+    email,
+    fullName,
+    gender,
+    healthCardNo,
+    healthcamp,
+    height,
+    homeLocation,
+    language,
+    phoneNumber,
+    relativeContactName,
+    relativeContactPhone,
+    weight
+  ]);
+  return result.rows[0];
+}
+
 // 🟢 Get all patients for a specific healthcare worker
 const getPatientsForHealthcareWorker = async (username) => {
   const query = `
@@ -81,5 +126,7 @@ module.exports = {
   getPatientsForHealthcareWorker,
   getPatientQuestionnaires,
   getExpandedQuestionnaire,
-  getPatientData
+  getPatientData,
+  getPatient,
+  createPatient
 };
