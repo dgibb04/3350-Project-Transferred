@@ -45,6 +45,88 @@ const createPatient = async (
   return result.rows[0];
 }
 
+const createQuestionnaire = async (
+  healthCardNo,
+  submittedBy,
+  visionLoss,
+  visionLossEye,
+  visionLossOnset,
+  visionLossPain,
+  visionLossDuration,
+  redness,
+  rednessEye,
+  rednessOnset,
+  rednessPain,
+  rednessDuration,
+  watering,
+  wateringEye,
+  wateringOnset,
+  wateringPain,
+  wateringDuration,
+  wateringType,
+  itching,
+  itchingEye,
+  itchingDuration,
+  pain,
+  painEye,
+  painOnset,
+  painDuration,
+  HTN,
+  DM,
+  heartDisease,
+  allergyDrops,
+  allergyTablets,
+  allergySeasonal,
+  contactLenses,
+  contactLensesLength,
+  contactLensesFrequency,
+  surgery,
+  lasers
+) => {
+  const query = "INSERT INTO QuestionnaireResponse (patient,submittedby,lossofvision,eyewithloss,lossofvisiononset,lossofvisionpain,lossofvisionduration,redness,eyewithredness,rednessonset,rednesspain,rednessduration,watering,eyewithwatering,wateringonset,wateringpain,wateringduration,wateringdischarge,itching,eyewithitching,itchingduration,pain,eyewithpain,painonset,painduration,hypertension,diabetesmellitus,heartdisease,dropallergy,tabletallergy,seasonalallergy,contactlenses,contactlensesduration,contactlensesfrequency,cataractorinjury,retinallasers) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36) RETURNING *";
+  const args = [
+    healthCardNo,
+    submittedBy,
+    visionLoss,
+    visionLossEye || null,
+    visionLossOnset || null,
+    visionLossPain || null,
+    visionLossDuration || null,
+    redness,
+    rednessEye || null,
+    rednessOnset || null,
+    rednessPain || null,
+    rednessDuration || null,
+    watering,
+    wateringEye || null,
+    wateringOnset || null,
+    wateringPain || null,
+    wateringDuration || null,
+    wateringType || null,
+    itching,
+    itchingEye || null,
+    itchingDuration || null,
+    pain,
+    painEye || null,
+    painOnset || null,
+    painDuration || null,
+    HTN,
+    DM,
+    heartDisease,
+    allergyDrops,
+    allergyTablets,
+    allergySeasonal,
+    contactLenses,
+    contactLensesLength,
+    contactLensesFrequency || null,
+    surgery,
+    lasers
+  ];
+  console.log(args)
+  const result = await pool.query(query, args);
+  return result.rows[0];
+}
+
 // 🟢 Get all patients for a specific healthcare worker
 const getPatientsForHealthcareWorker = async (username) => {
   const query = `
@@ -128,5 +210,6 @@ module.exports = {
   getExpandedQuestionnaire,
   getPatientData,
   getPatient,
-  createPatient
+  createPatient,
+  createQuestionnaire
 };

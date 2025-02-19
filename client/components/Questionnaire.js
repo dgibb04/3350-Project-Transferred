@@ -40,7 +40,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['Right', 'Left', 'Both']
+        items: ['right', 'left', 'both']
     },
     visionLossOnset: {
         val: '',
@@ -48,7 +48,7 @@ const questions = {
         questionText: 'Onset?',
         required: false,
         type: 'picker',
-        items: ['Sudden', 'Gradual']
+        items: ['sudden', 'gradual']
     },
     visionLossPain: {
         val: '',
@@ -64,7 +64,7 @@ const questions = {
         questionText: 'Duration? (Years)',
         required: false,
         type: 'picker',
-        items: ['< 2 ', '2-5', '5+']
+        items: ['<2', '2-5', '5+']
     },
     redness: {
         val: '',
@@ -80,7 +80,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['Right', 'Left', 'Both']
+        items: ['right', 'left', 'both']
     },
     rednessOnset: {
         val: '',
@@ -88,7 +88,7 @@ const questions = {
         questionText: 'Onset?',
         required: false,
         type: 'picker',
-        items: ['Sudden', 'Gradual']
+        items: ['sudden', 'gradual']
     },
     rednessPain: {
         val: '',
@@ -104,7 +104,7 @@ const questions = {
         questionText: 'Duration? (Weeks)',
         required: false,
         type: 'picker',
-        items: ['< 1 ', '1-4', '4+']
+        items: ['<1', '1-4', '4+']
     },
     watering: {
         val: '',
@@ -120,7 +120,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['Right', 'Left', 'Both']
+        items: ['right', 'left', 'both']
     },
     wateringOnset: {
         val: '',
@@ -128,7 +128,7 @@ const questions = {
         questionText: 'Onset?',
         required: false,
         type: 'picker',
-        items: ['Sudden', 'Gradual']
+        items: ['sudden', 'gradual']
     },
     wateringPain: {
         val: '',
@@ -144,7 +144,7 @@ const questions = {
         questionText: 'Duration? (Weeks)',
         required: false,
         type: 'picker',
-        items: ['< 1 ', '1-4', '4+']
+        items: ['<1', '1-4', '4+']
     },
     wateringType: {
         val: '',
@@ -152,7 +152,7 @@ const questions = {
         questionText: 'Discharge type?',
         required: false,
         type: 'picker',
-        items: ['Clear', 'Sticky']
+        items: ['clear', 'sticky']
     },
     itching: {
         val: '',
@@ -168,7 +168,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['Right', 'Left', 'Both']
+        items: ['right', 'left', 'both']
     },
     itchingDuration: {
         val: '',
@@ -176,7 +176,7 @@ const questions = {
         questionText: 'Duration? (Weeks)',
         required: false,
         type: 'picker',
-        items: ['< 1 ', '1-4', '4+']
+        items: ['<1', '1-4', '4+']
     },
     pain: {
         val: '',
@@ -192,7 +192,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['Right', 'Left', 'Both']
+        items: ['right', 'left', 'both']
     },
     painOnset: {
         val: '',
@@ -200,7 +200,7 @@ const questions = {
         questionText: 'Onset?',
         required: false,
         type: 'picker',
-        items: ['Sudden', 'Gradual']
+        items: ['sudden', 'gradual']
     },
     painDuration: {
         val: '',
@@ -208,7 +208,7 @@ const questions = {
         questionText: 'Duration? (Weeks)',
         required: false,
         type: 'picker',
-        items: ['< 1 ', '1-4', '4+']
+        items: ['<1', '1-4', '4+']
     },
     HTN: {
         val: '',
