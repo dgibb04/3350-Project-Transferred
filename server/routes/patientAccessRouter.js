@@ -5,7 +5,8 @@ const {
   fetchPatientQuestionnaires,
   fetchExpandedQuestionnaire, 
   fetchPatientData,
-  registerPatient
+  registerPatient,
+  submitQuestionnaire
 } = require("../controllers/patientAccessController");
 
 const router = Router();
@@ -36,5 +37,9 @@ router.post("/patients",
   registerPatient
   );
 
+router.post("/questionnaires",
+  authorizeRole(["HealthcareWorker"]),
+  submitQuestionnaire
+);
 
 module.exports = router;

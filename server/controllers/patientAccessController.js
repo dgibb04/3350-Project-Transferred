@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 
-const { getPatientsForHealthcareWorker, getPatientQuestionnaires, getExpandedQuestionnaire,getPatientData, getPatient, createPatient } = require("../models/PatientAccess");
+const { getPatientsForHealthcareWorker, getPatientQuestionnaires, getExpandedQuestionnaire,getPatientData, getPatient, createPatient, createQuestionnaire } = require("../models/PatientAccess");
 
 // 🟢 Get all patients assigned to the authenticated healthcare worker
 const fetchPatientsForHealthcareWorker = async (req, res, next) => {
@@ -130,5 +130,127 @@ const registerPatient = async (req, res, next) => {
   }
 }
 
+const submitQuestionnaire = async (req, res, next) => {
+  try {
+    console.log("Raw request body received:", req.body);
 
-module.exports = { fetchPatientsForHealthcareWorker, fetchPatientQuestionnaires, fetchExpandedQuestionnaire, fetchPatientData, registerPatient };
+    let {
+      healthCardNo,
+      visionLoss,
+      visionLossEye,
+      visionLossOnset,
+      visionLossPain,
+      visionLossDuration,
+      redness,
+      rednessEye,
+      rednessOnset,
+      rednessPain,
+      rednessDuration,
+      watering,
+      wateringEye,
+      wateringOnset,
+      wateringPain,
+      wateringDuration,
+      wateringType,
+      itching,
+      itchingEye,
+      itchingDuration,
+      pain,
+      painEye,
+      painOnset,
+      painDuration,
+      HTN,
+      DM,
+      heartDisease,
+      allergyDrops,
+      allergyTablets,
+      allergySeasonal,
+      contactLenses,
+      contactLensesLength,
+      contactLensesFrequency,
+      surgery,
+      lasers
+    } = req.body;
+    
+    const submittedBy = req.user.username;
+    console.log(`Submitted By: ${submittedBy}`);
+
+    // Convert yes/no responses to boolean
+    const convertToBoolean = (response) => response == 'Yes';
+
+    visionLoss = convertToBoolean(visionLoss)
+    visionLossPain = convertToBoolean(visionLossPain)
+    redness = convertToBoolean(redness)
+    rednessPain = convertToBoolean(rednessPain)
+    watering = convertToBoolean(watering)
+    wateringPain = convertToBoolean(wateringPain)
+    itching = convertToBoolean(itching)
+    pain = convertToBoolean(pain)
+    HTN = convertToBoolean(HTN)
+    DM = convertToBoolean(DM)
+    heartDisease = convertToBoolean(heartDisease)
+    allergyDrops = convertToBoolean(allergyDrops)
+    allergyTablets = convertToBoolean(allergyTablets)
+    allergySeasonal = convertToBoolean(allergySeasonal)
+    contactLenses = convertToBoolean(contactLenses)
+    surgery = convertToBoolean(surgery)
+    lasers = convertToBoolean(lasers)
+
+    const email = ""
+    const patientExists = await getPatient(healthCardNo, email);
+    console.log(patientExists);
+
+    if (patientExists.rows.length == 0) {
+      return res.status(404).json({message: "Patient health card number is invalid."});
+    }
+
+    // REPLACE THIS WITH QUESTIONNAIRE INSERT
+
+    const newQuestionnaire = await createQuestionnaire(
+      healthCardNo,
+      submittedBy,
+      visionLoss,
+      visionLossEye,
+      visionLossOnset,
+      visionLossPain,
+      visionLossDuration,
+      redness,
+      rednessEye,
+      rednessOnset,
+      rednessPain,
+      rednessDuration,
+      watering,
+      wateringEye,
+      wateringOnset,
+      wateringPain,
+      wateringDuration,
+      wateringType,
+      itching,
+      itchingEye,
+      itchingDuration,
+      pain,
+      painEye,
+      painOnset,
+      painDuration,
+      HTN,
+      DM,
+      heartDisease,
+      allergyDrops,
+      allergyTablets,
+      allergySeasonal,
+      contactLenses,
+      contactLensesLength,
+      contactLensesFrequency,
+      surgery,
+      lasers
+    );
+
+    res.status(201).json({message: "Successfully submitted questionnaire.", newQuestionnaire});
+
+  } catch (error) {
+    return next(error)
+  }
+}
+
+
+module.exports = { fetchPatientsForHealthcareWorker, fetchPatientQuestionnaires, fetchExpandedQuestionnaire, fetchPatientData, registerPatient, submitQuestionnaire };
