@@ -1,32 +1,19 @@
 require("dotenv").config();
 const request = require("supertest");
 
-let server; // Store server instance
-let app;    // Store app instance
-
+//let server; // Store server instance
+let testPort; // Store test server port
+const { startTestServer, stopTestServer } = require("../utils/testServer");
 const { generateTestToken } = require("../utils/generateTestToken");
-
-beforeAll((done) => {
-  jest.resetModules(); // Reset modules to avoid conflicts
-  app = require("../server"); // Dynamically import the server
-  server = app.listen(5001, () => { // Start test server on a different port
-    console.log("✅ Test Server started on port 5001");
-    done();
-  });
+let appInstance;
+beforeAll(async () => {
+    testPort = await startTestServer();
+    appInstance = `http://localhost:${testPort}`;
 });
 
-afterAll((done) => {
-  if (server) {
-    server.close(() => {
-      console.log("✅ Test Server closed");
-      done();
-    });
-  } else {
-    console.warn("⚠️ No server instance to close.");
-    done();
-  }
+afterAll(async () => {
+    await stopTestServer();
 });
-
 
 // const app = require("../server")
 
@@ -44,7 +31,7 @@ describe("Admin Panel Functionality", () => {
     // Successfully register an administrator
 
     it("should register a new administrator", async () => {
-        const res = await request(server)
+        const res = await request(appInstance)
             .post("/api/admin")
             .set("Authorization", `Bearer ${adminToken}`)
             .send({
@@ -61,7 +48,7 @@ describe("Admin Panel Functionality", () => {
     // Successfully register a new healthcare worker
 
     it("should register a new healthcare worker", async () => {
-        const res = await request(server)
+        const res = await request(appInstance)
             .post("/api/health-worker")
             .set("Authorization", `Bearer ${adminToken}`)
             .send({
@@ -78,7 +65,7 @@ describe("Admin Panel Functionality", () => {
     // Successfully register a new data analyst
 
     it("should register a new data analyst", async () => {
-        const res = await request(server)
+        const res = await request(appInstance)
             .post("/api/data-analyst")
             .set("Authorization", `Bearer ${adminToken}`)
             .send({
@@ -97,7 +84,7 @@ describe("Admin Panel Functionality", () => {
     it("should not allow a non-admin to register a user", async () => {
         const nonAdminToken = generateTestToken({ username: "nonAdmin", role: "HealthcareWorker" });
 
-        const res = await request(server)
+        const res = await request(appInstance)
             .post("/api/admin")
             .set("Authorization", `Bearer ${nonAdminToken}`)
             .send({
@@ -118,7 +105,7 @@ describe("Admin Panel Functionality", () => {
 
     it("should not register a user with missing fields", async () => {
 
-        const res = await request(server)
+        const res = await request(appInstance)
           .post("/api/health-worker")
           .set("Authorization", `Bearer ${adminToken}`)
           .send({

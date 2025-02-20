@@ -35,6 +35,9 @@ app.use("/api/users", userRouter);
 app.use("/api/patient-data",patientAccessRouter);
 app.use("/api/users", userRouter);
 
-app.listen(port, () => console.log(`Server has started on port:${port}`));
+if (process.env.NODE_ENV !== "test") {
+  const port = process.env.PORT || 5000;
+  app.listen(port, () => console.log(`Server has started on port:${port}`));
+}
 
 module.exports = app;

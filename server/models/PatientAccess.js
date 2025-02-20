@@ -40,14 +40,25 @@ const getPatientQuestionnaires = async (healthcardno, username) => {
 
 // 🟢 Get full questionnaire details
 const getExpandedQuestionnaire = async (healthcardno, questionnaireId) => {
-  const query = `
-    SELECT * 
-    FROM questionnaireresponse 
-    WHERE patient = $1 AND questionnaireresponseid = $2
-  `;
-  const result = await pool.query(query, [healthcardno, questionnaireId]);
-  return result.rows[0]; // Expecting one row
-};
+    try {
+      const query = `
+        SELECT * 
+        FROM questionnaireresponse 
+        WHERE patient = $1 AND questionnaireresponseid = $2
+      `;
+  
+      const result = await pool.query(query, [healthcardno, questionnaireId]);
+  
+      if (result.rows.length === 0) {
+        return null; // ✅ Return null
+      }
+  
+      return result.rows[0]; // ✅ Return the questionnaire if found
+    } catch (error) {
+      console.error("Error fetching expanded questionnaire:", error);
+      throw error; // Ensure error handling in calling function
+    }
+  };
 
 //  Get questionnaire responses for a specific patient
 const getPatientData = async (healthcardno, username) => {
