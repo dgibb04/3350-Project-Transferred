@@ -356,6 +356,7 @@ newDataAnalyst7	$2a$10$eVzUH31YQ4aK58a5tOgFre/pJvqYC8UmWAjgJEc/vq3CPXbuvY3Ki	\N	
 --
 
 COPY public.healthcamp (campid, village, latitude, longitude, createdat) FROM stdin;
+2	London	23.4	56.5	2025-02-15 19:39:28.320893
 \.
 
 
@@ -369,6 +370,7 @@ ha	$2a$10$uv3EC0U/kpyb2f4G9/CBK.1FieyuQtJF1.p2cL0TpFK2cWL5XLBVS	\N	ha@gmail.co	2
 admin	$2a$10$.fiqX8qrCW54VAHyumFwGu18d8j8R7.ySyJkG9PycXWXDWESptU1a	\N	admin@gmail.com	2025-02-11 16:23:09.984283
 harrisonb	$2a$10$to9U.AOYs5IDt5pwVsaLmek/TfR0P.ljF/LlB1tvxtHPnNdbaW5my	\N	harrisonb@example.com	2025-02-11 16:23:09.984283
 newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N	healthWorker7@example.com	2025-02-11 16:23:09.984283
+hbelange	$2a$10$e7ztl6QXMwmnjoKUGX1UC.V1YDxuEVAJbBeg/5IXCp0AcIlac3gdG	\N	hbelange@uwo.ca	2025-02-15 19:17:16.539437
 \.
 
 
@@ -377,6 +379,10 @@ newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N
 --
 
 COPY public.patient (registeredby, healthcardno, fullname, language, homelocation, dateofbirth, height, weight, healthcamp, phonenumber, email, gender, relativecontactname, relativecontactphone, createdat) FROM stdin;
+hbelange	hb123	Harrison Belanger	English	St. Thomas	2004-01-14	72.00	170.00	2	226-919-4236	harrisonbelanger@uwo.ca	Male	Dylen Belanger	226-688-8624	2025-02-15 19:40:06.513291
+hbelange	hb143	Harrison Belanger	English	St. Thomas	2004-01-14	72.00	170.00	2	226-919-4136	harrisonb@uwo.ca	Male	Dylen Belanger	226-688-8624	2025-02-15 20:30:03.502097
+hbelange	rhrhr	hrhrh	hrhrhq	hrhrh	2025-02-16	211.00	222.00	2	222-304-2284	hehrh@gmail.com	male	eejej	234-777-5421	2025-02-15 21:25:02.745131
+hbelange	user1234	Some User	English	Toronto	2025-02-18	180.00	180.00	2	226-919-4233		Male	Dylen Belanger	226-688-8624	2025-02-17 19:21:29.58037
 \.
 
 
@@ -385,6 +391,7 @@ COPY public.patient (registeredby, healthcardno, fullname, language, homelocatio
 --
 
 COPY public.questionnaireresponse (questionnaireresponseid, patient, submittedby, lossofvision, eyewithloss, lossofvisiononset, lossofvisionpain, lossofvisionduration, redness, eyewithredness, rednessonset, rednesspain, rednessduration, watering, eyewithwatering, wateringonset, wateringpain, wateringduration, wateringdischarge, itching, eyewithitching, itchingduration, pain, eyewithpain, painonset, painduration, hypertension, diabetesmellitus, heartdisease, dropallergy, tabletallergy, seasonalallergy, contactlenses, contactlensesduration, contactlensesfrequency, cataractorinjury, retinallasers, createdat) FROM stdin;
+3	user1234	hbelange	f	\N	\N	\N	\N	f	\N	\N	\N	\N	f	\N	\N	\N	\N	\N	f	\N	\N	t	left	gradual	1-4	f	f	f	f	f	f	t	3	non-daily	f	f	2025-02-18 21:48:16.519628
 \.
 
 
@@ -392,14 +399,14 @@ COPY public.questionnaireresponse (questionnaireresponseid, patient, submittedby
 -- Name: healthcamp_campid_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.healthcamp_campid_seq', 1, false);
+SELECT pg_catalog.setval('public.healthcamp_campid_seq', 2, true);
 
 
 --
 -- Name: questionnaireresponse_questionnaireresponseid_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.questionnaireresponse_questionnaireresponseid_seq', 1, false);
+SELECT pg_catalog.setval('public.questionnaireresponse_questionnaireresponseid_seq', 3, true);
 
 
 --
