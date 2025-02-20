@@ -11,6 +11,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { API_URL } from "../util/config";
 import { jwtDecode } from "jwt-decode";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Login({ switchPage }) {
   const { handleLogin, handleLogout } = useAuth();
@@ -40,6 +41,9 @@ export default function Login({ switchPage }) {
 
         const decodedUser = jwtDecode(data.token);
 
+        setError("Uploading offline forms...");
+        await uploadOfflineForms(data.token);
+
         // navigate to page based on role
         switch (decodedUser.role) {
           case "Administrator":
@@ -62,6 +66,75 @@ export default function Login({ switchPage }) {
     } catch (err) {
       console.log(err);
       setError("An error occurred. Please try again.");
+    }
+  };
+
+  const uploadOfflineForms = async (token) => {
+
+    const keys = await AsyncStorage.getAllKeys();
+
+    // Upload registration forms first
+    for (let key of keys) {
+      // Check if the key matches the registration pattern
+      const isRegistrationForm = key.match(/^\d+_\d{4}-\d{2}-\d{2}_registration\.json$/);
+      if (isRegistrationForm) {
+        // Upload registration form to database
+        let formData = await AsyncStorage.getItem(key);
+        formData = JSON.parse(formData);
+
+        const processedData = {
+          ...formData,
+          healthcamp: parseInt(formData.healthcamp, 10),  
+          height: parseFloat(formData.height),        
+          weight: parseFloat(formData.weight),           
+        };
+
+        const response = await fetch(
+          "http://localhost:5000/api/patient-data/patients",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(processedData),
+          }
+        );
+        const result = await response.json();
+
+        await AsyncStorage.removeItem(key); // Delete processed form
+      }
+    }
+
+    // After uploading registration forms, upload questionnaires
+    for (let key of keys) {
+      // Check if the key matches the questionnaire pattern
+      const isOfflineForm = key.match(/^\d+_\d{4}-\d{2}-\d{2}\.json$/);
+      if (isOfflineForm) {
+        // Upload questionnaire form to database
+        let formData = await AsyncStorage.getItem(key);
+        formData = JSON.parse(formData);
+
+        const processedData = {
+          ...formData,
+          contactLensesLength: parseInt(formData.healthcamp, 10),       
+        };
+
+        const response = await fetch(
+          "http://localhost:5000/api/patient-data/questionnaires",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(processedData),
+          }
+        );
+        const result = await response.json();
+
+        await AsyncStorage.removeItem(key); // Delete processed form
+      }
     }
   };
 

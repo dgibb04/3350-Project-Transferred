@@ -248,14 +248,14 @@ CREATE TABLE public.questionnaireresponse (
     painduration public.duration_weeks,
     hypertension boolean NOT NULL,
     diabetesmellitus boolean NOT NULL,
-    heartdiseaes boolean NOT NULL,
+    heartdisease boolean NOT NULL,
     dropallergy boolean NOT NULL,
     tabletallergy boolean NOT NULL,
     seasonalallergy boolean NOT NULL,
     contactlenses boolean NOT NULL,
     contactlensesduration integer,
     contactlensesfrequency public.contact_lens_frequency,
-    cataractorinjurty boolean NOT NULL,
+    cataractorinjury boolean NOT NULL,
     retinallasers boolean NOT NULL,
     createdat timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT questionnaireresponse_check CHECK (((lossofvision = true) OR (eyewithloss IS NULL))),
@@ -384,7 +384,7 @@ COPY public.patient (registeredby, healthcardno, fullname, language, homelocatio
 -- Data for Name: questionnaireresponse; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.questionnaireresponse (questionnaireresponseid, patient, submittedby, lossofvision, eyewithloss, lossofvisiononset, lossofvisionpain, lossofvisionduration, redness, eyewithredness, rednessonset, rednesspain, rednessduration, watering, eyewithwatering, wateringonset, wateringpain, wateringduration, wateringdischarge, itching, eyewithitching, itchingduration, pain, eyewithpain, painonset, painduration, hypertension, diabetesmellitus, heartdiseaes, dropallergy, tabletallergy, seasonalallergy, contactlenses, contactlensesduration, contactlensesfrequency, cataractorinjurty, retinallasers, createdat) FROM stdin;
+COPY public.questionnaireresponse (questionnaireresponseid, patient, submittedby, lossofvision, eyewithloss, lossofvisiononset, lossofvisionpain, lossofvisionduration, redness, eyewithredness, rednessonset, rednesspain, rednessduration, watering, eyewithwatering, wateringonset, wateringpain, wateringduration, wateringdischarge, itching, eyewithitching, itchingduration, pain, eyewithpain, painonset, painduration, hypertension, diabetesmellitus, heartdisease, dropallergy, tabletallergy, seasonalallergy, contactlenses, contactlensesduration, contactlensesfrequency, cataractorinjury, retinallasers, createdat) FROM stdin;
 \.
 
 
