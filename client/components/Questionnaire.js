@@ -32,7 +32,7 @@ const questions = {
         questionText: 'Loss of vision?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     visionLossEye: {
         val: '',
@@ -40,7 +40,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['right', 'left', 'both']
+        items: ['', 'right', 'left', 'both']
     },
     visionLossOnset: {
         val: '',
@@ -48,7 +48,7 @@ const questions = {
         questionText: 'Onset?',
         required: false,
         type: 'picker',
-        items: ['sudden', 'gradual']
+        items: ['', 'sudden', 'gradual']
     },
     visionLossPain: {
         val: '',
@@ -56,7 +56,7 @@ const questions = {
         questionText: 'Pain?',
         required: false,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     visionLossDuration: {
         val: '',
@@ -64,7 +64,7 @@ const questions = {
         questionText: 'Duration? (Years)',
         required: false,
         type: 'picker',
-        items: ['<2', '2-5', '5+']
+        items: ['', '<2', '2-5', '5+']
     },
     redness: {
         val: '',
@@ -72,7 +72,7 @@ const questions = {
         questionText: 'Redness in eyes?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     rednessEye: {
         val: '',
@@ -80,7 +80,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['right', 'left', 'both']
+        items: ['', 'right', 'left', 'both']
     },
     rednessOnset: {
         val: '',
@@ -88,7 +88,7 @@ const questions = {
         questionText: 'Onset?',
         required: false,
         type: 'picker',
-        items: ['sudden', 'gradual']
+        items: ['', 'sudden', 'gradual']
     },
     rednessPain: {
         val: '',
@@ -96,7 +96,7 @@ const questions = {
         questionText: 'Pain?',
         required: false,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     rednessDuration: {
         val: '',
@@ -104,7 +104,7 @@ const questions = {
         questionText: 'Duration? (Weeks)',
         required: false,
         type: 'picker',
-        items: ['<1', '1-4', '4+']
+        items: ['', '<1', '1-4', '4+']
     },
     watering: {
         val: '',
@@ -112,7 +112,7 @@ const questions = {
         questionText: 'Eye watering?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     wateringEye: {
         val: '',
@@ -120,7 +120,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['right', 'left', 'both']
+        items: ['', 'right', 'left', 'both']
     },
     wateringOnset: {
         val: '',
@@ -128,7 +128,7 @@ const questions = {
         questionText: 'Onset?',
         required: false,
         type: 'picker',
-        items: ['sudden', 'gradual']
+        items: ['', 'sudden', 'gradual']
     },
     wateringPain: {
         val: '',
@@ -136,7 +136,7 @@ const questions = {
         questionText: 'Pain?',
         required: false,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     wateringDuration: {
         val: '',
@@ -144,7 +144,7 @@ const questions = {
         questionText: 'Duration? (Weeks)',
         required: false,
         type: 'picker',
-        items: ['<1', '1-4', '4+']
+        items: ['', '<1', '1-4', '4+']
     },
     wateringType: {
         val: '',
@@ -152,7 +152,7 @@ const questions = {
         questionText: 'Discharge type?',
         required: false,
         type: 'picker',
-        items: ['clear', 'sticky']
+        items: ['', 'clear', 'sticky']
     },
     itching: {
         val: '',
@@ -160,7 +160,7 @@ const questions = {
         questionText: 'Eye itching?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     itchingEye: {
         val: '',
@@ -168,7 +168,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['right', 'left', 'both']
+        items: ['', 'right', 'left', 'both']
     },
     itchingDuration: {
         val: '',
@@ -176,7 +176,7 @@ const questions = {
         questionText: 'Duration? (Weeks)',
         required: false,
         type: 'picker',
-        items: ['<1', '1-4', '4+']
+        items: ['', '<1', '1-4', '4+']
     },
     pain: {
         val: '',
@@ -184,7 +184,7 @@ const questions = {
         questionText: 'Eye pain?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     painEye: {
         val: '',
@@ -192,7 +192,7 @@ const questions = {
         questionText: 'Which eye?',
         required: false,
         type: 'picker',
-        items: ['right', 'left', 'both']
+        items: ['', 'right', 'left', 'both']
     },
     painOnset: {
         val: '',
@@ -200,7 +200,7 @@ const questions = {
         questionText: 'Onset?',
         required: false,
         type: 'picker',
-        items: ['sudden', 'gradual']
+        items: ['', 'sudden', 'gradual']
     },
     painDuration: {
         val: '',
@@ -208,7 +208,7 @@ const questions = {
         questionText: 'Duration? (Weeks)',
         required: false,
         type: 'picker',
-        items: ['<1', '1-4', '4+']
+        items: ['', '<1', '1-4', '4+']
     },
     HTN: {
         val: '',
@@ -216,7 +216,7 @@ const questions = {
         questionText: 'HTN?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     DM: {
         val: '',
@@ -224,7 +224,7 @@ const questions = {
         questionText: 'DM?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     heartDisease: {
         val: '',
@@ -232,7 +232,7 @@ const questions = {
         questionText: 'Heart disease?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     allergyDrops: {
         val: '',
@@ -240,15 +240,15 @@ const questions = {
         questionText: 'Allergic to any drops?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     allergyTablets: {
         val: '',
         initialVal: '',
-        questionText: 'Allergic to any tablets? (antibiotics etc)',
+        questionText: 'Allergic to any tablets? (Antibiotics etc)',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     allergySeasonal: {
         val: '',
@@ -256,7 +256,7 @@ const questions = {
         questionText: 'Seasonal allergies?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     contactLenses: {
         val: '',
@@ -264,12 +264,12 @@ const questions = {
         questionText: 'Do you use contact lenses?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     contactLensesLength: {
         val: '',
         initialVal: '',
-        questionText: 'How long?',
+        questionText: 'How long? (Years)',
         required: false,
         type: 'int'
     },
@@ -279,7 +279,7 @@ const questions = {
         questionText: 'Frequency?',
         required: false,
         type: 'picker',
-        items: ['daily', 'non-daily']
+        items: ['', 'daily', 'non-daily']
     },
     surgery: {
         val: '',
@@ -287,7 +287,7 @@ const questions = {
         questionText: 'Have you had cataract surgery or surgery for an eye injury?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
     lasers: {
         val: '',
@@ -295,7 +295,7 @@ const questions = {
         questionText: 'Have you had retinal laser surgery?',
         required: true,
         type: 'picker',
-        items: ['Yes', 'No']
+        items: ['', 'Yes', 'No']
     },
 }
 
@@ -351,7 +351,12 @@ export default function Questionnaire({ switchPage }) {
             // TODO: send to server
             const token = await AsyncStorage.getItem("token");
 
-            console.log("Sending questionnaire request with body: ", JSON.stringify(formData));
+            const processedData = {
+                ...formData,
+                contactLensesLength: parseInt(formData.healthcamp, 10),       
+            };
+
+            console.log("Sending questionnaire request with body: ", JSON.stringify(processedData));
 
             const response = await fetch(
                 "http://localhost:5000/api/patient-data/questionnaires",
@@ -361,7 +366,7 @@ export default function Questionnaire({ switchPage }) {
                         "Content-Type": "application/json",
                         "Authorization": `Bearer ${token}`
                     },
-                    body: JSON.stringify(formData),
+                    body: JSON.stringify(processedData),
                 }
             );
 

@@ -72,14 +72,14 @@ const questions = {
         val: '',
         initialVal: '',
         questionText: 'Phone Number:',
-        required: false,
+        required: true,
         type: 'phone'
     }, // character varying(255)
     email: {
         val: '',
         initialVal: '',
         questionText: 'Email:',
-        required: false,
+        required: true,
         type: 'email'
     }, // character varying(255)
     gender: {

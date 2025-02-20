@@ -287,7 +287,10 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
 
             {Object.keys(questions).map(question => (
                 <View key={question} style={s.inputGroup}>
-                    <Text style={s.label}>{questions[question].questionText}</Text>
+                    <Text style={s.label}>
+                    {questions[question].required && <Text style={{ color: 'red' }}>* </Text>}
+                    {questions[question].questionText}
+                    </Text>
                     {errors[question] && errors[question].map((e, index) => (
                         <Text key={index} style={s.requiredText}>{e}</Text>
                     ))}
