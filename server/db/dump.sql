@@ -358,6 +358,7 @@ newDataAnalyst7	$2a$10$eVzUH31YQ4aK58a5tOgFre/pJvqYC8UmWAjgJEc/vq3CPXbuvY3Ki	\N	
 
 COPY public.healthcamp (campid, village, latitude, longitude, createdat) FROM stdin;
 1	Sunshine Village	45.4215	-75.6972	2025-02-11 21:54:06.073597
+2	London	23.4	56.5	2025-02-15 19:39:28.320893
 \.
 
 
@@ -372,6 +373,7 @@ admin	$2a$10$.fiqX8qrCW54VAHyumFwGu18d8j8R7.ySyJkG9PycXWXDWESptU1a	\N	admin@gmai
 harrisonb	$2a$10$to9U.AOYs5IDt5pwVsaLmek/TfR0P.ljF/LlB1tvxtHPnNdbaW5my	\N	harrisonb@example.com	2025-02-11 16:23:09.984283
 newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N	healthWorker7@example.com	2025-02-11 16:23:09.984283
 david	$2a$10$KjHFSNm.WpqDuHMj/lx33.k2YvNnneAxwvwDb8Ls5LgUZBm3Z6j46	\N	david@example.com	2025-02-11 21:53:12.891347
+hbelange	$2a$10$e7ztl6QXMwmnjoKUGX1UC.V1YDxuEVAJbBeg/5IXCp0AcIlac3gdG	\N	hbelange@uwo.ca	2025-02-15 19:17:16.539437
 \.
 
 
@@ -385,6 +387,10 @@ david	HC987654321	Emily Smith	English	Vancouver	1985-07-22	160.00	65.00	1	604555
 david	HC112233445	Michael Brown	English	Calgary	2000-09-10	180.30	80.50	1	4035550303	michaelbrown@example.com	Male	Laura Brown	4035550304	2025-02-11 21:54:16.504943
 david	HC998877665	Alice Johnson	English	Ottawa	1995-11-30	165.00	60.00	1	6135550404	alicejohnson@example.com	Female	Bob Johnson	6135550405	2025-02-11 21:54:16.504943
 david	HC223344556	Chris Lee	English	Montreal	1992-01-25	170.00	75.00	1	5145550505	chrislee@example.com	Male	Lisa Lee	5145550506	2025-02-11 21:54:16.504943
+hbelange	hb123	Harrison Belanger	English	St. Thomas	2004-01-14	72.00	170.00	2	226-919-4236	harrisonbelanger@uwo.ca	Male	Dylen Belanger	226-688-8624	2025-02-15 19:40:06.513291
+hbelange	hb143	Harrison Belanger	English	St. Thomas	2004-01-14	72.00	170.00	2	226-919-4136	harrisonb@uwo.ca	Male	Dylen Belanger	226-688-8624	2025-02-15 20:30:03.502097
+hbelange	rhrhr	hrhrh	hrhrhq	hrhrh	2025-02-16	211.00	222.00	2	222-304-2284	hehrh@gmail.com	male	eejej	234-777-5421	2025-02-15 21:25:02.745131
+hbelange	user1234	Some User	English	Toronto	2025-02-18	180.00	180.00	2	226-919-4233		Male	Dylen Belanger	226-688-8624	2025-02-17 19:21:29.58037
 \.
 
 
@@ -400,6 +406,7 @@ COPY public.questionnaireresponse (questionnaireresponseid, patient, submittedby
 5	HC112233445	david	f	\N	\N	\N	\N	t	both	gradual	t	4+	f	\N	\N	\N	\N	\N	t	right	4+	f	\N	\N	\N	f	t	f	t	t	t	t	12	daily	t	t	2024-02-05 00:00:00
 6	HC987654321	david	f	\N	\N	\N	\N	t	right	sudden	f	1-4	t	both	gradual	t	4+	sticky	f	\N	\N	f	\N	\N	\N	t	t	f	f	t	f	t	4	non-daily	t	t	2024-02-10 00:00:00
 7	HC987654321	david	f	\N	\N	\N	\N	t	right	sudden	f	4+	t	right	gradual	t	<1	clear	t	left	<1	f	\N	\N	\N	f	f	f	t	t	f	t	4	daily	t	f	2024-02-03 00:00:00
+8	user1234	hbelange	f	\N	\N	\N	\N	f	\N	\N	\N	\N	f	\N	\N	\N	\N	\N	f	\N	\N	t	left	gradual	1-4	f	f	f	f	f	f	t	3	non-daily	f	f	2025-02-18 21:48:16.519628
 \.
 
 
@@ -407,14 +414,14 @@ COPY public.questionnaireresponse (questionnaireresponseid, patient, submittedby
 -- Name: healthcamp_campid_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.healthcamp_campid_seq', 1, false);
+SELECT pg_catalog.setval('public.healthcamp_campid_seq', 2, true);
 
 
 --
 -- Name: questionnaireresponse_questionnaireresponseid_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.questionnaireresponse_questionnaireresponseid_seq', 7, true);
+SELECT pg_catalog.setval('public.questionnaireresponse_questionnaireresponseid_seq', 8, true);
 
 
 --
