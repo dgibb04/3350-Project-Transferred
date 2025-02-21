@@ -372,6 +372,8 @@ const PatientHistory = ({ pageParams, switchPage }) => {
                 <Text style={styles.label}>Name: <Text style={styles.value}>{patientInfo.fullname || "N/A"}</Text></Text>
                 <Text style={styles.label}>Health Card #: <Text style={styles.value}>{patientInfo.healthcardno || "N/A"}</Text></Text>
                 <Text style={styles.label}>Gender: <Text style={styles.value}>{patientInfo.gender || "N/A"}</Text></Text>
+                <Text style={styles.label}>Height (cm): <Text style={styles.value}>{patientInfo.height || "N/A"}</Text></Text>
+                <Text style={styles.label}>Weight (kg): <Text style={styles.value}>{patientInfo.weight || "N/A"}</Text></Text>
                 <Text style={styles.label}>Date of Birth: <Text style={styles.value}>{patientInfo.dateofbirth || "N/A"}</Text></Text>
                 <Text style={styles.label}>Language: <Text style={styles.value}>{patientInfo.language || "N/A"}</Text></Text>
                 <Text style={styles.label}>Home Location: <Text style={styles.value}>{patientInfo.homelocation || "N/A"}</Text></Text>
@@ -412,7 +414,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
             {/* Date Filters */}
             <View style={styles.dateFiltersContainer}>
                 <View style={styles.dateInputWrapper}>
-                    <Text style={styles.dateLabel}>Start Date:</Text>
+                    <Text style={styles.dateLabel}>Start Date: (YYYY-MM-DD)</Text>
                     <TextInput
                         style={styles.dateInput}
                         placeholder="YYYY-MM-DD"
@@ -421,7 +423,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
                     />
                 </View>
                 <View style={styles.dateInputWrapper}>
-                    <Text style={styles.dateLabel}>End Date:</Text>
+                    <Text style={styles.dateLabel}>End Date: (YYYY-MM-DD)</Text>
                     <TextInput
                         style={styles.dateInput}
                         placeholder="YYYY-MM-DD"

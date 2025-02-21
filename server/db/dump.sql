@@ -2,12 +2,13 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 16.3
--- Dumped by pg_dump version 16.3
+-- Dumped from database version 17.2
+-- Dumped by pg_dump version 17.2
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -356,6 +357,7 @@ newDataAnalyst7	$2a$10$eVzUH31YQ4aK58a5tOgFre/pJvqYC8UmWAjgJEc/vq3CPXbuvY3Ki	\N	
 --
 
 COPY public.healthcamp (campid, village, latitude, longitude, createdat) FROM stdin;
+1	Sunshine Village	45.4215	-75.6972	2025-02-11 21:54:06.073597
 \.
 
 
@@ -369,6 +371,7 @@ ha	$2a$10$uv3EC0U/kpyb2f4G9/CBK.1FieyuQtJF1.p2cL0TpFK2cWL5XLBVS	\N	ha@gmail.co	2
 admin	$2a$10$.fiqX8qrCW54VAHyumFwGu18d8j8R7.ySyJkG9PycXWXDWESptU1a	\N	admin@gmail.com	2025-02-11 16:23:09.984283
 harrisonb	$2a$10$to9U.AOYs5IDt5pwVsaLmek/TfR0P.ljF/LlB1tvxtHPnNdbaW5my	\N	harrisonb@example.com	2025-02-11 16:23:09.984283
 newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N	healthWorker7@example.com	2025-02-11 16:23:09.984283
+david	$2a$10$KjHFSNm.WpqDuHMj/lx33.k2YvNnneAxwvwDb8Ls5LgUZBm3Z6j46	\N	david@example.com	2025-02-11 21:53:12.891347
 \.
 
 
@@ -377,6 +380,11 @@ newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N
 --
 
 COPY public.patient (registeredby, healthcardno, fullname, language, homelocation, dateofbirth, height, weight, healthcamp, phonenumber, email, gender, relativecontactname, relativecontactphone, createdat) FROM stdin;
+david	HC123456789	John Doe	English	Toronto	1990-05-15	175.50	70.20	1	4165550101	johndoe@example.com	Male	Jane Doe	4165550102	2025-02-11 21:54:16.504943
+david	HC987654321	Emily Smith	English	Vancouver	1985-07-22	160.00	65.00	1	6045550202	emilysmith@example.com	Female	Sarah Smith	6045550203	2025-02-11 21:54:16.504943
+david	HC112233445	Michael Brown	English	Calgary	2000-09-10	180.30	80.50	1	4035550303	michaelbrown@example.com	Male	Laura Brown	4035550304	2025-02-11 21:54:16.504943
+david	HC998877665	Alice Johnson	English	Ottawa	1995-11-30	165.00	60.00	1	6135550404	alicejohnson@example.com	Female	Bob Johnson	6135550405	2025-02-11 21:54:16.504943
+david	HC223344556	Chris Lee	English	Montreal	1992-01-25	170.00	75.00	1	5145550505	chrislee@example.com	Male	Lisa Lee	5145550506	2025-02-11 21:54:16.504943
 \.
 
 
@@ -385,6 +393,13 @@ COPY public.patient (registeredby, healthcardno, fullname, language, homelocatio
 --
 
 COPY public.questionnaireresponse (questionnaireresponseid, patient, submittedby, lossofvision, eyewithloss, lossofvisiononset, lossofvisionpain, lossofvisionduration, redness, eyewithredness, rednessonset, rednesspain, rednessduration, watering, eyewithwatering, wateringonset, wateringpain, wateringduration, wateringdischarge, itching, eyewithitching, itchingduration, pain, eyewithpain, painonset, painduration, hypertension, diabetesmellitus, heartdisease, dropallergy, tabletallergy, seasonalallergy, contactlenses, contactlensesduration, contactlensesfrequency, cataractorinjury, retinallasers, createdat) FROM stdin;
+1	HC123456789	david	t	left	gradual	f	<2	t	right	gradual	t	4+	t	both	gradual	t	<1	sticky	t	both	<1	t	both	gradual	<1	t	t	t	t	f	f	t	3	daily	t	t	2024-02-11 00:00:00
+2	HC123456789	david	f	\N	\N	\N	\N	t	left	gradual	f	4+	f	\N	\N	\N	\N	\N	f	\N	\N	t	left	gradual	1-4	f	t	f	t	t	f	f	\N	\N	f	f	2024-02-11 00:00:00
+3	HC123456789	david	t	both	sudden	f	5+	f	\N	\N	\N	\N	t	left	sudden	f	1-4	clear	t	right	1-4	f	\N	\N	\N	f	f	f	t	f	t	f	\N	\N	f	f	2024-02-03 00:00:00
+4	HC998877665	david	t	left	gradual	t	<2	t	right	gradual	f	4+	f	\N	\N	\N	\N	\N	f	\N	\N	f	\N	\N	\N	t	f	f	t	f	f	f	\N	\N	t	t	2024-02-06 00:00:00
+5	HC112233445	david	f	\N	\N	\N	\N	t	both	gradual	t	4+	f	\N	\N	\N	\N	\N	t	right	4+	f	\N	\N	\N	f	t	f	t	t	t	t	12	daily	t	t	2024-02-05 00:00:00
+6	HC987654321	david	f	\N	\N	\N	\N	t	right	sudden	f	1-4	t	both	gradual	t	4+	sticky	f	\N	\N	f	\N	\N	\N	t	t	f	f	t	f	t	4	non-daily	t	t	2024-02-10 00:00:00
+7	HC987654321	david	f	\N	\N	\N	\N	t	right	sudden	f	4+	t	right	gradual	t	<1	clear	t	left	<1	f	\N	\N	\N	f	f	f	t	t	f	t	4	daily	t	f	2024-02-03 00:00:00
 \.
 
 
@@ -399,7 +414,7 @@ SELECT pg_catalog.setval('public.healthcamp_campid_seq', 1, false);
 -- Name: questionnaireresponse_questionnaireresponseid_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.questionnaireresponse_questionnaireresponseid_seq', 1, false);
+SELECT pg_catalog.setval('public.questionnaireresponse_questionnaireresponseid_seq', 7, true);
 
 
 --
