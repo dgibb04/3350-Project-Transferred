@@ -155,7 +155,7 @@ describe('Login Component', () => {
         fireEvent.changeText(getByPlaceholderText('Enter Password'), 'testPassword');
         fireEvent.press(getByText('Login'));
 
-        await waitFor(() => expect(mockHandleLogin).toHaveBeenCalledWith(mockToken));
+        await waitFor(() => expect(mockSwitchPage).toHaveBeenCalledWith('healthprodash'));
 
         expect(AsyncStorage.removeItem).not.toHaveBeenCalled();
         expect(global.alert).toHaveBeenCalledWith('Error uploading 1 form(s). Please check fields for invalid data.');
