@@ -41,6 +41,23 @@ router.post("/patients",
 
 router.post("/questionnaires",
   authorizeRole(["HealthcareWorker"]),
+  validateRequiredFields([
+    "healthCardNo",
+    "visionLoss",
+    "redness",
+    "watering",
+    "itching",
+    "pain",
+    "HTN",
+    "DM",
+    "heartDisease",
+    "allergyDrops",
+    "allergyTablets",
+    "allergySeasonal",
+    "contactLenses",
+    "surgery",
+    "lasers"
+  ]),
   submitQuestionnaire
 );
 

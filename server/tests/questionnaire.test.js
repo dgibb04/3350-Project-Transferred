@@ -73,5 +73,49 @@ describe("Questionnaire Response API Tests", () => {
         expect(response.body).toHaveProperty("message", "Successfully submitted questionnaire.");
     });
 
-    it("")
+    it("should return 400 if required fields are missing", async () => {
+        const response = await request(appInstance)
+        .post("/api/patient-data/questionnaires")
+        .set("Authorization", `Bearer ${workerToken}`)
+        .send({
+            healthCardNo: "",
+            visionLoss: "Yes",
+            visionLossEye: "left",
+            visionLossOnset: "gradual",
+            visionLossPain: "No",
+            visionLossDuration: "5+",
+            redness: "",
+            rednessEye: "",
+            rednessOnset: "",
+            rednessPain: "",
+            rednessDuration: "",
+            watering: "No",
+            wateringEye: '',
+            wateringOnset: '',
+            wateringPain: '',
+            wateringDuration: '',
+            wateringType: '',
+            itching: "",
+            itchingEye: '',
+            itchingDuration:'',
+            pain: "Yes",
+            painEye: "both",
+            painOnset:"sudden",
+            painDuration: "<1",
+            HTN: "No",
+            DM: "No",
+            heartDisease: "No",
+            allergyDrops: "No",
+            allergyTablets: "No",
+            allergySeasonal: "No",
+            contactLenses: "No",
+            contactLensesLength: null,
+            contactLensesFrequency: "",
+            surgery: 'Yes',
+            lasers: ""
+        })
+        console.log("Response: ", response);
+        expect(response.status).toBe(400);
+        expect(response.body).toHaveProperty("message", "Missing required fields");
+    })
 })
