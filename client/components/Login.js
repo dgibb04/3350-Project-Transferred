@@ -18,6 +18,8 @@ export default function Login({ switchPage }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  
+  let uploadErrors = 0;
 
   // logout current user
   useEffect(() => {
@@ -43,7 +45,10 @@ export default function Login({ switchPage }) {
 
         setError("Uploading offline forms...");
         await uploadOfflineForms(data.token);
-
+        if (uploadErrors != 0) {
+          alert(`Error uploading ${uploadErrors} form(s). Please check fields for invalid data.`);
+          uploadErrors = 0;
+        }
         // navigate to page based on role
         switch (decodedUser.role) {
           case "Administrator":
@@ -100,9 +105,13 @@ export default function Login({ switchPage }) {
             body: JSON.stringify(processedData),
           }
         );
-        const result = await response.json();
-
-        await AsyncStorage.removeItem(key); // Delete processed form
+        
+        if (response.ok) {
+          const result = await response.json();
+          await AsyncStorage.removeItem(key); // Delete processed form
+        } else {
+          uploadErrors++;
+        }
       }
     }
 
@@ -131,9 +140,13 @@ export default function Login({ switchPage }) {
             body: JSON.stringify(processedData),
           }
         );
-        const result = await response.json();
 
-        await AsyncStorage.removeItem(key); // Delete processed form
+        if (response.ok) {
+          const result = await response.json();
+          await AsyncStorage.removeItem(key); // Delete processed form
+        } else {
+          uploadErrors++;
+        }
       }
     }
   };
