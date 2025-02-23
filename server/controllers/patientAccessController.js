@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 
 const { getPatientsForHealthcareWorker, getPatientQuestionnaires, getExpandedQuestionnaire,getPatientData, getPatient, createPatient, createQuestionnaire } = require("../models/PatientAccess");
+const { validateRequiredFields } = require("../middlewares/validateRequiredFields");
 
 // 🟢 Get all patients assigned to the authenticated healthcare worker
 const fetchPatientsForHealthcareWorker = async (req, res, next) => {
@@ -100,7 +101,11 @@ const registerPatient = async (req, res, next) => {
     const registeredBy = req.user.username;
     console.log(`Registered By: ${registeredBy}`);
 
-    const patientExists = await getPatient(healthCardNo, email);
+    // Input valdiation for required fields
+    // healthCardNo, registeredBy, fullName,dateOfBirth,healthCamp
+    // handled in middleware now (see router file)
+
+    const patientExists = await getPatient(healthCardNo);
     console.log(patientExists);
 
     if (patientExists && patientExists.rows.length > 0) {

@@ -8,6 +8,7 @@ const {
   registerPatient,
   submitQuestionnaire
 } = require("../controllers/patientAccessController");
+const { validateRequiredFields } = require("../middlewares/validateRequiredFields");
 
 const router = Router();
 
@@ -34,6 +35,7 @@ router.get("/questionnaires/:healthcardno/:questionnaireId",
 
 router.post("/patients", 
   authorizeRole(["HealthcareWorker"]),
+  validateRequiredFields(["healthCardNo", "fullName", "healthcamp", "dateOfBirth"]),
   registerPatient
   );
 
