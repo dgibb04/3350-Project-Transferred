@@ -61,7 +61,7 @@ function AppContent() {
       "patientlist",
       "patienthistory",
     ],
-    HealthcareWorker: ["healthprodash", "patienthistory"],
+    HealthcareWorker: ["healthprodash", "patienthistory", "patientlist"],
     DataAnalyst: ["dataanalystdash"],
   };
 
