@@ -353,7 +353,7 @@ export default function Questionnaire({ switchPage }) {
 
             const processedData = {
                 ...formData,
-                contactLensesLength: parseInt(formData.healthcamp, 10),       
+                contactLensesLength: formData.contactLensesLength ? parseInt(formData.contactLensesLength, 10) : null,       
             };
 
             console.log("Sending questionnaire request with body: ", JSON.stringify(processedData));
