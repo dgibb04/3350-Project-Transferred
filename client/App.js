@@ -29,6 +29,7 @@ const s = require("./style");
 function AppContent() {
   const { user, isAuthenticated } = useAuth();
   const [pageParams, setPageParams] = useState({});
+  const [lastPage, setLastPage] = useState('');
 
   // The current page being displayed, defaults to home
   const [currentPage, setCurrentPage] = useState(() => {
@@ -114,7 +115,7 @@ function AppContent() {
   const switchPage = (page, params = {}) => {
     const lowerCasePage = page.toLowerCase();
     setPageParams(params); // Store params globally
-
+    setLastPage(currentPage);
     // Check if the page exists in the mapping
     if (lowerCasePage in pages) {
       setCurrentPage(lowerCasePage);
@@ -148,7 +149,7 @@ function AppContent() {
     questionnaire: <Questionnaire switchPage={switchPage} />,
 
     offlineform: <OfflineForm switchPage={switchPage} />,
-    manageforms: <ManageForms switchPage={switchPage} />,
+    manageforms: <ManageForms switchPage={switchPage} lastPage={lastPage} />,
     patientlist: <PatientList switchPage={switchPage} />,
     patienthistory: (
       <PatientHistory switchPage={switchPage} pageParams={pageParams} />

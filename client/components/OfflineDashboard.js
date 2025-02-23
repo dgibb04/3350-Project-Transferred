@@ -26,10 +26,6 @@ export default function OfflineDashboard({ switchPage }) {
                 <Text style={s.normalButton}>Register Patient</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => switchPage("offlineform")}>
-                <Text style={s.normalButton}>Offline Form</Text>
-            </TouchableOpacity>
-
         </View>
     );
 }
