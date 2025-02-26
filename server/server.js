@@ -8,7 +8,7 @@ const patientAccessRouter= require("./routes/patientAccessRouter");
 const { authorizeRole } = require("./middlewares/authMiddleware");
 const passport = require("passport");
 const cors = require("cors");
-
+let port;
 require("./config/passport")(passport);
 require("dotenv").config();
 
@@ -50,7 +50,7 @@ app.use("/api/patient-data",patientAccessRouter);
 app.use("/api/users", userRouter);
 
 if (process.env.NODE_ENV !== "test") {
-  const port = process.env.PORT || 5000;
+  port = process.env.PORT || 5000;
   app.listen(port, () => console.log(`Server has started on port:${port}`));
 }
 
