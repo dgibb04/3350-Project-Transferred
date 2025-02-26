@@ -18,7 +18,7 @@ app.use(express.json());
 app.use(passport.initialize());
 
 const corsOptions = {
-  origin: ["http://localhost:8081"], // Adjust this to match your frontend's URL
+  origin: [process.env.FRONTEND_URL || "http://localhost:8081"], // Adjust this to match your frontend's URL
   credentials: true, // Allow cookies if needed
 };
 
