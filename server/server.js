@@ -7,7 +7,6 @@ const userRouter= require("./routes/userRouter")
 const patientAccessRouter= require("./routes/patientAccessRouter");
 const { authorizeRole } = require("./middlewares/authMiddleware");
 const passport = require("passport");
-const port = 5000;
 const cors = require("cors");
 
 require("./config/passport")(passport);
