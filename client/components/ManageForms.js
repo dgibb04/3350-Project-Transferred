@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, Button, TouchableOpacity, FlatList } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const s = require('../style');
+import s from "../style";
 
 export default function ManageForms({ switchPage, lastPage }) {
     const [formList, setFormList] = useState([]);

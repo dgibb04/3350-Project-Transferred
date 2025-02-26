@@ -2,7 +2,7 @@
 
 // Offline dashboard
 import { Text, View, TouchableOpacity } from 'react-native';
-const s = require('../style');
+import s from "../style";
 
 import RegistrationForm from './RegistrationForm';
 

@@ -1,5 +1,7 @@
 import { Platform } from "react-native";
 
+import config from "../config";
+
 /*
 export const API_URL =
   Platform.OS === "android"
@@ -8,13 +10,15 @@ export const API_URL =
 */
 let url;
 
+let link = 'https://backend-service-959601054753.us-central1.run.app/';
+
 // Update to your computers local ip that's hosting the node server (dev)
 if (Platform.OS === 'ios') {
-    url = process.env.EXPO_API_URL || 'http://localhost:5000';
+    url = config.API_URL || link;
 } else if (Platform.OS === 'android') {
-    url = process.env.EXPO_API_URL || 'http://localhost:5000';
+    url = config.API_URL || link;
 } else {
-    url = process.env.EXPO_API_URL || 'http://localhost:5000';
+    url = config.API_URL || link;
 }
 
 export const API_URL = url;

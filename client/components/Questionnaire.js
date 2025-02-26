@@ -13,9 +13,11 @@ import {
 import { useState } from 'react';
 import FormGenerator from "./FormGenerator";
 
-const s = require('../style');
+import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { API_URL } from "../util/config";
 
 
 const questions = {
@@ -359,7 +361,7 @@ export default function Questionnaire({ switchPage }) {
             console.log("Sending questionnaire request with body: ", JSON.stringify(processedData));
 
             const response = await fetch(
-                "http://localhost:5000/api/patient-data/questionnaires",
+                API_URL + "/api/patient-data/questionnaires",
                 {
                     method: "POST",
                     headers: {

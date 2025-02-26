@@ -12,7 +12,7 @@ import {
 import { API_URL } from "../util/config"; // Adjust based on your project structure
 import Dropdown from "./Dropdown";
 import { useAuth } from "../contexts/AuthContext";
-const s = require("../style");
+import s from "../style";
 
 export default function AdminPanel() {
   const { user, handleLogout } = useAuth();

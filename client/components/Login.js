@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   TextInput,
 } from "react-native";
-const s = require("../style");
+import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { API_URL } from "../util/config";
@@ -95,7 +95,7 @@ export default function Login({ switchPage }) {
         };
 
         const response = await fetch(
-          "http://localhost:5000/api/patient-data/patients",
+          API_URL + "/api/patient-data/patients",
           {
             method: "POST",
             headers: {
@@ -130,7 +130,7 @@ export default function Login({ switchPage }) {
         };
 
         const response = await fetch(
-          "http://localhost:5000/api/patient-data/questionnaires",
+          API_URL + "/api/patient-data/questionnaires",
           {
             method: "POST",
             headers: {

@@ -76,7 +76,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
                 const token = await AsyncStorage.getItem("token");
                 
                 const response = await fetch(
-                    `http://localhost:5000/api/patient-data/patients/${patientId}`,
+                    API_URL + `/api/patient-data/patients/${patientId}`,
                     {
                         headers: { Authorization: `Bearer ${token}` },
                     }
@@ -106,7 +106,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
                 const token = await AsyncStorage.getItem("token");
                 
                 const response = await fetch(
-                    `http://localhost:5000/api/patient-data/questionnaires/${patientId}`,
+                    API_URL + `/api/patient-data/questionnaires/${patientId}`,
                     {
                         headers: { Authorization: `Bearer ${token}` },
                     }
@@ -144,7 +144,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
             try {
                 const token = await AsyncStorage.getItem("token");
                 const response = await fetch(
-                    `http://localhost:5000/api/patient-data/questionnaires/${patientId}/${id}`,
+                    API_URL + `/api/patient-data/questionnaires/${patientId}/${id}`,
                     {
                         headers: { Authorization: `Bearer ${token}` },
                     }

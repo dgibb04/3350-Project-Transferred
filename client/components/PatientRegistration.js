@@ -6,7 +6,7 @@ import {
     Platform,
 } from "react-native";
 import FormGenerator from "./FormGenerator";
-const s = require('../style');
+import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -146,7 +146,7 @@ export default function PatientRegistration({ switchPage }) {
             console.log("Sending Request With Body:", JSON.stringify(processedData));
 
             const response = await fetch(
-                "http://localhost:5000/api/patient-data/patients",
+                API_URL + "/api/patient-data/patients",
                 {
                     method: "POST",
                     headers: { 

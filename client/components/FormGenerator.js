@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { Picker } from '@react-native-picker/picker';
 import { useAuth } from "../contexts/AuthContext";
 
-const s = require('../style');
+import s from "../style";
 
 const getInitialData = (questions) => {
     let initialData = {}

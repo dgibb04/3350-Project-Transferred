@@ -4,7 +4,7 @@ import {
     View,
     TouchableOpacity,
 } from "react-native";
-const s = require("../style");
+import s from "../style";
 
 export default function OfflineDashboard({ switchPage }) {
 

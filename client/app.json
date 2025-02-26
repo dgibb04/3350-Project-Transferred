@@ -22,7 +22,11 @@
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "build": {
+        "output": "web-build",
+        "publicPath": "https://storage.googleapis.com/se3350group50rel1/"
+      }
     }
   }
 }
