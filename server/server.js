@@ -17,7 +17,7 @@ app.use(express.json());
 app.use(passport.initialize());
 
 const allowedOrigins = [
-  process.env.FRONTEND_URL, // Frontend URL from .env
+  process.env.FRONTEND_URL ||"http://localhost:5000", // Frontend URL from .env
   "https://8081-cs-21bc691a-0a5c-4e5b-addc-6d3a347564c9.cs-us-east1-pkhd.cloudshell.dev", // Cloud Shell frontend
   "http://localhost:8081", // Local testing
 ];
