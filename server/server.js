@@ -8,7 +8,7 @@ const patientAccessRouter= require("./routes/patientAccessRouter");
 const { authorizeRole } = require("./middlewares/authMiddleware");
 const passport = require("passport");
 const cors = require("cors");
-let port;
+let port= 5000;
 require("./config/passport")(passport);
 require("dotenv").config();
 
