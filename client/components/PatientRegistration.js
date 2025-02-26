@@ -8,6 +8,7 @@ import {
 import FormGenerator from "./FormGenerator";
 import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
+import { API_URL } from "../util/config"; // Adjust based on your project structure
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // List of questions for the patient form

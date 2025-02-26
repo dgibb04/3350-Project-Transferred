@@ -7,6 +7,7 @@ import {
     TouchableOpacity,
     ActivityIndicator,
 } from "react-native";
+import { API_URL } from "../util/config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const PatientList = ({ switchPage}) => {
