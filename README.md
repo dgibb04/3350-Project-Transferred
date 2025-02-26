@@ -2,6 +2,10 @@
 
 ## Client / Front End:
 
+### Environment Variables:
+- EXPO_API_URL=http://192.168.138.148:5001
+- for example ^
+
 ### Set up and getting it running on localhost:
 - cd client (or just get to client directory in terminal)
 - npx expo start
