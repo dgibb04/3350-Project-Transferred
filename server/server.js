@@ -17,9 +17,24 @@ const app = express();
 app.use(express.json());
 app.use(passport.initialize());
 
+const allowedOrigins = [
+  process.env.FRONTEND_URL, // Frontend URL from .env
+  "https://8081-cs-21bc691a-0a5c-4e5b-addc-6d3a347564c9.cs-us-east1-pkhd.cloudshell.dev", // Cloud Shell frontend
+  "http://localhost:8081", // Local testing
+];
+
 const corsOptions = {
-  origin: [process.env.FRONTEND_URL || "http://localhost:8081"], // Adjust this to match your frontend's URL
-  credentials: true, // Allow cookies if needed
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+  credentials: true, // Allow cookies & headers
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"], // Allow preflight requests
+  allowedHeaders: ["Content-Type", "Authorization"], // Allow necessary headers
+  optionsSuccessStatus: 200, // Handle preflight requests correctly
 };
 
 // Enable CORS for React Native requests only
