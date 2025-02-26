@@ -14,11 +14,11 @@ let link = 'https://backend-service-959601054753.us-central1.run.app/';
 
 // Update to your computers local ip that's hosting the node server (dev)
 if (Platform.OS === 'ios') {
-    url = config.API_URL || link;
+    url = process.env.API_URL || link;
 } else if (Platform.OS === 'android') {
-    url = config.API_URL || link;
+    url = process.env.API_URL || link;
 } else {
-    url = config.API_URL || link;
+    url = process.env.API_URL || link;
 }
 
 export const API_URL = url;
