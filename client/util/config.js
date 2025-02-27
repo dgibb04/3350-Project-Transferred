@@ -1,7 +1,5 @@
 import { Platform } from "react-native";
 
-import config from "../config";
-
 /*
 export const API_URL =
   Platform.OS === "android"
