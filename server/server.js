@@ -19,7 +19,7 @@ app.use(passport.initialize());
 const allowedOrigins = [
   process.env.FRONTEND_URL ||"https://storage.googleapis.com", // Frontend URL from .env
   "https://8081-cs-21bc691a-0a5c-4e5b-addc-6d3a347564c9.cs-us-east1-pkhd.cloudshell.dev", // Cloud Shell frontend
-  "http://localhost:8081",  // Local testing
+  "http://localhost:8081", "https://frontend-service-959601054753.us-central1.run.app" // Local testing
 ];
 
 const corsOptions = {
