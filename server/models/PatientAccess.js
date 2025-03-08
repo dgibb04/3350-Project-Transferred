@@ -6,7 +6,7 @@ const getPatient = async (healthCardNo) => {
   const query = `SELECT * FROM Patient WHERE healthCardNo = $1`; // Does not work if some patient's don't have an email, fix in next sprint?
   const result = await pool.query(query, [healthCardNo]);
   return result;
-}
+};
 
 // register patient
 const createPatient = async (
@@ -41,10 +41,10 @@ const createPatient = async (
     phoneNumber,
     relativeContactName,
     relativeContactPhone,
-    weight
+    weight,
   ]);
   return result.rows[0];
-}
+};
 
 const createQuestionnaire = async (
   healthCardNo,
@@ -85,7 +85,8 @@ const createQuestionnaire = async (
   lasers
 ) => {
   try {
-    const query = "INSERT INTO QuestionnaireResponse (patient,submittedby,lossofvision,eyewithloss,lossofvisiononset,lossofvisionpain,lossofvisionduration,redness,eyewithredness,rednessonset,rednesspain,rednessduration,watering,eyewithwatering,wateringonset,wateringpain,wateringduration,wateringdischarge,itching,eyewithitching,itchingduration,pain,eyewithpain,painonset,painduration,hypertension,diabetesmellitus,heartdisease,dropallergy,tabletallergy,seasonalallergy,contactlenses,contactlensesduration,contactlensesfrequency,cataractorinjury,retinallasers) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36) RETURNING *";
+    const query =
+      "INSERT INTO QuestionnaireResponse (patient,submittedby,lossofvision,eyewithloss,lossofvisiononset,lossofvisionpain,lossofvisionduration,redness,eyewithredness,rednessonset,rednesspain,rednessduration,watering,eyewithwatering,wateringonset,wateringpain,wateringduration,wateringdischarge,itching,eyewithitching,itchingduration,pain,eyewithpain,painonset,painduration,hypertension,diabetesmellitus,heartdisease,dropallergy,tabletallergy,seasonalallergy,contactlenses,contactlensesduration,contactlensesfrequency,cataractorinjury,retinallasers) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36) RETURNING *";
     const args = [
       healthCardNo,
       submittedBy,
@@ -122,18 +123,17 @@ const createQuestionnaire = async (
       contactLensesLength,
       contactLensesFrequency || null,
       surgery,
-      lasers
+      lasers,
     ];
-    console.log(args)
+    console.log(args);
     const result = await pool.query(query, args);
-    console.log(result)
+    console.log(result);
     return result.rows[0];
   } catch (error) {
-    console.error("Database error: ", error)
+    console.error("Database error: ", error);
     throw error;
   }
-  
-}
+};
 
 // 🟢 Get all patients for a specific healthcare worker
 const getPatientsForHealthcareWorker = async (username) => {
@@ -172,56 +172,109 @@ const getPatientQuestionnaires = async (healthcardno, username) => {
   return result.rows;
 };
 
-
 // 🟢 Get full questionnaire details
 const getExpandedQuestionnaire = async (healthcardno, questionnaireId) => {
-    try {
-      const query = `
+  try {
+    const query = `
         SELECT * 
         FROM questionnaireresponse 
         WHERE patient = $1 AND questionnaireresponseid = $2
       `;
-  
-      const result = await pool.query(query, [healthcardno, questionnaireId]);
-  
-      if (result.rows.length === 0) {
-        return null; // ✅ Return null
-      }
-  
-      return result.rows[0]; // ✅ Return the questionnaire if found
-    } catch (error) {
-      console.error("Error fetching expanded questionnaire:", error);
-      throw error; // Ensure error handling in calling function
+
+    const result = await pool.query(query, [healthcardno, questionnaireId]);
+
+    if (result.rows.length === 0) {
+      return null; // ✅ Return null
     }
-  };
+
+    return result.rows[0]; // ✅ Return the questionnaire if found
+  } catch (error) {
+    console.error("Error fetching expanded questionnaire:", error);
+    throw error; // Ensure error handling in calling function
+  }
+};
 
 //  Get questionnaire responses for a specific patient
 const getPatientData = async (healthcardno, username) => {
-    // Verify that the healthcare worker is assigned to this patient
-    const patientCheck = await pool.query(
-      "SELECT registeredby FROM patient WHERE healthcardno = $1",
-      [healthcardno]
-    );
-  
-    if (patientCheck.rows.length === 0) {
-      return null; // Patient not found
-    }
-  
-    if (patientCheck.rows[0].registeredby !== username) {
-      return "Unauthorized"; // Healthcare worker does not have access
-    }
-  
-    // Fetch questionnaire responses for the patient
-    const query = `
+  // Verify that the healthcare worker is assigned to this patient
+  const patientCheck = await pool.query(
+    "SELECT registeredby FROM patient WHERE healthcardno = $1",
+    [healthcardno]
+  );
+
+  if (patientCheck.rows.length === 0) {
+    return null; // Patient not found
+  }
+
+  if (patientCheck.rows[0].registeredby !== username) {
+    return "Unauthorized"; // Healthcare worker does not have access
+  }
+
+  // Fetch questionnaire responses for the patient
+  const query = `
       SELECT *
       FROM patient 
       WHERE healthcardno = $1
     `;
-    const result = await pool.query(query, [healthcardno]);
+  const result = await pool.query(query, [healthcardno]);
+  return result.rows;
+};
+
+// get all patient data for all patients (to aggregate)
+const getAllPatientData = async () => {
+  try {
+    const query = `
+    SELECT 
+        p.homelocation,
+        EXTRACT(YEAR FROM AGE(p.dateofbirth)) AS age, 
+        p.height, 
+        p.weight, 
+        p.gender, 
+        p.healthcamp, 
+        qr.lossofvision,
+        qr.eyewithloss,
+        qr.lossofvisiononset,
+        qr.lossofvisionpain,
+        qr.lossofvisionduration,
+        qr.redness, 
+        qr.eyewithredness,
+        qr.rednessonset,
+        qr.rednesspain,
+        qr.rednessduration,
+        qr.watering,
+        qr.eyewithwatering,
+        qr.wateringonset,
+        qr.wateringpain,
+        qr.wateringduration,
+        qr.wateringdischarge,
+        qr.itching,
+        qr.eyewithitching,
+        qr.itchingduration,
+        qr.pain,
+        qr.eyewithpain,
+        qr.painonset,
+        qr.painduration,
+        qr.hypertension,
+        qr.diabetesmellitus,
+        qr.heartdisease,
+        qr.dropallergy,
+        qr.tabletallergy,
+        qr.seasonalallergy,
+        qr.contactlenses,
+        qr.contactlensesduration,
+        qr.contactlensesfrequency,
+        qr.cataractorinjury,
+        qr.retinallasers
+      FROM patient p
+      JOIN questionnaireresponse qr ON p.healthcardno = qr.patient
+    `;
+    const result = await pool.query(query);
     return result.rows;
-  };
-
-
+  } catch (err) {
+    console.error("Error fetching patient aggregation data:", error);
+    throw new Error("Database Error");
+  }
+};
 
 module.exports = {
   getPatientsForHealthcareWorker,
@@ -230,5 +283,6 @@ module.exports = {
   getPatientData,
   getPatient,
   createPatient,
-  createQuestionnaire
+  createQuestionnaire,
+  getAllPatientData,
 };

@@ -55,7 +55,7 @@ const getAllUsers = async (req, res, next) => {
 
 const loginUser = async (req, res) => {
   const { username, password } = req.body;
-
+  
   try {
     if (!username || !password) {
       return res

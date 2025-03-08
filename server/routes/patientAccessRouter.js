@@ -1,45 +1,58 @@
 const { Router } = require("express");
 const { authorizeRole } = require("../middlewares/authMiddleware");
-const { 
-  fetchPatientsForHealthcareWorker, 
+const {
+  fetchPatientsForHealthcareWorker,
   fetchPatientQuestionnaires,
-  fetchExpandedQuestionnaire, 
+  fetchExpandedQuestionnaire,
   fetchPatientData,
   registerPatient,
-  submitQuestionnaire
+  submitQuestionnaire,
+  getAggregatedPatientData,
 } = require("../controllers/patientAccessController");
-const { validateRequiredFields } = require("../middlewares/validateRequiredFields");
+const {
+  validateRequiredFields,
+} = require("../middlewares/validateRequiredFields");
 
 const router = Router();
 
-
-router.get("/patients/:healthcardno", 
-  authorizeRole(["HealthcareWorker"]), 
+router.get(
+  "/patients/:healthcardno",
+  authorizeRole(["HealthcareWorker"]),
   fetchPatientData
 );
 
-router.get("/patients", 
-    authorizeRole(["HealthcareWorker"]), 
-    fetchPatientsForHealthcareWorker
-  );
+router.get(
+  "/patients",
+  authorizeRole(["HealthcareWorker"]),
+  fetchPatientsForHealthcareWorker
+);
 
-router.get("/questionnaires/:healthcardno", 
-  authorizeRole(["HealthcareWorker"]), 
+router.get(
+  "/questionnaires/:healthcardno",
+  authorizeRole(["HealthcareWorker"]),
   fetchPatientQuestionnaires
 );
 
-router.get("/questionnaires/:healthcardno/:questionnaireId", 
-    authorizeRole(["HealthcareWorker"]), 
-    fetchExpandedQuestionnaire
-  );
-
-router.post("/patients", 
+router.get(
+  "/questionnaires/:healthcardno/:questionnaireId",
   authorizeRole(["HealthcareWorker"]),
-  validateRequiredFields(["healthCardNo", "fullName", "healthcamp", "dateOfBirth"]),
-  registerPatient
-  );
+  fetchExpandedQuestionnaire
+);
 
-router.post("/questionnaires",
+router.post(
+  "/patients",
+  authorizeRole(["HealthcareWorker"]),
+  validateRequiredFields([
+    "healthCardNo",
+    "fullName",
+    "healthcamp",
+    "dateOfBirth",
+  ]),
+  registerPatient
+);
+
+router.post(
+  "/questionnaires",
   authorizeRole(["HealthcareWorker"]),
   validateRequiredFields([
     "healthCardNo",
@@ -56,9 +69,16 @@ router.post("/questionnaires",
     "allergySeasonal",
     "contactLenses",
     "surgery",
-    "lasers"
+    "lasers",
   ]),
   submitQuestionnaire
+);
+
+// router to get aggregated patient data based on filters
+router.get(
+  "/aggregated",
+  authorizeRole(["DataAnalyst"]),
+  getAggregatedPatientData
 );
 
 module.exports = router;
