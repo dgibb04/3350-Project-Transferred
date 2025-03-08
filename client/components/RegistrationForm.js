@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useState } from 'react';
 
-const s = require('../style');
+import s from "../style";
 
 const initialFormData = {
     fullName: "",
@@ -292,6 +292,7 @@ export default function RegistrationForm() {
             <View style={styles.inputGroup}>
                 <Text style={styles.label}>Do you wear glasses?</Text>
                 <TextInput
+                    testID="glasses-input"
                     style={styles.input}
                     value={formData.eyeHealth.glasses.toString()}
                     onChangeText={(value) => handleNestedChange("eyeHealth", "glasses", value === 'true')}

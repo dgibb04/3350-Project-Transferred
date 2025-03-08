@@ -6,7 +6,7 @@ import {
     TouchableOpacity,
 } from "react-native";
 import { useAuth } from "../contexts/AuthContext";
-const s = require("../style");
+import s from "../style";
 
 export default function HealthProviderDashboard({ switchPage }) {
 

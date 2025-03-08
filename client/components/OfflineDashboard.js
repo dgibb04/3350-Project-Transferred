@@ -4,7 +4,7 @@ import {
     View,
     TouchableOpacity,
 } from "react-native";
-const s = require("../style");
+import s from "../style";
 
 export default function OfflineDashboard({ switchPage }) {
 
@@ -24,10 +24,6 @@ export default function OfflineDashboard({ switchPage }) {
 
             <TouchableOpacity onPress={() => switchPage("patientform")}>
                 <Text style={s.normalButton}>Register Patient</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity onPress={() => switchPage("offlineform")}>
-                <Text style={s.normalButton}>Offline Form</Text>
             </TouchableOpacity>
 
         </View>

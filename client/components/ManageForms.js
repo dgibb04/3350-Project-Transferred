@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, Button, TouchableOpacity, FlatList } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const s = require('../style');
+import s from "../style";
 
-export default function ManageForms({ switchPage }) {
+export default function ManageForms({ switchPage, lastPage }) {
     const [formList, setFormList] = useState([]);
     const [searchText, setSearchText] = useState('');
 
@@ -22,11 +22,13 @@ export default function ManageForms({ switchPage }) {
 
             const forms = formData.map((data, index) => {
                 const form = JSON.parse(data);
-                const formattedDate = new Date(form.selectedDate);
+                const fileName = keys[index];
+                const formattedDate = new Date(fileName.match(/(\d{2}-\d{2}-\d{4}|\d{4}-\d{2}-\d{2})/)[0]);
                 return {
                     ...form,
-                    fileName: keys[index],
+                    fileName,
                     formattedDate,
+                    registration: fileName.match(/registration/i) ? 'Registration' : 'Questionnaire'
                 };
             });
 
@@ -40,7 +42,7 @@ export default function ManageForms({ switchPage }) {
 
     // Search through forms by health card
     const filteredForms = formList.filter(form =>
-        form.healthCardNumber.includes(searchText)
+        form.healthCardNo.includes(searchText)
     );
 
     // Delete a form
@@ -72,42 +74,49 @@ export default function ManageForms({ switchPage }) {
         const year = date.getFullYear();
         return `${month < 10 ? '0' + month : month}/${day < 10 ? '0' + day : day}/${year}`;
     };
+    const navigateBack = () => {
+        if (lastPage) {
+            switchPage(lastPage);
+        } else {
+            switchPage('PatientForm');
+        }
+    };
+    return (
+        <View style={s.container}>
+            <Text style={s.title}>Manage Forms</Text>
 
-  return (
-    <View style={s.container}>
-        <Text style={s.title}>Manage Forms</Text>
-      
-        <View style={{ padding: 20 }}>
-            <TextInput
-                style={{ borderWidth: 1, padding: 8, marginBottom: 10 }}
-                placeholder="Search by Health Card Number"
-                value={searchText}
-                onChangeText={setSearchText}
-            />
+            <View style={{ padding: 20 }}>
+                <TextInput
+                    style={{ borderWidth: 1, padding: 8, marginBottom: 10 }}
+                    placeholder="Search by Health Card Number"
+                    value={searchText}
+                    onChangeText={setSearchText}
+                />
 
-        <FlatList
-            data={filteredForms}
-            keyExtractor={item => item.fileName}
-            renderItem={({ item }) => (
-                <View style={{ padding: 10, borderBottomWidth: 1 }}>
-                    <Text>Patient Health Card #: {item.healthCardNumber}</Text>
-                    <Text>Date of Appointment: {formatDate(item.formattedDate)}</Text>
-                    <TouchableOpacity onPress={() => deleteForm(item.fileName)}>
-                        <Text style={{color: 'red'}}>Delete</Text>
+                <FlatList
+                    data={filteredForms}
+                    keyExtractor={item => item.fileName}
+                    renderItem={({ item }) => (
+                        <View style={{ padding: 10, borderBottomWidth: 1 }}>
+                            <Text>Patient Health Card #: {item.healthCardNo}</Text>
+                            <Text>Date of Appointment: {formatDate(item.formattedDate)}</Text>
+                            <Text>{item.registration}</Text>
+                            <TouchableOpacity onPress={() => deleteForm(item.fileName)}>
+                                <Text style={{ color: 'red' }}>Delete</Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                    style={{ height: '300px', overflow: 'scroll' }}
+                />
+                <View style={s.horizontalMenu}>
+                    <TouchableOpacity onPress={navigateBack}>
+                        <Text style={s.normalButton}>Back to Form</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={deleteAll}>
+                        <Text style={s.clearButton}>Delete All</Text>
                     </TouchableOpacity>
                 </View>
-            )}
-            style={{height: '300px', overflow: 'scroll'}}
-        />
-            <View style={s.horizontalMenu}>
-                <TouchableOpacity onPress={() => switchPage('OfflineForm')}>
-                    <Text style={s.normalButton}>Back to Form</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={deleteAll}>
-                    <Text style={s.clearButton}>Delete All</Text>
-                </TouchableOpacity>
             </View>
         </View>
-    </View>
     );
 }

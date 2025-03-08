@@ -1,12 +1,13 @@
 // Creates a form based on a given object. Check PatientRegistration.js for an example of the object format
-import { Text, TextInput, View, Platform, Alert, TouchableOpacity } from "react-native";
+import { Text, TextInput, View, Platform, Alert, TouchableOpacity, Button } from "react-native";
 import { useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Picker } from '@react-native-picker/picker';
+import { useAuth } from "../contexts/AuthContext";
 
-const s = require('../style');
+import s from "../style";
 
 const getInitialData = (questions) => {
     let initialData = {}
@@ -18,12 +19,16 @@ const getInitialData = (questions) => {
 
 const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
 
+    const { isAuthenticated } = useAuth();
+
     const [formData, setFormData] = useState(getInitialData(questions));
     const [errors, setErrors] = useState({});
+    const [showDatePicker, setShowDatePicker] = useState((Platform.OS == 'android') ? false : true);
 
     // Update the state to align with the form inputs
     const handleChange = (field, value) => {
         setFormData({ ...formData, [field]: value });
+        if (Platform.OS === 'android') setShowDatePicker(false);
     };
 
     const handleClearForm = () => {
@@ -164,6 +169,7 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
             } else {
                 Alert.alert(
                     "Submit form?",
+                    "Are you sure you want to submit the form?", // Message (required for android)
                     [
                         { text: "Cancel", style: "cancel" },
                         { text: "OK", onPress: () => submitForm() }
@@ -231,19 +237,24 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
                 />
             );
         } else if (Platform.OS === 'android') {
-            // This definitely doesnt work on android so test and fix it
             return (
-                <Button
-                    title="Select Date"
-                    onPress={() => {
+                <View>
+                    <Text>{
+                        formData[question] ? formData[question].toISOString().split('T')[0] : ''
+                    }</Text>
+                    <Button
+                        title="Select Date"
+                        onPress={() => {setShowDatePicker(true)}}
+                    />
+                    {showDatePicker && 
                         <DateTimePicker
-                            value={formData[question] || new Date()}
-                            mode="date"
-                            display="default"
-                            onChange={(e, newDate) => newDate && handleChange(question, newDate)}
+                        value={formData[question] || new Date()}
+                        mode="date"
+                        display="default"
+                        onChange={(e, newDate) => newDate && handleChange(question, newDate)}
                         />
-                    }}
-                />
+                    }
+                </View>
             );
         }
     }
@@ -267,10 +278,19 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
             <TouchableOpacity onPress={handleBackPress} style={s.backButton}>
                 <Text style={s.normalButton}>Back</Text>
             </TouchableOpacity>
+            
+            {!isAuthenticated && (
+                <TouchableOpacity onPress={() => switchPage('ManageForms')} style={s.backButton}>
+                    <Text style={s.normalButton}>Manage Offline Forms</Text>
+                </TouchableOpacity>
+            )}
 
             {Object.keys(questions).map(question => (
                 <View key={question} style={s.inputGroup}>
-                    <Text style={s.label}>{questions[question].questionText}</Text>
+                    <Text style={s.label}>
+                    {questions[question].required && <Text style={{ color: 'red' }}>* </Text>}
+                    {questions[question].questionText}
+                    </Text>
                     {errors[question] && errors[question].map((e, index) => (
                         <Text key={index} style={s.requiredText}>{e}</Text>
                     ))}

@@ -6,8 +6,10 @@ import {
     Platform,
 } from "react-native";
 import FormGenerator from "./FormGenerator";
-const s = require('../style');
+import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
+import { API_URL } from "../util/config"; // Adjust based on your project structure
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // List of questions for the patient form
 const questions = {
@@ -71,14 +73,14 @@ const questions = {
         val: '',
         initialVal: '',
         questionText: 'Phone Number:',
-        required: false,
+        required: true,
         type: 'phone'
     }, // character varying(255)
     email: {
         val: '',
         initialVal: '',
         questionText: 'Email:',
-        required: false,
+        required: true,
         type: 'email'
     }, // character varying(255)
     gender: {
@@ -123,11 +125,62 @@ export default function PatientRegistration({ switchPage }) {
     // Should return to healthcareProvider home page if logged in, or to where the form is accessed when not logged in (if not logged in)
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
 
-    const handleSubmit = (formData) => {
+    const handleSubmit = async (formData) => {
         // Send data to server or to local storage based on login state (auth)
+        if (!isAuthenticated) {
+            await saveOffline(formData);
+        }
+        else {
+            // TODO: send to server
+
+            console.log("Form: ", formData);
+
+            const token = await AsyncStorage.getItem("token");
+
+            const processedData = {
+                ...formData,
+                healthcamp: parseInt(formData.healthcamp, 10),  
+                height: parseFloat(formData.height),        
+                weight: parseFloat(formData.weight),           
+            };
+
+            console.log("Sending Request With Body:", JSON.stringify(processedData));
+
+            const response = await fetch(
+                API_URL + "/api/patient-data/patients",
+                {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}` 
+                    },
+                    body: JSON.stringify(processedData),
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok){
+                throw new Error(result.message || 'Failed to register patient.');
+            }
+
+            console.log("Successfully registered patient: ", result);
+        }
         console.log('Data submitted!');
-        console.log(formData);
     }
+
+    const saveOffline = async (formData) => {
+        try {
+            let date = new Date();
+            date = date.toISOString().split('T')[0];
+            const fileName = `${formData.healthCardNo}_${date}_registration.json`;
+
+            await AsyncStorage.setItem(fileName, JSON.stringify(formData));
+            console.log(`Form data saved as ${fileName}`);
+        } catch (error) {
+            console.error("Error saving form data:", error);
+        }
+    };
 
     return (
         <ScrollView

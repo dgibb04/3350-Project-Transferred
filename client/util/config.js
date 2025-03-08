@@ -8,13 +8,15 @@ export const API_URL =
 */
 let url;
 
+let link = 'https://backend-service-959601054753.us-central1.run.app/';
+
 // Update to your computers local ip that's hosting the node server (dev)
 if (Platform.OS === 'ios') {
-    url = 'http://192.168.138.154:5000';
+    url = process.env.API_URL || link;
 } else if (Platform.OS === 'android') {
-    url = 'http://10.0.2.2:5000';
+    url = process.env.API_URL || link;
 } else {
-    url = 'http://localhost:5000';
+    url = process.env.API_URL || link;
 }
 
 export const API_URL = url;
