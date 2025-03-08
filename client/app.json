@@ -22,11 +22,7 @@
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png",
-      "build": {
-        "output": "web-build",
-        "publicPath": "/"
-      }
+      "favicon": "./assets/favicon.png"
     }
   }
 }

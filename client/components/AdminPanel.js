@@ -14,6 +14,8 @@ import Dropdown from "./Dropdown";
 import { useAuth } from "../contexts/AuthContext";
 import s from "../style";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 export default function AdminPanel() {
   const { user, handleLogout } = useAuth();
   const [users, setUsers] = useState([]);
@@ -27,14 +29,26 @@ export default function AdminPanel() {
   const [filterUsername, setFilterUsername] = useState("");
   const [filterEmail, setFilterEmail] = useState("");
   const [filterRole, setFilterRole] = useState("All");
-  const token = localStorage.getItem("token");
+  const [token, setToken] = useState(null);
+  
+  useEffect(() => {
+    const fetchToken = async () => {
+      const storedToken = await AsyncStorage.getItem("token");
+      setToken(storedToken);
+    };
+
+    fetchToken();
+  }, []);
 
   // Fetch users from the API on component mount
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    if (token) {
+      fetchUsers();
+    }
+  }, [token]);
 
   const fetchUsers = async () => {
+    if (!token) return;
     try {
       const response = await fetch(`${API_URL}/api/users`, {
         headers: {

@@ -2,54 +2,28 @@
   "name": "client",
   "version": "1.0.0",
   "main": "index.js",
-  "homepage": "/",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web",
-    "test": "jest"
-  },
-  "jest": {
-    "preset": "jest-expo",
-    "transform": {
-      "\\.css$": "jest-transform-stub"
-    },
-    "moduleNameMapper": {
-      "\\.css$": "identity-obj-proxy"
-    }
+    "web": "expo start --web"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",
     "@react-native-async-storage/async-storage": "^1.24.0",
     "@react-native-community/datetimepicker": "^8.2.0",
     "@react-native-picker/picker": "2.9.0",
-    "@testing-library/react-native": "^13.0.1",
-    "expo": "~52.0.28",
+    "expo": "~52.0.27",
     "expo-status-bar": "~2.0.1",
-    "expo-web": "^0.0.14",
-    "jest": "~29.7.0",
-    "jest-expo": "~52.0.3",
     "jwt-decode": "^4.0.0",
-    "react": "^18.3.1",
+    "react": "18.3.1",
     "react-datepicker": "^7.6.0",
-    "react-dom": "^18.3.1",
+    "react-dom": "18.3.1",
     "react-native": "0.76.6",
-    "react-native-web": "~0.19.13",
-    "react-test-renderer": "^18.3.1"
+    "react-native-web": "~0.19.13"
   },
   "devDependencies": {
-    "@babel/core": "^7.20.0",
-    "@babel/preset-env": "^7.26.9",
-    "@babel/preset-react": "^7.26.3",
-    "@expo/webpack-config": "^19.0.1",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/react-native": "^13.0.1",
-    "babel-loader": "^9.2.1",
-    "identity-obj-proxy": "^3.0.0",
-    "jest": "^29.7.0",
-    "jest-expo": "^52.0.3",
-    "jest-transform-stub": "^2.0.0"
+    "@babel/core": "^7.20.0"
   },
   "private": true
 }
