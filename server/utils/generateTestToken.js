@@ -7,7 +7,7 @@ const generateTestToken = (user) => {
             username: user.username,
             role: user.role,
         },
-        process.env.JWT_SECRET,
+        process.env.JWT_SECRET || "testsecret",
         { expiresIn: "1h" }
     );
 };

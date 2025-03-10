@@ -89,7 +89,7 @@ const loginUser = async (req, res) => {
     }
 
     const payload = { username: user.username, role };
-    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+    const token = jwt.sign(payload, process.env.JWT_SECRET || "secret", {
       expiresIn: "1h",
     });
 

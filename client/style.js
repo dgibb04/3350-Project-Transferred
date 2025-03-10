@@ -1,7 +1,8 @@
 // GLOBAL STYLES - docs for StyleSheet in readme
 import { StyleSheet } from "react-native";
 
-module.exports = StyleSheet.create({
+// update
+let stylesheet = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#fff',
@@ -82,6 +83,9 @@ module.exports = StyleSheet.create({
         color: 'red',
     }
 });
+
+
+export default stylesheet;
 
 // Example of how to use these:
 /*

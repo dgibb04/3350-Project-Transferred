@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useState } from 'react';
 
-const s = require('../style');
+import s from "../style";
 
 const initialFormData = {
     fullName: "",

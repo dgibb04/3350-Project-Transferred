@@ -7,6 +7,7 @@ import {
     TouchableOpacity,
     ActivityIndicator,
 } from "react-native";
+import { API_URL } from "../util/config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const PatientList = ({ switchPage}) => {
@@ -20,7 +21,7 @@ const PatientList = ({ switchPage}) => {
                 setLoading(true);
                 const token = await AsyncStorage.getItem("token");
                 const response = await fetch(
-                    "http://localhost:5000/api/patient-data/patients",
+                    API_URL + "/api/patient-data/patients",
                     {
                         headers: { Authorization: `Bearer ${token}` },
                     }

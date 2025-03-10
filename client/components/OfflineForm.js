@@ -4,7 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import ReactDatePicker from 'react-datepicker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import 'react-datepicker/dist/react-datepicker.css';
-const s = require('../style');
+import s from "../style";
 
 export default function OfflineForm({ switchPage }) {
     const [healthCardNumber, setHealthCardNumber] = useState('');

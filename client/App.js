@@ -24,7 +24,7 @@ import HealthProviderDashboard from "./components/HealthProviderDashboard";
 import OfflineDashboard from "./components/OfflineDashboard";
 import DataAnalystDashboard from "./components/DataAnalystDashboard";
 
-const s = require("./style");
+import s from "./style";
 
 function AppContent() {
   const { user, isAuthenticated } = useAuth();
