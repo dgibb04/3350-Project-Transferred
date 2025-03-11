@@ -1,17 +1,8 @@
 // GLOBAL STYLES - docs for StyleSheet in readme
-import { StyleSheet } from "react-native";
+import { StyleSheet, Platform } from "react-native";
 
-// update
-let stylesheet = StyleSheet.create({
+let stylesheetWeb = StyleSheet.create({
     container: {
-        flex: 1,
-        backgroundColor: '#fff',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-        flexDirection: 'column',
-    },
-    safeAreaContainer: {
         flex: 1,
         backgroundColor: '#fff',
         alignItems: 'center',
@@ -19,15 +10,39 @@ let stylesheet = StyleSheet.create({
         padding: 50,
         flexDirection: 'column',
     },
+    fitAreaContainer: {
+        flex: 1,
+        alignItems: 'center',
+        width: '100%',
+        paddingTop: 25,
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        paddingHorizontal: 16, 
+        height: 60, 
+        width: '100%',
+    },
+    headerTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+    },
     title: {
         fontSize: 24,
         fontWeight: 'bold',
         marginBottom: 20,
         color: '#333',
     },
+    normalText: {
+        fontSize: 16,
+        margin: 5,
+        textAlign: 'center',
+    },
     input: {
         width: '100%',
         maxWidth: 250,
+        minWidth: 250,
         padding: 10,
         marginBottom: 15,
         borderWidth: 1,
@@ -35,13 +50,10 @@ let stylesheet = StyleSheet.create({
         borderRadius: 5,
         backgroundColor: '#fff',
     },
-    backButton: {
+    inputGroup: {
+        minWidth: 450,
+        margin: 5,
         marginTop: 15,
-        padding: 10,
-    },
-    backButtonText: {
-        color: '#007bff',
-        fontSize: 16,
     },
     horizontalMenu: {
         display: 'flex',
@@ -50,7 +62,7 @@ let stylesheet = StyleSheet.create({
         width: '100%',
     },
     normalButton: {
-        padding: 16,
+        padding: 12,
         backgroundColor: "#1895c7",
         borderRadius: 8,
         alignItems: "center",
@@ -59,21 +71,34 @@ let stylesheet = StyleSheet.create({
         fontSize: 16,
         fontWeight: "bold",
         margin: 5,
+        minWidth: 200,
+        maxWidth: 200,
     },
     clearButton: {
-        padding: 16,
+        padding: 12,
         backgroundColor: "#ff4444",
         borderRadius: 8,
         alignItems: "center",
-        marginTop: 20,
-        color: "#ffffff",
+        color: '#ffffff',
+        textAlign: 'center',
         fontSize: 16,
         fontWeight: "bold",
+        margin: 5,
+        minWidth: 200,
+        maxWidth: 200,
     },
     scrollContainer: {
         flex: 1,
-        padding: 16,
-        backgroundColor: "#f9f9f9",
+        width: '50%',
+        backgroundColor: '#efefef',
+        borderRadius: 8,
+    },
+    makeCenter: {
+        alignItems: 'center',
+    },
+    
+    picker: {
+        minWidth: '450',
     },
     heading: {
         fontSize: 20,
@@ -81,19 +106,228 @@ let stylesheet = StyleSheet.create({
     },
     requiredText: {
         color: 'red',
-    }
+        margin: 5,
+        fontSize: 16,
+    },
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        height: 60, 
+        width: '100%',
+    },
+    questionText: {
+        fontSize: 16,
+        margin: 5,
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        margin: 10,
+        marginTop: 50,
+    },
+    userRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: 5,
+        borderBottomWidth: 1,
+        borderBottomColor: "#ccc",
+    },
+    userInfo: {
+        flex: 1,
+    },
+    userText: {
+        fontSize: 16,
+    },
+    deleteButton: {
+        backgroundColor: "red",
+        padding: 10,
+        borderRadius: 5,
+    },
+    deleteButtonText: {
+        color: "white",
+        fontWeight: "bold",
+    },
+    patientCard: {
+        padding: 16,
+        marginBottom: 10,
+        backgroundColor: "#ffffff",
+        borderRadius: 8,
+        elevation: 3,
+        minWidth: 400,
+        margin: 5,
+    },
 });
 
+let stylesheetMobile = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 50,
+        flexDirection: 'column',
+    },
+    fitAreaContainer: {
+        flex: 1,
+        alignItems: 'center',
+        width: '100%',
+        paddingTop: 25,
+    },
+    header: {
+        flexDirection: 'column ',
+        justifyContent: 'space-between', 
+        alignItems: 'center', 
+        paddingHorizontal: 16, 
+        height: 60, 
+        width: '100%',
+        marginBottom: 25,
+    },
+    headerTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+    },
+    title: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        marginBottom: 20,
+        color: '#333',
+    },
+    normalText: {
+        fontSize: 16,
+        margin: 5,
+        textAlign: 'center',
+    },
+    input: {
+        width: '100%',
+        maxWidth: 250,
+        minWidth: 250,
+        padding: 10,
+        marginBottom: 15,
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 5,
+        backgroundColor: '#fff',
+    },
+    inputGroup: {
+        minWidth: 250,
+        margin: 5,
+        marginTop: 15,
+    },
+    horizontalMenu: {
+        display: 'flex',
+        justifyContent: 'space-around',
+        flexDirection: 'row',
+        width: '100%',
+    },
+    normalButton: {
+        padding: 12,
+        backgroundColor: "#1895c7",
+        borderRadius: 8,
+        alignItems: "center",
+        color: '#ffffff',
+        textAlign: 'center',
+        fontSize: 16,
+        fontWeight: "bold",
+        margin: 5,
+        minWidth: 100,
+        maxWidth: 200,
+    },
+    clearButton: {
+        padding: 12,
+        backgroundColor: "#ff4444",
+        borderRadius: 8,
+        alignItems: "center",
+        color: '#ffffff',
+        textAlign: 'center',
+        fontSize: 16,
+        fontWeight: "bold",
+        margin: 5,
+        minWidth: 200,
+        maxWidth: 200,
+    },
+    scrollContainer: {
+        flex: 1,
+        width: '85%',
+        backgroundColor: '#efefef',
+        borderRadius: 8,
+        
+    },
+    makeCenter: {
+        alignItems: 'center',
+    },
+    
+    picker: {
+        minWidth: '450',
+    },
+    heading: {
+        fontSize: 20,
+        fontWeight: "bold",
+    },
+    requiredText: {
+        color: 'red',
+        margin: 5,
+        fontSize: 16,
+    },
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        height: 60, 
+        width: '100%',
+    },
+    questionText: {
+        fontSize: 16,
+        margin: 5,
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        margin: 10,
+        marginTop: 50,
+    },
+    mobileScrollView: {
+        width: '100%',
+    },
+    userRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: "#ccc",
+        width: '100%'
+    },
+    userInfo: {
+        flex: 1,
+    },
+    userText: {
+        fontSize: 16,
+    },
+    deleteButton: {
+        backgroundColor: "red",
+        padding: 10,
+        borderRadius: 5,
+    },
+    deleteButtonText: {
+        color: "white",
+        fontWeight: "bold",
+    },
+    patientCard: {
+        padding: 16,
+        marginBottom: 10,
+        backgroundColor: "#ffffff",
+        borderRadius: 8,
+        elevation: 3,
+        margin: 5,
+        minWidth: '90%',
+    },
+    
+    
+    
+});
 
-export default stylesheet;
+let exportThisStylesheet = (Platform.OS == 'web') ? stylesheetWeb : stylesheetMobile;
 
-// Example of how to use these:
-/*
-    In component:
-
-    const s = require('./style');    
-
-    ...then:
-
-    <View style={s.container}></View>
-*/
+export default exportThisStylesheet;

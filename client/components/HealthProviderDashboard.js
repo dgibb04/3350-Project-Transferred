@@ -5,22 +5,14 @@ import {
     View,
     TouchableOpacity,
 } from "react-native";
-import { useAuth } from "../contexts/AuthContext";
 import s from "../style";
 
 export default function HealthProviderDashboard({ switchPage }) {
 
-    const { handleLogout } = useAuth();
-
     return (
-        <View style={s.container}>
+        <View style={s.fitAreaContainer}>
             <Text style={s.title}>Data Care Data Collection</Text>
-            <Text>Group 50</Text>
-            <Text>Health Care Provider / Clinical User Access Point</Text>
-
-            <TouchableOpacity onPress={handleLogout}>
-                <Text style={s.normalButton}>Logout</Text>
-            </TouchableOpacity>
+            <Text style={s.normalText}>Welcome Health Care Provider! {'\n'} Here you can fill forms and manage patients.</Text>
 
             <TouchableOpacity onPress={() => switchPage("questionnaire")}>
                 <Text style={s.normalButton}>Fill Questionnaire</Text>

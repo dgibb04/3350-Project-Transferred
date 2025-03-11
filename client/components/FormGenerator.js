@@ -1,5 +1,5 @@
 // Creates a form based on a given object. Check PatientRegistration.js for an example of the object format
-import { Text, TextInput, View, Platform, Alert, TouchableOpacity, Button } from "react-native";
+import { Text, TextInput, View, Platform, Alert, TouchableOpacity, Button, ScrollView } from "react-native";
 import { useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import ReactDatePicker from 'react-datepicker';
@@ -244,14 +244,14 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
                     }</Text>
                     <Button
                         title="Select Date"
-                        onPress={() => {setShowDatePicker(true)}}
+                        onPress={() => { setShowDatePicker(true) }}
                     />
-                    {showDatePicker && 
+                    {showDatePicker &&
                         <DateTimePicker
-                        value={formData[question] || new Date()}
-                        mode="date"
-                        display="default"
-                        onChange={(e, newDate) => newDate && handleChange(question, newDate)}
+                            value={formData[question] || new Date()}
+                            mode="date"
+                            display="default"
+                            onChange={(e, newDate) => newDate && handleChange(question, newDate)}
                         />
                     }
                 </View>
@@ -275,50 +275,66 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
 
     return (
         <>
-            <TouchableOpacity onPress={handleBackPress} style={s.backButton}>
-                <Text style={s.normalButton}>Back</Text>
-            </TouchableOpacity>
-            
-            {!isAuthenticated && (
-                <TouchableOpacity onPress={() => switchPage('ManageForms')} style={s.backButton}>
-                    <Text style={s.normalButton}>Manage Offline Forms</Text>
+            <View style={s.row}>
+                <TouchableOpacity onPress={handleBackPress}>
+                    <Text style={s.normalButton}>Back</Text>
                 </TouchableOpacity>
-            )}
 
-            {Object.keys(questions).map(question => (
-                <View key={question} style={s.inputGroup}>
-                    <Text style={s.label}>
-                    {questions[question].required && <Text style={{ color: 'red' }}>* </Text>}
-                    {questions[question].questionText}
-                    </Text>
-                    {errors[question] && errors[question].map((e, index) => (
-                        <Text key={index} style={s.requiredText}>{e}</Text>
-                    ))}
-                    {(() => {
-                        if (["string", "number", "int", "phone", "email"].includes(questions[question].type)) {
-                            return (
-                                <TextInput
-                                    style={s.input}
-                                    value={formData[question]}
-                                    onChangeText={(value) => handleChange(question, value)}
-                                />
-                            );
-                        } else if (questions[question].type === 'date') {
-                            return renderDatePicker(question);
-                        } else if (questions[question].type === 'picker') {
-                            return renderPicker(question);
-                        }
-                    })()}
-                </View>
-            ))}
+                {!isAuthenticated && (
+                    <TouchableOpacity onPress={() => switchPage('ManageForms')}>
+                        <Text style={s.normalButton}>Manage Offline Forms</Text>
+                    </TouchableOpacity>
+                )}
 
-            <TouchableOpacity onPress={handleClearForm}>
-                <Text style={s.normalButton}>Clear Form</Text>
-            </TouchableOpacity>
+            </View>
 
-            <TouchableOpacity onPress={handleSubmit}>
-                <Text style={s.normalButton}>Submit</Text>
-            </TouchableOpacity>
+            <ScrollView
+                style={s.scrollContainer}
+                contentContainerStyle={s.makeCenter}
+                keyboardShouldPersistTaps='handled'
+                keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+            >
+
+                {Object.keys(questions).map(question => (
+                    <View key={question} style={s.inputGroup}>
+                        <Text style={s.questionText}>
+                            {questions[question].required && <Text style={{ color: 'red' }}>* </Text>}
+                            {questions[question].questionText}
+                        </Text>
+                        {errors[question] && errors[question].map((e, index) => (
+                            <Text key={index} style={s.requiredText}>{e}</Text>
+                        ))}
+                        {(() => {
+                            if (["string", "number", "int", "phone", "email"].includes(questions[question].type)) {
+                                return (
+                                    <TextInput
+                                        style={s.input}
+                                        value={formData[question]}
+                                        onChangeText={(value) => handleChange(question, value)}
+                                    />
+                                );
+                            } else if (questions[question].type === 'date') {
+                                return renderDatePicker(question);
+                            } else if (questions[question].type === 'picker') {
+                                return renderPicker(question);
+                            }
+                        })()}
+                    </View>
+                ))}
+
+
+            </ScrollView>
+            <View style={s.row}>
+
+                <TouchableOpacity onPress={handleClearForm}>
+                    <Text style={s.normalButton}>Clear Form</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity onPress={handleSubmit}>
+                    <Text style={s.normalButton}>Submit</Text>
+                </TouchableOpacity>
+            </View>
+
         </>
     );
 };

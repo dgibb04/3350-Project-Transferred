@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, Button, TouchableOpacity, FlatList } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, FlatList } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import s from "../style";
@@ -44,7 +44,7 @@ export default function ManageForms({ switchPage, lastPage }) {
     const filteredForms = formList.filter(form => {
         if (form.healthCardNo) return form.healthCardNo.includes(searchText)
     }
-        
+
     );
 
     // Delete a form
@@ -84,10 +84,10 @@ export default function ManageForms({ switchPage, lastPage }) {
         }
     };
     return (
-        <View style={s.container}>
+        <View style={s.fitAreaContainer}>
             <Text style={s.title}>Manage Forms</Text>
 
-            <View style={{ padding: 20 }}>
+            <View>
                 <TextInput
                     style={{ borderWidth: 1, padding: 8, marginBottom: 10 }}
                     placeholder="Search by Health Card Number"
@@ -95,10 +95,16 @@ export default function ManageForms({ switchPage, lastPage }) {
                     onChangeText={setSearchText}
                 />
 
-                <FlatList
-                    data={filteredForms}
-                    keyExtractor={item => item.fileName}
-                    renderItem={({ item }) => (
+                {formList.length == 0 ? (
+                    <Text style={s.normalText}>No items stored locally!</Text>
+                ) : null}
+                {filteredForms.length == 0 && formList.length != 0 ? (
+                    <Text style={s.normalText}>No items match the search!</Text>
+                ) : null}
+
+                {filteredForms.map(item => {
+                    console.log(item)
+                    return (
                         <View style={{ padding: 10, borderBottomWidth: 1 }}>
                             <Text>Patient Health Card #: {item.healthCardNo}</Text>
                             <Text>Date of Appointment: {formatDate(item.formattedDate)}</Text>
@@ -107,10 +113,12 @@ export default function ManageForms({ switchPage, lastPage }) {
                                 <Text style={{ color: 'red' }}>Delete</Text>
                             </TouchableOpacity>
                         </View>
-                    )}
-                    style={{ height: '300px', overflow: 'scroll' }}
-                />
-                <View style={s.horizontalMenu}>
+                    );
+                })
+
+                }
+
+                <View style={s.row}>
                     <TouchableOpacity onPress={navigateBack}>
                         <Text style={s.normalButton}>Back to Form</Text>
                     </TouchableOpacity>

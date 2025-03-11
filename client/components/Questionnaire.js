@@ -2,15 +2,9 @@
 // Can be accessed online or offline. Stores data locally if not logged in (synonomous with the user being offline)
 
 import {
-    ScrollView,
     Text,
-    TextInput,
     View,
-    Platform,
-    Alert,
-    TouchableOpacity,
 } from "react-native";
-import { useState } from 'react';
 import FormGenerator from "./FormGenerator";
 
 import s from "../style";
@@ -18,7 +12,6 @@ import { useAuth } from "../contexts/AuthContext";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { API_URL } from "../util/config";
-
 
 const questions = {
     healthCardNo: {
@@ -309,53 +302,17 @@ export default function Questionnaire({ switchPage }) {
     // Should return to healthcareProvider home page if logged in, or to where the form is accessed when not logged in (if not logged in)
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
 
-    const [errorMessage, setErrorMessage] = useState("");
-
-    // Update the state to align with the form inputs
-    const handleChange = (field, value) => {
-        setFormData({ ...formData, [field]: value });
-    };
-
-    const handleClearForm = () => {
-        setFormData(initialFormData); // Reset form state
-        setErrorMessage(""); // Clear any error messages
-    }
-
     const handleSubmit = async (formData) => {
-        
-        /*
-        if (!isFormValid(formData.generalHealth)) {
-            setErrorMessage("Please fill out all required fields before submitting.");
-        } else {
-            setErrorMessage("");
-            console.log("Form submitted successfully", formData);
-
-            if (Platform.OS === 'web') {
-                alert(
-                    "Success: " +
-                    "Form submitted successfully!"
-                );
-            } else {
-                Alert.alert(
-                    "Success",
-                    "Form submitted successfully!",
-                    [{ text: "OK" }] // Dismiss alert on "OK" press
-                );
-            }
-        }
-        */
-
         // Send data to server or to local storage based on login state (auth)
         if (!isAuthenticated) {
             await saveOffline(formData);
         }
         else {
-            // TODO: send to server
             const token = await AsyncStorage.getItem("token");
 
             const processedData = {
                 ...formData,
-                contactLensesLength: formData.contactLensesLength ? parseInt(formData.contactLensesLength, 10) : null,       
+                contactLensesLength: formData.contactLensesLength ? parseInt(formData.contactLensesLength, 10) : null,
             };
 
             console.log("Sending questionnaire request with body: ", JSON.stringify(processedData));
@@ -392,16 +349,9 @@ export default function Questionnaire({ switchPage }) {
     };
 
     return (
-        <ScrollView
-            style={s.scrollContainer}
-            keyboardShouldPersistTaps='handled'
-            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-        >
-            <Text style={s.heading}>Patient Questionnaire</Text>
-            
+        <View style={s.fitAreaContainer}>
+            <Text style={s.title}>Patient Questionnaire</Text>
             <FormGenerator questions={questions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
-
-        </ScrollView>
+        </View>
     );
-
 }

@@ -1,15 +1,15 @@
 // Patient Registration Form
 // Can be accessed online or offline. Stores data locally if not logged in (synonomous with the user being offline)
 import {
-    ScrollView,
     Text,
-    Platform,
+    View,
 } from "react-native";
 import FormGenerator from "./FormGenerator";
 import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import { API_URL } from "../util/config"; // Adjust based on your project structure
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Header from "./Header";
 
 // List of questions for the patient form
 const questions = {
@@ -139,9 +139,9 @@ export default function PatientRegistration({ switchPage }) {
 
             const processedData = {
                 ...formData,
-                healthcamp: parseInt(formData.healthcamp, 10),  
-                height: parseFloat(formData.height),        
-                weight: parseFloat(formData.weight),           
+                healthcamp: parseInt(formData.healthcamp, 10),
+                height: parseFloat(formData.height),
+                weight: parseFloat(formData.weight),
             };
 
             console.log("Sending Request With Body:", JSON.stringify(processedData));
@@ -150,9 +150,9 @@ export default function PatientRegistration({ switchPage }) {
                 API_URL + "/api/patient-data/patients",
                 {
                     method: "POST",
-                    headers: { 
+                    headers: {
                         "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}` 
+                        "Authorization": `Bearer ${token}`
                     },
                     body: JSON.stringify(processedData),
                 }
@@ -160,7 +160,7 @@ export default function PatientRegistration({ switchPage }) {
 
             const result = await response.json();
 
-            if (!response.ok){
+            if (!response.ok) {
                 throw new Error(result.message || 'Failed to register patient.');
             }
 
@@ -183,15 +183,9 @@ export default function PatientRegistration({ switchPage }) {
     };
 
     return (
-        <ScrollView
-            style={s.scrollContainer}
-            keyboardShouldPersistTaps='handled'
-            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-        >
-            <Text style={s.heading}>Patient Registration Form</Text>
-
+        <View style={s.fitAreaContainer}>
+            <Text style={s.title}>Patient Registration Form</Text>
             <FormGenerator questions={questions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
-
-        </ScrollView>
+        </View>
     );
 }

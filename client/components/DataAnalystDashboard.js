@@ -2,27 +2,27 @@
 import {
     Text,
     View,
-    TouchableOpacity,
+    ScrollView,
+    Platform
 } from "react-native";
-import { useAuth } from "../contexts/AuthContext";
 import s from "../style";
 
 export default function DataAnalystDashboard({ switchPage }) {
 
-    const { handleLogout } = useAuth();
-
     return (
-        <View style={s.container}>
-            <Text style={s.title}>Data Care Data Collection</Text>
-            <Text>Group 50</Text>
-            <Text>Data Analyst User Access Point</Text>
-
-            <TouchableOpacity onPress={handleLogout}>
-                <Text style={s.normalButton}>Logout</Text>
-            </TouchableOpacity>
-
-            <Text>Data Analyst use cases follow.... (to be added in sprint 3)</Text>
-
+        <View style={s.fitAreaContainer}>
+            <Text style={s.title}>Data Analyst Dashboard</Text>
+            <Text style={s.normalText}>Welcome Data Analyst!</Text>
+            
+            <ScrollView
+                style={s.scrollContainer}
+                contentContainerStyle={s.makeCenter}
+                keyboardShouldPersistTaps='handled'
+                keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+            >
+                <Text>Put functionality here?</Text>
+            </ScrollView>
+            
         </View>
     );
 }
