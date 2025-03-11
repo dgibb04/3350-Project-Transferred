@@ -16,14 +16,27 @@
     "expo": "~52.0.27",
     "expo-status-bar": "~2.0.1",
     "jwt-decode": "^4.0.0",
+    "metro-react-native-babel-preset": "^0.77.0",
     "react": "18.3.1",
     "react-datepicker": "^7.6.0",
     "react-dom": "18.3.1",
     "react-native": "0.76.6",
+    "react-native-dotenv": "^3.4.11",
     "react-native-web": "~0.19.13"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0"
+  },
+  "babel": {
+    "plugins": [
+      [
+        "module:react-native-dotenv",
+        {
+          "moduleName": "@env",
+          "path": ".env"
+        }
+      ]
+    ]
   },
   "private": true
 }
