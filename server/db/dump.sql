@@ -329,6 +329,7 @@ admin	$2y$10$IyFkSlqNzZarsHBPQnd2Euv6twXdWRjjMaiW6ayOYUYAKTbJkJYy6	admin@admin.c
 boy	$2a$10$9Qev1l4061AHASpW.n3Mruuhb7beRaVIKd8JjIlVlsPEXX2zYR5P6	boy@gmail.com	2025-02-11 16:21:20.115234
 2	$2a$10$N3085ZLyjwlzyhoXtfL/GeCs7C23CvUZ1gby/ZHWEur2URVAYxH2q	harrison@gmail.com	2025-02-11 16:21:20.115234
 newAdmin7	$2a$10$4fLRiI204bGY249/hPvgO.yqkoS9xg3E3fzUmQRTUnULVoFbPmaBy	newAdmin7@example.com	2025-02-11 16:21:20.115234
+gabe0	$2y$10$KQxbLJYKkML5JPEyeLBW5OR1ee.f9T/yatD1ZkX1L0Qauhj0dFEke	gabe0@example.com	2025-02-11 16:21:20.115234
 \.
 
 
@@ -349,6 +350,7 @@ d	$2a$10$XAUa2HjsFG4twb7if0CWVOYUj/NFVoRIcLTEcyXxzkVnpScmu6/FG	\N	d@gmail.com	20
 	$2a$10$LvJL3mhsZ7kNS6JJ4I/aXOFMehfRXU7UztuwBRCUMcGDedSEuV7Oa	\N	harrison@gmail.com	2025-02-11 16:22:23.387748
 2	$2a$10$hTNhMuplr7czI9XBGF./2udpRp9tSYMxpygLAh64yEn2EIduAB/4u	\N	harriso2n@gmail.com	2025-02-11 16:22:23.387748
 newDataAnalyst7	$2a$10$eVzUH31YQ4aK58a5tOgFre/pJvqYC8UmWAjgJEc/vq3CPXbuvY3Ki	\N	dataAnalyst7@example.com	2025-02-11 16:22:23.387748
+gabe1	$2y$10$KQxbLJYKkML5JPEyeLBW5OR1ee.f9T/yatD1ZkX1L0Qauhj0dFEke	\N	gabe1@example.com	2025-02-11 16:22:23.387748
 \.
 
 
@@ -374,6 +376,7 @@ harrisonb	$2a$10$to9U.AOYs5IDt5pwVsaLmek/TfR0P.ljF/LlB1tvxtHPnNdbaW5my	\N	harris
 newHealthWorker7	$2a$10$xkyiSKhobjHyFopebvioZuRrp7Uw8WaUmESWYbivrEXW8Fc/A5Lp6	\N	healthWorker7@example.com	2025-02-11 16:23:09.984283
 david	$2a$10$KjHFSNm.WpqDuHMj/lx33.k2YvNnneAxwvwDb8Ls5LgUZBm3Z6j46	\N	david@example.com	2025-02-11 21:53:12.891347
 hbelange	$2a$10$e7ztl6QXMwmnjoKUGX1UC.V1YDxuEVAJbBeg/5IXCp0AcIlac3gdG	\N	hbelange@uwo.ca	2025-02-15 19:17:16.539437
+gabe2	$2y$10$KQxbLJYKkML5JPEyeLBW5OR1ee.f9T/yatD1ZkX1L0Qauhj0dFEke	\N	gabe2@example.com	2025-02-11 16:23:09.984283
 \.
 
 
