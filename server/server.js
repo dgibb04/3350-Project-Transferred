@@ -5,6 +5,7 @@ const dataAnalystRouter = require("./routes/dataAnalystRouter");
 const healthWorkerRouter = require("./routes/healthWorkerRouter");
 const userRouter= require("./routes/userRouter")
 const patientAccessRouter= require("./routes/patientAccessRouter");
+const healthCampRouter = require("./routes/healthCampRouter");
 const { authorizeRole } = require("./middlewares/authMiddleware");
 const passport = require("passport");
 const cors = require("cors");
@@ -48,6 +49,7 @@ app.use("/api/health-worker", healthWorkerRouter);
 app.use("/api/users", userRouter);
 app.use("/api/patient-data",patientAccessRouter);
 app.use("/api/users", userRouter);
+app.use("/api/health-camps", healthCampRouter);
 
 if (process.env.NODE_ENV !== "test") {
   port = process.env.PORT || 5000;
