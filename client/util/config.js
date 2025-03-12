@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { API_URL as apiUrl } from '@env';
+import { API_URL as apiUrl } from "@env";
 /*
 export const API_URL =
   Platform.OS === "android"
@@ -8,15 +8,16 @@ export const API_URL =
 */
 let url;
 
-let link = 'https://backend-service-959601054753.us-central1.run.app/';
+let link = "https://backend-service-959601054753.us-central1.run.app/";
 
 // Update to your computers local ip that's hosting the node server (dev)
-if (Platform.OS === 'ios') {
-    url = apiUrl || link;
-} else if (Platform.OS === 'android') {
-    url = apiUrl == 'http://localhost:5000' ? 'http://10.0.2.2:5000' : apiUrl || link;
+if (Platform.OS === "ios") {
+  url = apiUrl || link;
+} else if (Platform.OS === "android") {
+  url =
+    apiUrl == "http://localhost:5000" ? "http://10.0.2.2:5000" : apiUrl || link;
 } else {
-    url = apiUrl || link;
+  url = apiUrl || link;
 }
 
 export const API_URL = url;
