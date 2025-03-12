@@ -269,9 +269,10 @@ const getAllPatientData = async () => {
       JOIN questionnaireresponse qr ON p.healthcardno = qr.patient
     `;
     const result = await pool.query(query);
+    console.log(result)
     return result.rows;
   } catch (err) {
-    console.error("Error fetching patient aggregation data:", error);
+    console.error("Error fetching patient aggregation data:", err);
     throw new Error("Database Error");
   }
 };

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   View,
   Text,
@@ -7,9 +8,18 @@ import {
   Dimensions,
   Platform,
 } from "react-native";
-import { Button, TextInput, HelperText, Dropdown } from "react-native-paper";
+import { Button, TextInput, HelperText, Checkbox } from "react-native-paper";
 import { BarChart } from "react-native-chart-kit";
 import s from "../style";
+import { API_URL } from "../util/config";
+
+const AVAILABLE_FIELDS = [
+  "eyewithloss",
+  "eyewithredness",
+  "eyewithwatering",
+  "eyewithitching",
+  "eyewithpain",
+];
 
 const AggregatedData = () => {
   const [filters, setFilters] = useState({
@@ -25,29 +35,111 @@ const AggregatedData = () => {
     startDate: null,
     endDate: null,
   });
-
+  const [numTimeBuckets, setNumTimeBuckets] = useState(5);
+  const [selectedFields, setSelectedFields] = useState([]);
+  const [showGraph, setShowGraph] = useState(true);
   const [aggregatedData, setAggregatedData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [chartData, setChartData] = useState(null);
+
+  const toggleFieldSelection = (field) => {
+    setSelectedFields((prev) =>
+      prev.includes(field)
+        ? prev.filter((f) => f !== field)
+        : [...prev, field]
+    );
+  };
+
+  const processChartData = (responses, timeFrames) => {
+    const labels = timeFrames.map((frame) => frame.label);
+    const datasets = selectedFields.map((field) => ({
+      label: field,
+      data: responses.map((res) => (res.aggregatedData[field]?.yes?.count || 0)),
+    }));
+
+    setChartData({ labels, datasets });
+  };
+
+  const calculateTimeFrames = (startDate, endDate, numBuckets) => {
+    let frames = [];
+    let start = new Date(startDate);
+    let end = new Date(endDate);
+    let interval = (end - start) / numBuckets;
+
+    for (let i = 0; i < numBuckets; i++) {
+      let frameStart = new Date(start.getTime() + i * interval);
+      let frameEnd = new Date(start.getTime() + (i + 1) * interval);
+      frames.push({
+        start: frameStart.toISOString(),
+        end: frameEnd.toISOString(),
+        label: frameStart.toDateString(),
+      });
+    }
+    return frames;
+  };
 
   const fetchAggregatedData = async () => {
     setLoading(true);
+    const token = await AsyncStorage.getItem("token");
+
+    if (!token) {
+      console.error("Missing authentication token!");
+      setLoading(false);
+      return;
+    }
+    let queries = [];
     let queryParams = new URLSearchParams();
 
+    // Ensure startDate and endDate have default values
+    let startDate = filters.startDate || "1980-01-01";
+    let endDate = filters.endDate || "2099-12-31";
+
+    // Only add non-empty filter parameters
     Object.keys(filters).forEach((key) => {
-      if (filters[key]) queryParams.append(key, filters[key]);
+        if (filters[key]) queryParams.append(key, filters[key]);
     });
 
+    queryParams.set("startDate", startDate);
+    queryParams.set("endDate", endDate);
+
     try {
-      const response = await fetch(
-        `${API_URL}/api/patient-data/aggregated?${queryParams.toString()}`
-      );
-      const data = await response.json();
-      setAggregatedData(data);
+        // Fetch full dataset
+        const fullResponse = await fetch(`${API_URL}/api/patient-data/aggregated?${queryParams}`, {
+            headers: { Authorization: `Bearer ${token}` },
+        });
+        
+        const fullData = await fullResponse.json();
+        setAggregatedData(fullData);
     } catch (error) {
-      console.error("Error fetching data:", error);
+        console.error("Error fetching full time frame data:", error);
     }
+
+    // Generate time-bucketed requests
+    let timeFrames = calculateTimeFrames(startDate, endDate, Math.min(numTimeBuckets, 10));
+    for (let frame of timeFrames) {
+        let bucketParams = new URLSearchParams(queryParams);
+        bucketParams.set("startDate", frame.start);
+        bucketParams.set("endDate", frame.end);
+
+        queries.push(
+            fetch(`${API_URL}/api/patient-data/aggregated?${bucketParams}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            })
+                .then((res) => res.json())
+                .catch((err) => console.error("Fetch error:", err))
+        );
+    }
+
+    try {
+        const responses = await Promise.all(queries);
+        processChartData(responses.filter((res) => res !== null), timeFrames);
+    } catch (error) {
+        console.error("Error fetching bucketed data:", error);
+    }
+
     setLoading(false);
-  };
+};
+
 
   return (
     <View style={s.fitAreaContainer}>
@@ -134,6 +226,30 @@ const AggregatedData = () => {
           }
           style={{ marginBottom: 10 }}
         />
+        {/* BUCKET SIZE SELECTION */}
+        <TextInput
+          label="Number of Time Buckets"
+          keyboardType="numeric"
+          value={numTimeBuckets.toString()}
+          onChangeText={(text) => setNumTimeBuckets(Math.min(10, Math.max(1, parseInt(text) || 1)))}
+          style={{ marginBottom: 10 }}
+        />
+
+        {/* FIELD SELECTION FOR CHART */}
+        <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 5 }}>Select Fields for Chart:</Text>
+        {AVAILABLE_FIELDS.map((field) => (
+          <View key={field} style={{ flexDirection: "row", alignItems: "center" }}>
+            <Checkbox status={selectedFields.includes(field) ? "checked" : "unchecked"} onPress={() => toggleFieldSelection(field)} />
+            <Text>{field}</Text>
+          </View>
+        ))}
+
+        {/* CHECKBOX FOR GRAPH */}
+        <View style={{ flexDirection: "row", alignItems: "center", marginVertical: 10 }}>
+          <Checkbox status={showGraph ? "checked" : "unchecked"} onPress={() => setShowGraph(!showGraph)} />
+          <Text>Show Graph</Text>
+        </View>
+
 
         {/* DATE PICKER */}
         <View
@@ -154,69 +270,48 @@ const AggregatedData = () => {
             End Date
           </Button>
         </View>
+        
 
-        <Button mode="contained" onPress={fetchAggregatedData}>
-          Apply Filters
-        </Button>
+        
+        <Button mode="contained" onPress={fetchAggregatedData}>Apply Filters</Button>
 
-        {/* LOADING INDICATOR */}
-        {loading && (
-          <ActivityIndicator size="large" style={{ marginTop: 20 }} />
-        )}
+        {loading && <ActivityIndicator size="large" style={{ marginTop: 20 }} />}
 
-        {/* DISPLAY AGGREGATED DATA */}
-        {aggregatedData && (
+        {aggregatedData && aggregatedData.aggregatedData && (
           <View style={{ marginTop: 20 }}>
-            <Text style={{ fontSize: 18, fontWeight: "bold" }}>
-              Total Patients: {aggregatedData.totalPatients}
-            </Text>
-
-            {/* YES/NO AGGREGATION */}
+            <Text style={{ fontSize: 18, fontWeight: "bold" }}>Total Patients: {aggregatedData.totalPatients}</Text>
             {Object.keys(aggregatedData.aggregatedData).map((key) => (
               <View key={key} style={{ marginTop: 10 }}>
-                <Text style={{ fontSize: 16, fontWeight: "bold" }}>
-                  {key.toUpperCase()}
-                </Text>
-                {Object.entries(aggregatedData.aggregatedData[key]).map(
-                  ([option, stats]) => (
-                    <Text key={option}>
-                      {option}: {stats.count} ({stats.percentage})
-                    </Text>
-                  )
-                )}
+                <Text style={{ fontSize: 16, fontWeight: "bold" }}>{key.toUpperCase()}</Text>
+                {Object.entries(aggregatedData.aggregatedData[key]).map(([option, stats]) => (
+                  <Text key={option}>{option}: {stats.count} ({stats.percentage})</Text>
+                ))}
               </View>
             ))}
-
-            {/* VISUALIZATION - BAR CHART */}
-            <BarChart
-              data={{
-                labels: Object.keys(aggregatedData.aggregatedData),
-                datasets: [
-                  {
-                    data: Object.values(aggregatedData.aggregatedData).map(
-                      (field) =>
-                        Object.values(field).reduce(
-                          (sum, stat) => sum + stat.count,
-                          0
-                        )
-                    ),
-                  },
-                ],
-              }}
-              width={Dimensions.get("window").width - 20}
-              height={220}
-              chartConfig={{
-                backgroundColor: "#3498db",
-                backgroundGradientFrom: "#2980b9",
-                backgroundGradientTo: "#6dd5fa",
-                decimalPlaces: 0,
-                color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-                labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-              }}
-              style={{ marginVertical: 20 }}
-            />
           </View>
         )}
+
+        {/* CHART DISPLAY */}
+        {showGraph && chartData && selectedFields.length > 0 && (
+          <BarChart
+            data={chartData}
+            width={Dimensions.get("window").width - 20}
+            height={220}
+            chartConfig={{
+              backgroundColor: "#3498db",
+              backgroundGradientFrom: "#2980b9",
+              backgroundGradientTo: "#6dd5fa",
+              decimalPlaces: 0,
+              color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+              labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+            }}
+            style={{ marginVertical: 20 }}
+          />
+        )}
+
+
+
+
       </ScrollView>
     </View>
   );
