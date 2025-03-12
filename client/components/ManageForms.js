@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, FlatList } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from '../contexts/AuthContext';
 
 import s from "../style";
 
 export default function ManageForms({ switchPage, lastPage }) {
     const [formList, setFormList] = useState([]);
     const [searchText, setSearchText] = useState('');
+    const { isAuthenticated } = useAuth();
 
     useEffect(() => {
         loadForms();
@@ -105,13 +107,23 @@ export default function ManageForms({ switchPage, lastPage }) {
                 {filteredForms.map(item => {
                     console.log(item)
                     return (
-                        <View style={{ padding: 10, borderBottomWidth: 1 }}>
+                        <View key={item.fileName} style={{ padding: 10, borderBottomWidth: 1 }}>
                             <Text>Patient Health Card #: {item.healthCardNo}</Text>
                             <Text>Date of Appointment: {formatDate(item.formattedDate)}</Text>
                             <Text>{item.registration}</Text>
-                            <TouchableOpacity onPress={() => deleteForm(item.fileName)}>
-                                <Text style={{ color: 'red' }}>Delete</Text>
-                            </TouchableOpacity>
+                            <View style={{flexDirection: 'row'}}>
+                                <TouchableOpacity onPress={() => deleteForm(item.fileName)}>
+                                    <Text style={{ color: 'red', marginLeft: 10 }}>Delete</Text>
+                                </TouchableOpacity>
+                                {isAuthenticated && (
+                                    <TouchableOpacity onPress={() => 
+                                        switchPage(item.registration == 'Registration' ? 'patientform' : 'Questionnaire',
+                                        { filename: item.fileName })}
+                                    >
+                                        <Text style={{ color: '#1895c7', marginLeft: 20 }}>Upload</Text>
+                                    </TouchableOpacity>
+                                )}
+                            </View>
                         </View>
                     );
                 })

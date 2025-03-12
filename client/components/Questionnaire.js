@@ -1,6 +1,7 @@
 // Questionnaire
 // Can be accessed online or offline. Stores data locally if not logged in (synonomous with the user being offline)
 
+import React, { useState, useEffect, use } from 'react';
 import {
     Text,
     View,
@@ -10,6 +11,7 @@ import FormGenerator from "./FormGenerator";
 import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import _ from 'lodash';
 
 import { API_URL } from "../util/config";
 
@@ -295,12 +297,42 @@ const questions = {
 }
 
 
-export default function Questionnaire({ switchPage }) {
+export default function Questionnaire({ switchPage, pageParams }) {
 
     // Auth is used to determine where to save data to (local or online), and where to return to
     const { isAuthenticated } = useAuth();
     // Should return to healthcareProvider home page if logged in, or to where the form is accessed when not logged in (if not logged in)
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
+    const [filledQuestions, setFilledQuestions] = useState(null);
+    const [errorMessage, setErrorMessage] = useState("");
+
+    useEffect(() => {
+        const loadFormData = async () => {
+            const questionsCopy = _.cloneDeep(questions); // Create a deep copy of the questions object
+            if (pageParams?.filename) {
+                const filename = pageParams.filename;
+                try {
+                    const data = await AsyncStorage.getItem(filename);
+                    if (data) {
+                        const formData = JSON.parse(data);
+                        Object.keys(questionsCopy).forEach(key => {
+                            if (formData[key] !== undefined) {
+                                questionsCopy[key].initialVal = formData[key];
+                            }
+                        });
+                        setFilledQuestions(questionsCopy);
+                    }
+                } catch (error) {
+                    console.error("Error loading form data:", error);
+                }
+            }
+            else {
+                setFilledQuestions(questionsCopy);
+            }
+        };
+
+        loadFormData();
+    }, [pageParams]);
 
     const handleSubmit = async (formData) => {
         // Send data to server or to local storage based on login state (auth)
@@ -329,10 +361,25 @@ export default function Questionnaire({ switchPage }) {
                 }
             );
 
-            const result = await response.json();
+            const result = await response.text();
+
+            if (!response.ok) {
+                let errorMessage = 'Failed to submit questionnaire.';
+                try {
+                    const errorData = JSON.parse(result);
+                    errorMessage = errorData.message || errorMessage;
+                } catch (e) {
+                    console.error('Error parsing error response:', e);
+                }
+                setErrorMessage(errorMessage);
+                throw new Error(errorMessage);
+            }
+            console.log('Data submitted!');
+            console.log(formData);
+            if (pageParams?.filename) {
+                await AsyncStorage.removeItem(pageParams.filename);
+            }
         }
-        console.log('Data submitted!');
-        console.log(formData);
     }
 
     const saveOffline = async (formData) => {
@@ -351,7 +398,10 @@ export default function Questionnaire({ switchPage }) {
     return (
         <View style={s.fitAreaContainer}>
             <Text style={s.title}>Patient Questionnaire</Text>
-            <FormGenerator questions={questions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
+            {errorMessage && <Text style={s.requiredText}>{errorMessage}</Text>}
+            {filledQuestions && (
+                <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
+            )}
         </View>
     );
 }
