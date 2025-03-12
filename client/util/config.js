@@ -14,7 +14,7 @@ let link = 'https://backend-service-959601054753.us-central1.run.app/';
 if (Platform.OS === 'ios') {
     url = apiUrl || link;
 } else if (Platform.OS === 'android') {
-    url = apiUrl || link;
+    url = apiUrl == 'http://localhost:5000' ? 'http://10.0.2.2:5000' : apiUrl || link;
 } else {
     url = apiUrl || link;
 }
