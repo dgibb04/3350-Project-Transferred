@@ -41,18 +41,18 @@ export default function Login({ switchPage }) {
 
                 const decodedUser = jwtDecode(data.token);
 
-                setError("Uploading offline forms...");
-                await uploadOfflineForms(data.token);
-                if (uploadErrors != 0) {
-                    alert(`Error uploading ${uploadErrors} form(s). Please check fields for invalid data.`);
-                    uploadErrors = 0;
-                }
                 // navigate to page based on role
                 switch (decodedUser.role) {
                     case "Administrator":
                         switchPage("admin");
                         break;
                     case "HealthcareWorker":
+                        setError("Uploading offline forms...");
+                        await uploadOfflineForms(data.token);
+                        if (uploadErrors != 0) {
+                            alert(`Error uploading ${uploadErrors} form(s). Please check fields for invalid data.`);
+                            uploadErrors = 0;
+                        }
                         switchPage("healthprodash");
                         break;
                     case "DataAnalyst":
