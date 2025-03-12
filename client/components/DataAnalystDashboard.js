@@ -6,10 +6,20 @@ import {
     Platform
 } from "react-native";
 import React, { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Circle, Tooltip } from "react-leaflet";
 import { API_URL } from "../util/config";
 import s from "../style";
-import "leaflet/dist/leaflet.css";
+
+let MapContainer, TileLayer, Circle, Tooltip = "";
+if (Platform.OS === 'web') {
+    import("react-leaflet").then((module) => {
+        MapContainer = module.MapContainer;
+        TileLayer = module.TileLayer;
+        Circle = module.Circle;
+        Tooltip = module.Tooltip;
+    });
+    import("leaflet/dist/leaflet.css");
+}
+
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -78,14 +88,13 @@ export default function DataAnalystDashboard({ switchPage }) {
         <View style={s.fitAreaContainer}>
             <Text style={s.title}>Data Analyst Dashboard</Text>
             <Text style={s.normalText}>Welcome Data Analyst!</Text>
-            
-            {Platform.OS === 'web' ? (
-                <ScrollView
+            <ScrollView
                     style={s.scrollContainer}
                     contentContainerStyle={s.makeCenter}
                     keyboardShouldPersistTaps='handled'
                     keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-                >
+            >
+                {Platform.OS === 'web' ? (
                     <MapContainer
                         style={{ width: '90%', height: 'auto', aspectRatio: '1 / 1', margin: 50}}
                         center={[20.5937, 78.9629]}
@@ -113,11 +122,13 @@ export default function DataAnalystDashboard({ switchPage }) {
                             </Circle>
                         ))}
                     </MapContainer>
-                </ScrollView>
-            ) : (
-                <Text>Please open this page on web to view full content</Text>
-            )}
-            
+                ) : (
+                    <Text style={{textAlign: 'center', margin: 25}}
+                    >
+                        Please open this page on web to view full content
+                    </Text>
+                )}
+            </ScrollView>
         </View>
     );
 }
