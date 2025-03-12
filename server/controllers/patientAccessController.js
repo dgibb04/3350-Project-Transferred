@@ -415,7 +415,7 @@ const getAggregatedPatientData = async (req, res, next) => {
       aggregatedData,
     });
   } catch (err) {
-    res.status(500).json({ error: `Internal Server Error: ${error}` });
+    res.status(500).json({ error: `Internal Server Error: ${err}` });
   }
 };
 
