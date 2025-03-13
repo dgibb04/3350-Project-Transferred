@@ -8,18 +8,13 @@ import {
   Dimensions,
   Platform,
 } from "react-native";
-import { Button, TextInput, HelperText, Checkbox } from "react-native-paper";
-import { BarChart } from "react-native-chart-kit";
+import { Button, TextInput, Checkbox } from "react-native-paper";
+import { LineChart } from "react-native-chart-kit";
 import s from "../style";
 import { API_URL } from "../util/config";
 
-const AVAILABLE_FIELDS = [
-  "eyewithloss",
-  "eyewithredness",
-  "eyewithwatering",
-  "eyewithitching",
-  "eyewithpain",
-];
+const FIELD_COLORS = ["#FF5733", "#33FF57", "#3357FF", "#F4C542", "#8D33FF"];
+const AVAILABLE_FIELDS = ["lossofvision", "redness", "watering", "itching", "pain"];
 
 const AggregatedData = () => {
   const [filters, setFilters] = useState({
@@ -35,111 +30,142 @@ const AggregatedData = () => {
     startDate: null,
     endDate: null,
   });
+
+
   const [numTimeBuckets, setNumTimeBuckets] = useState(5);
-  const [selectedFields, setSelectedFields] = useState([]);
-  const [showGraph, setShowGraph] = useState(true);
   const [aggregatedData, setAggregatedData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [chartData, setChartData] = useState(null);
+  const [selectedFields, setSelectedFields] = useState([]);
+  const [showGraph, setShowGraph] = useState(true);
+  const [legendData, setLegendData] = useState([]);
 
+  
+  // Update selected fields directly
   const toggleFieldSelection = (field) => {
-    setSelectedFields((prev) =>
-      prev.includes(field)
-        ? prev.filter((f) => f !== field)
-        : [...prev, field]
+    setSelectedFields((prevFields) =>
+      prevFields.includes(field) ? prevFields.filter((f) => f !== field) : [...prevFields, field]
     );
   };
+  
+  // Update showGraph directly
+  const handleShowGraphToggle = () => {
+    setShowGraph((prev) => !prev);
+  };
+  
+
 
   const processChartData = (responses, timeFrames) => {
-    const labels = timeFrames.map((frame) => frame.label);
-    const datasets = selectedFields.map((field) => ({
-      label: field,
-      data: responses.map((res) => (res.aggregatedData[field]?.yes?.count || 0)),
-    }));
-
-    setChartData({ labels, datasets });
+    if (!responses.length || !selectedFields.length) {
+      setChartData(null);
+      setLegendData([]); // Clear legend if no data
+      return;
+    }
+  
+    const datasets = selectedFields.map((field, index) => {
+      let dataPoints = responses.map((res) =>
+        res?.aggregatedData?.[field]?.yes?.percentage
+          ? parseFloat(res.aggregatedData[field].yes.percentage.replace("%", ""))
+          : 0
+      );
+  
+  
+      return {
+        label: field,
+        data: dataPoints,
+        color: () => FIELD_COLORS[index % FIELD_COLORS.length],
+        strokeWidth: 2,
+      };
+    });
+  
+    setChartData({
+      labels: timeFrames.map((frame) => `${frame.start.split("T")[0]} → ${frame.end.split("T")[0]}`),
+      datasets,
+    });
+  
+    setLegendData(
+      selectedFields.map((field, index) => ({
+        field,
+        color: FIELD_COLORS[index % FIELD_COLORS.length],
+      }))
+    );
   };
+  
+  
 
   const calculateTimeFrames = (startDate, endDate, numBuckets) => {
-    let frames = [];
     let start = new Date(startDate);
     let end = new Date(endDate);
     let interval = (end - start) / numBuckets;
-
-    for (let i = 0; i < numBuckets; i++) {
-      let frameStart = new Date(start.getTime() + i * interval);
-      let frameEnd = new Date(start.getTime() + (i + 1) * interval);
-      frames.push({
-        start: frameStart.toISOString(),
-        end: frameEnd.toISOString(),
-        label: frameStart.toDateString(),
-      });
-    }
-    return frames;
+    return Array.from({ length: numBuckets }, (_, i) => ({
+      start: new Date(start.getTime() + i * interval).toISOString(),
+      end: new Date(start.getTime() + (i + 1) * interval).toISOString(),
+    }));
   };
 
   const fetchAggregatedData = async () => {
     setLoading(true);
     const token = await AsyncStorage.getItem("token");
-
     if (!token) {
-      console.error("Missing authentication token!");
+      console.error("No authentication token found.");
       setLoading(false);
       return;
     }
-    let queries = [];
-    let queryParams = new URLSearchParams();
-
-    // Ensure startDate and endDate have default values
+  
+    let queryParams = new URLSearchParams(filters);
     let startDate = filters.startDate || "1980-01-01";
     let endDate = filters.endDate || "2099-12-31";
-
-    // Only add non-empty filter parameters
-    Object.keys(filters).forEach((key) => {
-        if (filters[key]) queryParams.append(key, filters[key]);
-    });
-
     queryParams.set("startDate", startDate);
     queryParams.set("endDate", endDate);
-
+  
     try {
-        // Fetch full dataset
-        const fullResponse = await fetch(`${API_URL}/api/patient-data/aggregated?${queryParams}`, {
-            headers: { Authorization: `Bearer ${token}` },
-        });
-        
-        const fullData = await fullResponse.json();
-        setAggregatedData(fullData);
+      const response = await fetch(`${API_URL}/api/patient-data/aggregated?${queryParams}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+  
+      if (response.status === 200) {
+        setAggregatedData(await response.json());
+      } else {
+        console.error(`Error: Server responded with status ${response.status}`);
+      }
     } catch (error) {
-        console.error("Error fetching full time frame data:", error);
+      console.error("Error fetching data:", error);
     }
-
-    // Generate time-bucketed requests
-    let timeFrames = calculateTimeFrames(startDate, endDate, Math.min(numTimeBuckets, 10));
-    for (let frame of timeFrames) {
-        let bucketParams = new URLSearchParams(queryParams);
-        bucketParams.set("startDate", frame.start);
-        bucketParams.set("endDate", frame.end);
-
-        queries.push(
-            fetch(`${API_URL}/api/patient-data/aggregated?${bucketParams}`, {
-                headers: { Authorization: `Bearer ${token}` },
+  
+    if (showGraph) {
+      let timeFrames = calculateTimeFrames(startDate, endDate, numTimeBuckets);
+      
+      try {
+        const responses = await Promise.all(
+          timeFrames.map((frame) =>
+            fetch(`${API_URL}/api/patient-data/aggregated?startDate=${frame.start}&endDate=${frame.end}`, {
+              headers: { Authorization: `Bearer ${token}` },
             })
-                .then((res) => res.json())
-                .catch((err) => console.error("Fetch error:", err))
+              .then((res) => (res.status === 200 ? res.json() : null))
+              .catch(() => null)
+          )
         );
+        
+        const validResponses = responses.filter(Boolean);
+        if (validResponses.length > 0) {
+          
+          processChartData(validResponses, timeFrames);
+        } else {
+          setChartData(null);
+          console.warn("No valid chart data received.");
+        }
+      } catch (error) {
+        console.error("Error fetching chart data:", error);
+      }
+    } else {
+      setChartData(null);
     }
-
-    try {
-        const responses = await Promise.all(queries);
-        processChartData(responses.filter((res) => res !== null), timeFrames);
-    } catch (error) {
-        console.error("Error fetching bucketed data:", error);
-    }
-
+  
+    
     setLoading(false);
-};
-
+  };
+  
+  
 
   return (
     <View style={s.fitAreaContainer}>
@@ -231,7 +257,7 @@ const AggregatedData = () => {
           label="Number of Time Buckets"
           keyboardType="numeric"
           value={numTimeBuckets.toString()}
-          onChangeText={(text) => setNumTimeBuckets(Math.min(10, Math.max(1, parseInt(text) || 1)))}
+          onChangeText={(text) => setNumTimeBuckets(Math.min(5, Math.max(1, parseInt(text) || 1)))}
           style={{ marginBottom: 10 }}
         />
 
@@ -246,7 +272,7 @@ const AggregatedData = () => {
 
         {/* CHECKBOX FOR GRAPH */}
         <View style={{ flexDirection: "row", alignItems: "center", marginVertical: 10 }}>
-          <Checkbox status={showGraph ? "checked" : "unchecked"} onPress={() => setShowGraph(!showGraph)} />
+          <Checkbox status={showGraph ? "checked" : "unchecked"} onPress={handleShowGraphToggle} />
           <Text>Show Graph</Text>
         </View>
 
@@ -292,25 +318,60 @@ const AggregatedData = () => {
         )}
 
         {/* CHART DISPLAY */}
-        {showGraph && chartData && selectedFields.length > 0 && (
-          <BarChart
-            data={chartData}
-            width={Dimensions.get("window").width - 20}
-            height={220}
-            chartConfig={{
-              backgroundColor: "#3498db",
-              backgroundGradientFrom: "#2980b9",
-              backgroundGradientTo: "#6dd5fa",
-              decimalPlaces: 0,
-              color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-              labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
-            }}
-            style={{ marginVertical: 20 }}
-          />
+        
+        
+        {showGraph && chartData && (
+          <View style={s.chartContainer}>
+            <LineChart
+              data={chartData}
+              width={Dimensions.get("window").width * 0.45}
+              height={400}
+              fromZero={true} // Ensures Y-axis always starts at 0
+              yAxisMax={100} // Forces the graph to scale up to 100%
+              yAxisSuffix="%"
+              onDataPointClick={({ index }) => {
+                const valuesAtPoint = chartData.datasets.map((dataset) => ({
+                  label: dataset.label, // Get dataset name
+                  value: dataset.data[index], // Get value at this index
+                }));
+                const message = valuesAtPoint.map(({ label, value }) => `${label}: ${value}%`).join("\n");
+                alert(`Data at this point:\n${message}`);
+              }}
+              chartConfig={{
+                backgroundGradientFrom: "#fff",
+                backgroundGradientTo: "#eee",
+                decimalPlaces: 1,
+                color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                propsForDots: {
+                  r: "4",
+                  strokeWidth: "2",
+                  stroke: "#333",
+                },
+                formatYLabel: (value) => `${Math.round(value)}%`,
+              }}
+              yLabelsOffset={10} // Prevents overlap
+              yAxisInterval={25} // Sets intervals at 0, 25, 50, 75, 100
+              segments={4} // Ensures 4 equal segments
+              
+            />
+
+            {/* Legend Below Chart */}
+            <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 10, flexWrap: "wrap" }}>
+              {legendData.map((item, index) => (
+                <View key={index} style={{ flexDirection: "row", alignItems: "center", marginHorizontal: 10, marginBottom: 5 }}>
+                  <View style={{ width: 12, height: 12, backgroundColor: item.color, marginRight: 5, borderRadius: 6 }} />
+                  <Text style={{ fontSize: 14 }}>{item.field}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
         )}
 
 
 
+
+        
 
       </ScrollView>
     </View>

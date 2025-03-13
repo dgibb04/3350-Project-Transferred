@@ -264,12 +264,12 @@ const getAllPatientData = async () => {
         qr.contactlensesduration,
         qr.contactlensesfrequency,
         qr.cataractorinjury,
-        qr.retinallasers
+        qr.retinallasers,
+        qr.createdAt
       FROM patient p
       JOIN questionnaireresponse qr ON p.healthcardno = qr.patient
     `;
     const result = await pool.query(query);
-    console.log(result)
     return result.rows;
   } catch (err) {
     console.error("Error fetching patient aggregation data:", err);
