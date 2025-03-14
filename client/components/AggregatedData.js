@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Dimensions,
   Platform,
+  TouchableOpacity,
 } from "react-native";
 import { Button, TextInput, Checkbox } from "react-native-paper";
 import { LineChart } from "react-native-chart-kit";
@@ -16,7 +17,7 @@ import { API_URL } from "../util/config";
 const FIELD_COLORS = ["#FF5733", "#33FF57", "#3357FF", "#F4C542", "#8D33FF"];
 const AVAILABLE_FIELDS = ["lossofvision", "redness", "watering", "itching", "pain"];
 
-const AggregatedData = () => {
+export default function AggregatedData({ switchPage }) {
   const [filters, setFilters] = useState({
     minAge: "",
     maxAge: "",
@@ -169,6 +170,11 @@ const AggregatedData = () => {
 
   return (
     <View style={s.fitAreaContainer}>
+      <TouchableOpacity onPress={() => switchPage("dataanalystdash")}>
+        <Text style={s.normalButton}>
+          Back
+        </Text>
+      </TouchableOpacity>
       <ScrollView
         style={s.scrollContainer}
         contentContainerStyle={s.makeCenter}
@@ -377,5 +383,3 @@ const AggregatedData = () => {
     </View>
   );
 };
-
-export default AggregatedData;

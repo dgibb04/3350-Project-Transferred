@@ -61,8 +61,6 @@ export default function DataAnalystDashboard({ switchPage }) {
           (sum, camp) => sum + camp.patientcount,
           0
         );
-        setTotalPatientCount(totalPatients);
-        //fetchPatientData("");
       }
     };
     fetchData();
@@ -109,7 +107,7 @@ export default function DataAnalystDashboard({ switchPage }) {
     <View style={s.fitAreaContainer}>
       <Text style={s.title}>Data Analyst Dashboard</Text>
       <Text style={s.normalText}>Welcome Data Analyst!</Text>
-      <TouchableOpacity onPress={switchPage("aggregateddata")}>
+      <TouchableOpacity onPress={() => switchPage("aggregateddata")}>
         <Text style={s.normalButton}>
           View Aggregated Patient Data
         </Text>
@@ -123,7 +121,7 @@ export default function DataAnalystDashboard({ switchPage }) {
         {Platform.OS === "web" ? (
           <MapContainer
             style={{
-              width: "90%",
+              width: "60%",
               height: "auto",
               aspectRatio: "1 / 1",
               margin: 50,
