@@ -98,7 +98,13 @@ let stylesheetWeb = StyleSheet.create({
     },
     
     picker: {
-        minWidth: '450',
+        height: 50,
+        width: 450,
+        margin: 10,
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 5,
+        backgroundColor: '#fff',
     },
     heading: {
         fontSize: 20,
@@ -158,6 +164,27 @@ let stylesheetWeb = StyleSheet.create({
         minWidth: 400,
         margin: 5,
     },
+    issueBox: {
+        padding: 10,
+        marginVertical: 10,
+        backgroundColor: "#f9f9f9",
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: "#ddd",
+    },
+    groupBox: {
+      padding: 10,
+      marginVertical: 10,
+      borderWidth: 1,
+      borderColor: '#ccc',
+      borderRadius: 8,
+    },
+    groupTitle: {
+      fontSize: 18,
+      fontWeight: 'bold',
+      marginBottom: 5,
+    },
+    
 });
 
 let stylesheetMobile = StyleSheet.create({
@@ -259,7 +286,13 @@ let stylesheetMobile = StyleSheet.create({
     },
     
     picker: {
-        minWidth: '450',
+        height: 50,
+        width: 200,
+        margin: 10,
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 5,
+        backgroundColor: '#fff',
     },
     heading: {
         fontSize: 20,
