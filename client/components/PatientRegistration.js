@@ -1,5 +1,6 @@
 // Patient Registration Form
 // Can be accessed online or offline. Stores data locally if not logged in (synonomous with the user being offline)
+import React, { useState, useEffect } from "react";
 import {
     Text,
     View,
@@ -10,6 +11,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { API_URL } from "../util/config"; // Adjust based on your project structure
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Header from "./Header";
+import _ from 'lodash';
 
 // List of questions for the patient form
 const questions = {
@@ -118,12 +120,42 @@ const questions = {
     }
 */
 
-export default function PatientRegistration({ switchPage }) {
+export default function PatientRegistration({ switchPage, pageParams }) {
 
     // Auth is used to determine where to save data to (local or online), and where to return to
     const { isAuthenticated } = useAuth();
     // Should return to healthcareProvider home page if logged in, or to where the form is accessed when not logged in (if not logged in)
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
+    const [filledQuestions, setFilledQuestions] = useState(null);
+    const [errorMessage, setErrorMessage] = useState("");
+
+    useEffect(() => {
+        const loadFormData = async () => {
+            const questionsCopy = _.cloneDeep(questions); // Create a deep copy of the questions object
+            if (pageParams?.filename) {
+                const filename = pageParams.filename;
+                try {
+                    const data = await AsyncStorage.getItem(filename);
+                    if (data) {
+                        const formData = JSON.parse(data);
+                        Object.keys(questionsCopy).forEach(key => {
+                            if (formData[key] !== undefined) {
+                                questionsCopy[key].initialVal = formData[key];
+                            }
+                        });
+                        setFilledQuestions(questionsCopy);
+                    }
+                } catch (error) {
+                    console.error("Error loading form data:", error);
+                }
+            }
+            else {
+                setFilledQuestions(questionsCopy);
+            }
+        };
+
+        loadFormData();
+    }, [pageParams]);
 
     const handleSubmit = async (formData) => {
         // Send data to server or to local storage based on login state (auth)
@@ -158,10 +190,22 @@ export default function PatientRegistration({ switchPage }) {
                 }
             );
 
-            const result = await response.json();
+            const result = await response.text();
 
             if (!response.ok) {
-                throw new Error(result.message || 'Failed to register patient.');
+                let errorMessage = 'Failed to register patient.';
+                try {
+                    const errorData = JSON.parse(result);
+                    errorMessage = errorData.message || errorMessage;
+                } catch (e) {
+                    console.error('Error parsing error response:', e);
+                }
+                setErrorMessage(errorMessage);
+                throw new Error(errorMessage);
+            }
+
+            if (pageParams?.filename) {
+                await AsyncStorage.removeItem(pageParams.filename);
             }
 
             console.log("Successfully registered patient: ", result);
@@ -185,7 +229,10 @@ export default function PatientRegistration({ switchPage }) {
     return (
         <View style={s.fitAreaContainer}>
             <Text style={s.title}>Patient Registration Form</Text>
-            <FormGenerator questions={questions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
+            {errorMessage && <Text style={s.requiredText}>{errorMessage}</Text>}
+            {filledQuestions && (
+                <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
+            )}
         </View>
     );
 }

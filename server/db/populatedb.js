@@ -1,13 +1,38 @@
 const pool = require("./db");
 const { faker } = require("@faker-js/faker");
+const fs = require("fs");
+const { point, booleanPointInPolygon } = require("@turf/turf");
+
+// Load India GeoJSON data
+const indiaGeoJSON = JSON.parse(fs.readFileSync("db/india.geojson", "utf8"));
 
 // Function to generate random health camps
 function generateHealthCamps(count) {
-  return Array.from({ length: count }, () => [
-    faker.location.city(),
-    faker.location.latitude(),
-    faker.location.longitude(),
-  ]);
+  const indiaBounds = {
+    latMin: 8.4,
+    latMax: 37.6,
+    lonMin: 68.7,
+    lonMax: 97.25,
+  };
+
+  function isInIndia(lat, lon) {
+    const pt = point([lon, lat]);
+    return indiaGeoJSON.features.some(feature => booleanPointInPolygon(pt, feature));
+  }
+
+  return Array.from({ length: count }, () => {
+    let latitude, longitude;
+    do {
+      latitude = faker.number.float({ min: indiaBounds.latMin, max: indiaBounds.latMax, precision: 0.0001 });
+      longitude = faker.number.float({ min: indiaBounds.lonMin, max: indiaBounds.lonMax, precision: 0.0001 });
+    } while (!isInIndia(latitude, longitude));
+
+    return [
+      faker.location.city(),
+      latitude,
+      longitude,
+    ];
+  });
 }
 
 // Function to generate random healthcare workers

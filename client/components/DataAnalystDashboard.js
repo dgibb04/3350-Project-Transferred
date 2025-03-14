@@ -29,7 +29,19 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 export default function DataAnalystDashboard({ switchPage }) {
   const [token, setToken] = useState(null);
   const [campData, setCampData] = useState([]);
-  const [totalPatientCount, setTotalPatientCount] = useState(0);
+  
+  const calculateRadius = (patientCount, minPatientCount, maxPatientCount) => {
+    const minRadius = 15000;
+    const maxRadius = 60000;
+    if (maxPatientCount === minPatientCount) {
+      return maxRadius;
+    }
+    return (
+      ((patientCount - minPatientCount) / (maxPatientCount - minPatientCount)) *
+        (maxRadius - minRadius) +
+      minRadius
+    );
+  };
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -124,22 +136,27 @@ export default function DataAnalystDashboard({ switchPage }) {
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             />
 
-            {campData.map((camp) => (
-              <Circle
-                key={camp.campid}
-                center={[camp.latitude, camp.longitude]}
-                radius={(camp.patientcount / totalPatientCount) * 2000000} // Adjust the multiplier as needed
-                color="red"
-                fillColor="red"
-                opacity={0.3}
-                fillOpacity={0.2}
-                eventHandlers={{
-                  click: handleCircleClick,
-                }}
-              >
-                <Tooltip>{camp.village}</Tooltip>
-              </Circle>
-            ))}
+            {campData.map((camp) => {
+              const minPatientCount = Math.min(...campData.map(c => c.patientcount));
+              const maxPatientCount = Math.max(...campData.map(c => c.patientcount));
+              const radius = calculateRadius(camp.patientcount, minPatientCount, maxPatientCount);
+              return (
+                <Circle
+                  key={camp.campid}
+                  center={[camp.latitude, camp.longitude]}
+                  radius={radius}
+                  color="red"
+                  fillColor="red"
+                  opacity={0.3}
+                  fillOpacity={0.2}
+                  eventHandlers={{
+                    click: handleCircleClick,
+                  }}
+                >
+                  <Tooltip>{camp.village}</Tooltip>
+                </Circle>
+              );
+            })}
           </MapContainer>
         ) : (
           <Text style={{ textAlign: "center", margin: 25 }}>

@@ -264,7 +264,8 @@ const getAllPatientData = async () => {
         qr.contactlensesduration,
         qr.contactlensesfrequency,
         qr.cataractorinjury,
-        qr.retinallasers
+        qr.retinallasers,
+        qr.createdAt
       FROM patient p
       JOIN questionnaireresponse qr ON p.healthcardno = qr.patient
     `;

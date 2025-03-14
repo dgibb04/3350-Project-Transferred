@@ -311,7 +311,7 @@ const PatientHistory = ({ pageParams, switchPage }) => {
                     Diabetes Mellitus: {expandedData.diabetesmellitus ? "Yes" : "No"}
                 </Text>
                 <Text style={styles.expandedText}>
-                    Heart Diseases: {expandedData.heartdiseaes ? "Yes" : "No"}
+                    Heart Diseases: {expandedData.heartdisease ? "Yes" : "No"}
                 </Text>
                 <Text style={styles.expandedText}>
                     Drop Allergy: {expandedData.dropallergy ? "Yes" : "No"}

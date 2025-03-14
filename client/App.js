@@ -146,8 +146,8 @@ function AppContent() {
     admin: <AdminPanel switchPage={switchPage} />,
 
     // Forms
-    patientform: <PatientRegistration switchPage={switchPage} />,
-    questionnaire: <Questionnaire switchPage={switchPage} />,
+    patientform: <PatientRegistration switchPage={switchPage} pageParams={pageParams} />,
+    questionnaire: <Questionnaire switchPage={switchPage} pageParams={pageParams} />,
 
     manageforms: <ManageForms switchPage={switchPage} lastPage={lastPage} />,
     patientlist: <PatientList switchPage={switchPage} />,
