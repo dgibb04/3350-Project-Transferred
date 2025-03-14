@@ -280,7 +280,7 @@ const submitQuestionnaire = async (req, res, next) => {
 const getAggregatedPatientData = async (req, res, next) => {
   try {
     const patientData = await getAllPatientData();
-
+    console.log("we are here")
     if (!patientData || patientData.length == 0) {
       return res.status(404).json({ error: "No patient data found" });
     }
@@ -301,11 +301,13 @@ const getAggregatedPatientData = async (req, res, next) => {
     } = req.query;
 
     let filteredData = patientData;
-
     if (minAge)
       filteredData = filteredData.filter((p) => p.age >= parseInt(minAge));
+    
+    
     if (maxAge)
       filteredData = filteredData.filter((p) => p.age <= parseInt(maxAge));
+    
     if (minHeight)
       filteredData = filteredData.filter(
         (p) => p.height >= parseFloat(minHeight)
@@ -330,13 +332,14 @@ const getAggregatedPatientData = async (req, res, next) => {
       filteredData = filteredData.filter(
         (p) => p.homelocation.toLowerCase() === homeLocation.toLowerCase()
       );
-    if (camp) filteredData = filteredData.filter((p) => p.healthcamp == camp); // make sure the camp provided is the campid
+    if (camp) 
+      filteredData = filteredData.filter((p) => p.healthcamp == camp); // make sure the camp provided is the campid
     if (startDate) {
       filteredData = filteredData.filter(
         (p) => new Date(p.createdat) >= new Date(startDate)
       );
     }
-    if (endDate) {
+    if (endDate) {      
       filteredData = filteredData.filter(
         (p) => new Date(p.createdat) <= new Date(endDate)
       );
@@ -415,7 +418,7 @@ const getAggregatedPatientData = async (req, res, next) => {
       aggregatedData,
     });
   } catch (err) {
-    res.status(500).json({ error: `Internal Server Error: ${error}` });
+    res.status(500).json({ error: `Internal Server Error: ${err}` });
   }
 };
 

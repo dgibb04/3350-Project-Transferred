@@ -323,7 +323,27 @@ let stylesheetMobile = StyleSheet.create({
         margin: 5,
         minWidth: '90%',
     },
-    
+    chartContainer: {
+        alignItems: "center",
+        justifyContent: "center",
+        paddingVertical: 15,
+        width: "100%",
+      },
+      
+      chartTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        textAlign: "center",
+        marginBottom: 5,
+      },
+      
+      axisLabel: {
+        fontSize: 14,
+        fontWeight: "bold",
+        textAlign: "center",
+        marginTop: 5,
+      },
+      
     
     
 });

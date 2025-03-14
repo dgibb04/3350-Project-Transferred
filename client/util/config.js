@@ -8,7 +8,8 @@ export const API_URL =
 */
 let url;
 
-let link = "https://backend-service-959601054753.us-central1.run.app/";
+//let link = "https://backend-service-959601054753.us-central1.run.app/";
+let link = "http://localhost:8080";
 
 // Update to your computers local ip that's hosting the node server (dev)
 if (Platform.OS === "ios") {
