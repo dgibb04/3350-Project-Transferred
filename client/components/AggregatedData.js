@@ -13,6 +13,8 @@ import { Button, TextInput, Checkbox, Menu } from "react-native-paper";
 import { LineChart } from "react-native-chart-kit";
 import s from "../style";
 import { API_URL } from "../util/config";
+import DropDownPicker from "react-native-dropdown-picker";
+
 
 const FIELD_COLORS = ["#FF5733", "#33FF57", "#3357FF", "#F4C542", "#8D33FF"];
 const AVAILABLE_FIELDS = [
@@ -38,6 +40,10 @@ export default function AggregatedData({ switchPage }) {
     endDate: null,
   });
 
+  const [token, setToken] = useState(null)
+  const [campData, setCampData] = useState([]);
+  const [selectedCamp, setSelectedCamp] = useState(null);
+  const [open, setOpen] = useState(false);
   const [numTimeBuckets, setNumTimeBuckets] = useState(5);
   const [aggregatedData, setAggregatedData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -46,6 +52,36 @@ export default function AggregatedData({ switchPage }) {
   const [showGraph, setShowGraph] = useState(true);
   const [legendData, setLegendData] = useState([]);
 
+  useEffect(() => {
+    const fetchToken = async () => {
+      const storedToken = await AsyncStorage.getItem("token");
+      setToken(storedToken);
+    };
+
+    fetchToken();
+  }, []);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (token) {
+        const response = await fetch(`${API_URL}/api/health-camps`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setCampData(data.map(camp => ({label: `${camp.village}-${camp.campid}`, value: camp.campid})));
+        } else {
+          throw new Error("Failed to fetch camp data");
+        }
+      }
+    };
+    fetchData();
+  }, [token]);
+  
   const [startDatePickerVisible, setStartDatePickerVisible] = useState(false);
   const [endDatePickerVisible, setEndDatePickerVisible] = useState(false);
   const [genderMenuVisible, setGenderMenuVisible] = useState(false);
@@ -280,37 +316,21 @@ export default function AggregatedData({ switchPage }) {
         </Menu>
 
         {/* CAMP FILTER */}
-        <Menu
-          visible={campMenuVisible}
-          onDismiss={() => setCampMenuVisible(false)}
-          anchor={
-            <TouchableOpacity
-              onPress={() => setCampMenuVisible(true)}
-              style={{ marginBottom: 10 }}
-            >
-              <TextInput
-                label="Camp"
-                value={filters.camp}
-                editable={false}
-                right={<TextInput.Icon name="menu-down" />}
-              />
-            </TouchableOpacity>
-          }
-        >
-          {["Clear"].map((option) => (
-            <Menu.Item
-              key={option}
-              onPress={() => {
-                setFilters({
-                  ...filters,
-                  camp: option === "Clear" ? "" : option,
-                });
-                setCampMenuVisible(false);
-              }}
-              title={option}
-            />
-          ))}
-        </Menu>
+        <DropDownPicker
+          open={open}
+          value={selectedCamp}
+          items={campData}
+          setOpen={setOpen}
+          setValue={setSelectedCamp}
+          setItems={setCampData}
+          searchable={true}
+          placeholder="Select a camp"
+          searchPlaceholder="Search for camp..."
+          containerStyle={{ width: "80%", marginBottom: 20 }}
+          style={s.dropdown}
+          dropDownStyle={{ backgroundColor: "#fafafa" }}
+          onChangeValue={(value) => setFilters({ ...filters, camp: value })}
+        />
 
         {/* HOME LOCATION */}
         <Menu

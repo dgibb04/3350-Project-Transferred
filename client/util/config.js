@@ -1,5 +1,7 @@
 import { Platform } from "react-native";
 import { API_URL as apiUrl } from "@env";
+
+console.log("Imported API URL from env: ", apiUrl)
 /*
 export const API_URL =
   Platform.OS === "android"
