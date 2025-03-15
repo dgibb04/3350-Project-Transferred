@@ -8,6 +8,7 @@ import {
   Button,
   ScrollView,
 } from "react-native";
+import { Provider as PaperProvider } from "react-native-paper";
 
 // Component imports
 import Login from "./components/Login";
@@ -146,8 +147,12 @@ function AppContent() {
     admin: <AdminPanel switchPage={switchPage} />,
 
     // Forms
-    patientform: <PatientRegistration switchPage={switchPage} pageParams={pageParams} />,
-    questionnaire: <Questionnaire switchPage={switchPage} pageParams={pageParams} />,
+    patientform: (
+      <PatientRegistration switchPage={switchPage} pageParams={pageParams} />
+    ),
+    questionnaire: (
+      <Questionnaire switchPage={switchPage} pageParams={pageParams} />
+    ),
 
     manageforms: <ManageForms switchPage={switchPage} lastPage={lastPage} />,
     patientlist: <PatientList switchPage={switchPage} />,
@@ -202,7 +207,9 @@ function AppContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <AppContent />
+      <PaperProvider>
+        <AppContent />
+      </PaperProvider>
     </AuthProvider>
   );
 }
