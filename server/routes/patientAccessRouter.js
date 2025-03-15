@@ -8,6 +8,7 @@ const {
   registerPatient,
   submitQuestionnaire,
   getAggregatedPatientData,
+  getAllHomeLocations,
 } = require("../controllers/patientAccessController");
 const {
   validateRequiredFields,
@@ -79,6 +80,12 @@ router.get(
   "/aggregated",
   authorizeRole(["DataAnalyst"]),
   getAggregatedPatientData
+);
+
+// router to get home locations
+router.get("/home-location",
+  authorizeRole(["DataAnalyst"]),
+  getAllHomeLocations
 );
 
 module.exports = router;

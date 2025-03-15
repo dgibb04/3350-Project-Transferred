@@ -268,6 +268,31 @@ const submitQuestionnaire = async (req, res, next) => {
   }
 };
 
+const getAllHomeLocations = async (req, res, next) => {
+  try {
+    const { camp } = req.query;
+    const patientData = await getAllPatientData();
+    if (!patientData || patientData.length == 0) {
+      return res.status(404).json({ error: "No patient data found" });
+    }
+
+    let filteredData = patientData
+    if (camp) {
+      filteredData = patientData.filter(({ healthcamp }) => healthcamp.toString() === camp);
+    }
+
+    // Extract unique home locations from the filtered patients
+    const uniqueHomeLocations = Array.from(
+      new Set(filteredData.map(({ homelocation }) => homelocation))
+    ).map((homelocation) => ({ homelocation }));
+
+    res.status(200).json(uniqueHomeLocations);
+  } catch (error) {
+    console.error("Error fetching home locations: ", error);
+    res.status(500).json({ message: "Database error"});
+  }
+}
+
 // function to get aggregated patient data
 const getAggregatedPatientData = async (req, res, next) => {
   try {
@@ -446,4 +471,5 @@ module.exports = {
   registerPatient,
   submitQuestionnaire,
   getAggregatedPatientData,
+  getAllHomeLocations
 };
