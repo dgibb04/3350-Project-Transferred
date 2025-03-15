@@ -333,38 +333,14 @@ export default function AggregatedData({ switchPage }) {
         />
 
         {/* HOME LOCATION */}
-        <Menu
-          visible={locationMenuVisible}
-          onDismiss={() => setLocationMenuVisible(false)}
-          anchor={
-            <TouchableOpacity
-              onPress={() => setLocationMenuVisible(true)}
-              style={{ marginBottom: 10 }}
-            >
-              <TextInput
-                label="Home Location"
-                value={filters.homeLocation}
-                editable={false}
-                right={<TextInput.Icon name="menu-down" />}
-              />
-            </TouchableOpacity>
+        <TextInput
+          label="Home Location"
+          value={filters.homeLocation}
+          onChangeText={(text) =>
+            setFilters({ ...filters, homeLocation: text })
           }
-        >
-          {["Clear"].map((option) => (
-            <Menu.Item
-              key={option}
-              onPress={() => {
-                setFilters({
-                  ...filters,
-                  homeLocation: option === "Clear" ? "" : option,
-                });
-                setLocationMenuVisible(false);
-              }}
-              title={option}
-            />
-          ))}
-        </Menu>
-
+          style={{ marginBottom: 10 }}
+        />
         {/* BUCKET SIZE SELECTION */}
         <TextInput
           label="Number of Time Buckets"
@@ -535,7 +511,4 @@ export default function AggregatedData({ switchPage }) {
     </View>
   );
 };
-
-export default AggregatedData;
-
 
