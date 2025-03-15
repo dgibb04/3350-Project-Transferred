@@ -9,7 +9,7 @@ import {
   Platform,
   TouchableOpacity,
 } from "react-native";
-import { Button, TextInput, Checkbox } from "react-native-paper";
+import { Button, TextInput, Checkbox, Menu } from "react-native-paper";
 import { LineChart } from "react-native-chart-kit";
 import s from "../style";
 import { API_URL } from "../util/config";
@@ -17,7 +17,13 @@ import DropDownPicker from "react-native-dropdown-picker";
 
 
 const FIELD_COLORS = ["#FF5733", "#33FF57", "#3357FF", "#F4C542", "#8D33FF"];
-const AVAILABLE_FIELDS = ["lossofvision", "redness", "watering", "itching", "pain"];
+const AVAILABLE_FIELDS = [
+  "lossofvision",
+  "redness",
+  "watering",
+  "itching",
+  "pain",
+];
 
 export default function AggregatedData({ switchPage }) {
   const [filters, setFilters] = useState({
@@ -76,20 +82,25 @@ export default function AggregatedData({ switchPage }) {
     fetchData();
   }, [token]);
   
+  const [startDatePickerVisible, setStartDatePickerVisible] = useState(false);
+  const [endDatePickerVisible, setEndDatePickerVisible] = useState(false);
+  const [genderMenuVisible, setGenderMenuVisible] = useState(false);
+  const [campMenuVisible, setCampMenuVisible] = useState(false);
+  const [locationMenuVisible, setLocationMenuVisible] = useState(false);
 
   // Update selected fields directly
   const toggleFieldSelection = (field) => {
     setSelectedFields((prevFields) =>
-      prevFields.includes(field) ? prevFields.filter((f) => f !== field) : [...prevFields, field]
+      prevFields.includes(field)
+        ? prevFields.filter((f) => f !== field)
+        : [...prevFields, field]
     );
   };
-  
+
   // Update showGraph directly
   const handleShowGraphToggle = () => {
     setShowGraph((prev) => !prev);
   };
-  
-
 
   const processChartData = (responses, timeFrames) => {
     if (!responses.length || !selectedFields.length) {
@@ -97,15 +108,16 @@ export default function AggregatedData({ switchPage }) {
       setLegendData([]); // Clear legend if no data
       return;
     }
-  
+
     const datasets = selectedFields.map((field, index) => {
       let dataPoints = responses.map((res) =>
         res?.aggregatedData?.[field]?.yes?.percentage
-          ? parseFloat(res.aggregatedData[field].yes.percentage.replace("%", ""))
+          ? parseFloat(
+              res.aggregatedData[field].yes.percentage.replace("%", "")
+            )
           : 0
       );
-  
-  
+
       return {
         label: field,
         data: dataPoints,
@@ -113,12 +125,14 @@ export default function AggregatedData({ switchPage }) {
         strokeWidth: 2,
       };
     });
-  
+
     setChartData({
-      labels: timeFrames.map((frame) => `${frame.start.split("T")[0]} → ${frame.end.split("T")[0]}`),
+      labels: timeFrames.map(
+        (frame) => `${frame.start.split("T")[0]} → ${frame.end.split("T")[0]}`
+      ),
       datasets,
     });
-  
+
     setLegendData(
       selectedFields.map((field, index) => ({
         field,
@@ -126,8 +140,6 @@ export default function AggregatedData({ switchPage }) {
       }))
     );
   };
-  
-  
 
   const calculateTimeFrames = (startDate, endDate, numBuckets) => {
     let start = new Date(startDate);
@@ -147,18 +159,21 @@ export default function AggregatedData({ switchPage }) {
       setLoading(false);
       return;
     }
-  
+
     let queryParams = new URLSearchParams(filters);
     let startDate = filters.startDate || "1980-01-01";
     let endDate = filters.endDate || "2099-12-31";
     queryParams.set("startDate", startDate);
     queryParams.set("endDate", endDate);
-  
+
     try {
-      const response = await fetch(`${API_URL}/api/patient-data/aggregated?${queryParams}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-  
+      const response = await fetch(
+        `${API_URL}/api/patient-data/aggregated?${queryParams}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
       if (response.status === 200) {
         setAggregatedData(await response.json());
       } else {
@@ -167,24 +182,26 @@ export default function AggregatedData({ switchPage }) {
     } catch (error) {
       console.error("Error fetching data:", error);
     }
-  
+
     if (showGraph) {
       let timeFrames = calculateTimeFrames(startDate, endDate, numTimeBuckets);
-      
+
       try {
         const responses = await Promise.all(
           timeFrames.map((frame) =>
-            fetch(`${API_URL}/api/patient-data/aggregated?startDate=${frame.start}&endDate=${frame.end}`, {
-              headers: { Authorization: `Bearer ${token}` },
-            })
+            fetch(
+              `${API_URL}/api/patient-data/aggregated?startDate=${frame.start}&endDate=${frame.end}`,
+              {
+                headers: { Authorization: `Bearer ${token}` },
+              }
+            )
               .then((res) => (res.status === 200 ? res.json() : null))
               .catch(() => null)
           )
         );
-        
+
         const validResponses = responses.filter(Boolean);
         if (validResponses.length > 0) {
-          
           processChartData(validResponses, timeFrames);
         } else {
           setChartData(null);
@@ -196,12 +213,9 @@ export default function AggregatedData({ switchPage }) {
     } else {
       setChartData(null);
     }
-  
-    
+
     setLoading(false);
   };
-  
-  
 
   return (
     <View style={s.fitAreaContainer}>
@@ -223,14 +237,14 @@ export default function AggregatedData({ switchPage }) {
         {/* AGE FILTER */}
         <TextInput
           label="Min Age"
-          keyboardType="numeric"
+          keyboardType="decimal-pad"
           value={filters.minAge}
           onChangeText={(text) => setFilters({ ...filters, minAge: text })}
           style={{ marginBottom: 10 }}
         />
         <TextInput
           label="Max Age"
-          keyboardType="numeric"
+          keyboardType="decimal-pad"
           value={filters.maxAge}
           onChangeText={(text) => setFilters({ ...filters, maxAge: text })}
           style={{ marginBottom: 10 }}
@@ -239,14 +253,14 @@ export default function AggregatedData({ switchPage }) {
         {/* HEIGHT FILTER */}
         <TextInput
           label="Min Height (cm)"
-          keyboardType="numeric"
+          keyboardType="decimal-pad"
           value={filters.minHeight}
           onChangeText={(text) => setFilters({ ...filters, minHeight: text })}
           style={{ marginBottom: 10 }}
         />
         <TextInput
           label="Max Height (cm)"
-          keyboardType="numeric"
+          keyboardType="decimal-pad"
           value={filters.maxHeight}
           onChangeText={(text) => setFilters({ ...filters, maxHeight: text })}
           style={{ marginBottom: 10 }}
@@ -255,34 +269,53 @@ export default function AggregatedData({ switchPage }) {
         {/* WEIGHT FILTER */}
         <TextInput
           label="Min Weight (kg)"
-          keyboardType="numeric"
+          keyboardType="decimal-pad"
           value={filters.minWeight}
           onChangeText={(text) => setFilters({ ...filters, minWeight: text })}
           style={{ marginBottom: 10 }}
         />
         <TextInput
           label="Max Weight (kg)"
-          keyboardType="numeric"
+          keyboardType="decimal-pad"
           value={filters.maxWeight}
           onChangeText={(text) => setFilters({ ...filters, maxWeight: text })}
           style={{ marginBottom: 10 }}
         />
 
         {/* GENDER FILTER */}
-        <TextInput
-          label="Gender (Male/Female)"
-          value={filters.gender}
-          onChangeText={(text) => setFilters({ ...filters, gender: text })}
-          style={{ marginBottom: 10 }}
-        />
+        <Menu
+          visible={genderMenuVisible}
+          onDismiss={() => setGenderMenuVisible(false)}
+          anchor={
+            <TouchableOpacity
+              onPress={() => setGenderMenuVisible(true)}
+              style={{ marginBottom: 10 }}
+            >
+              <TextInput
+                label="Gender"
+                value={filters.gender}
+                editable={false}
+                right={<TextInput.Icon name="menu-down" />}
+              />
+            </TouchableOpacity>
+          }
+        >
+          {["Clear", "Male", "Female"].map((option) => (
+            <Menu.Item
+              key={option}
+              onPress={() => {
+                setFilters({
+                  ...filters,
+                  gender: option === "Clear" ? "" : option,
+                });
+                setGenderMenuVisible(false);
+              }}
+              title={option}
+            />
+          ))}
+        </Menu>
 
         {/* CAMP FILTER */}
-        {/* <TextInput
-          label="Camp"
-          value={filters.camp}
-          onChangeText={(text) => setFilters({ ...filters, camp: text })}
-          style={{ marginBottom: 10 }}
-        /> */}
         <DropDownPicker
           open={open}
           value={selectedCamp}
@@ -300,38 +333,80 @@ export default function AggregatedData({ switchPage }) {
         />
 
         {/* HOME LOCATION */}
-        <TextInput
-          label="Home Location"
-          value={filters.homeLocation}
-          onChangeText={(text) =>
-            setFilters({ ...filters, homeLocation: text })
+        <Menu
+          visible={locationMenuVisible}
+          onDismiss={() => setLocationMenuVisible(false)}
+          anchor={
+            <TouchableOpacity
+              onPress={() => setLocationMenuVisible(true)}
+              style={{ marginBottom: 10 }}
+            >
+              <TextInput
+                label="Home Location"
+                value={filters.homeLocation}
+                editable={false}
+                right={<TextInput.Icon name="menu-down" />}
+              />
+            </TouchableOpacity>
           }
-          style={{ marginBottom: 10 }}
-        />
+        >
+          {["Clear"].map((option) => (
+            <Menu.Item
+              key={option}
+              onPress={() => {
+                setFilters({
+                  ...filters,
+                  homeLocation: option === "Clear" ? "" : option,
+                });
+                setLocationMenuVisible(false);
+              }}
+              title={option}
+            />
+          ))}
+        </Menu>
+
         {/* BUCKET SIZE SELECTION */}
         <TextInput
           label="Number of Time Buckets"
           keyboardType="numeric"
           value={numTimeBuckets.toString()}
-          onChangeText={(text) => setNumTimeBuckets(Math.min(5, Math.max(1, parseInt(text) || 1)))}
+          onChangeText={(text) =>
+            setNumTimeBuckets(Math.min(5, Math.max(1, parseInt(text) || 1)))
+          }
           style={{ marginBottom: 10 }}
         />
 
         {/* FIELD SELECTION FOR CHART */}
-        <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 5 }}>Select Fields for Chart:</Text>
+        <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 5 }}>
+          Select Fields for Chart:
+        </Text>
         {AVAILABLE_FIELDS.map((field) => (
-          <View key={field} style={{ flexDirection: "row", alignItems: "center" }}>
-            <Checkbox status={selectedFields.includes(field) ? "checked" : "unchecked"} onPress={() => toggleFieldSelection(field)} />
+          <View
+            key={field}
+            style={{ flexDirection: "row", alignItems: "center" }}
+          >
+            <Checkbox
+              status={selectedFields.includes(field) ? "checked" : "unchecked"}
+              onPress={() => toggleFieldSelection(field)}
+            />
             <Text>{field}</Text>
           </View>
         ))}
 
         {/* CHECKBOX FOR GRAPH */}
-        <View style={{ flexDirection: "row", alignItems: "center", marginVertical: 10 }}>
-          <Checkbox status={showGraph ? "checked" : "unchecked"} onPress={handleShowGraphToggle} />
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            marginVertical: 10,
+          }}
+        >
+          <Checkbox
+            status={showGraph ? "checked" : "unchecked"}
+            onPress={handleShowGraphToggle}
+          />
           <Text>Show Graph</Text>
         </View>
-
 
         {/* DATE PICKER */}
         <View
@@ -352,30 +427,39 @@ export default function AggregatedData({ switchPage }) {
             End Date
           </Button>
         </View>
-        
 
-        
-        <Button mode="contained" onPress={fetchAggregatedData}>Apply Filters</Button>
+        <Button mode="contained" onPress={fetchAggregatedData}>
+          Apply Filters
+        </Button>
 
-        {loading && <ActivityIndicator size="large" style={{ marginTop: 20 }} />}
+        {loading && (
+          <ActivityIndicator size="large" style={{ marginTop: 20 }} />
+        )}
 
         {aggregatedData && aggregatedData.aggregatedData && (
           <View style={{ marginTop: 20 }}>
-            <Text style={{ fontSize: 18, fontWeight: "bold" }}>Total Patients: {aggregatedData.totalPatients}</Text>
+            <Text style={{ fontSize: 18, fontWeight: "bold" }}>
+              Total Patients: {aggregatedData.totalPatients}
+            </Text>
             {Object.keys(aggregatedData.aggregatedData).map((key) => (
               <View key={key} style={{ marginTop: 10 }}>
-                <Text style={{ fontSize: 16, fontWeight: "bold" }}>{key.toUpperCase()}</Text>
-                {Object.entries(aggregatedData.aggregatedData[key]).map(([option, stats]) => (
-                  <Text key={option}>{option}: {stats.count} ({stats.percentage})</Text>
-                ))}
+                <Text style={{ fontSize: 16, fontWeight: "bold" }}>
+                  {key.toUpperCase()}
+                </Text>
+                {Object.entries(aggregatedData.aggregatedData[key]).map(
+                  ([option, stats]) => (
+                    <Text key={option}>
+                      {option}: {stats.count} ({stats.percentage})
+                    </Text>
+                  )
+                )}
               </View>
             ))}
           </View>
         )}
 
         {/* CHART DISPLAY */}
-        
-        
+
         {showGraph && chartData && (
           <View style={s.chartContainer}>
             <LineChart
@@ -390,7 +474,9 @@ export default function AggregatedData({ switchPage }) {
                   label: dataset.label, // Get dataset name
                   value: dataset.data[index], // Get value at this index
                 }));
-                const message = valuesAtPoint.map(({ label, value }) => `${label}: ${value}%`).join("\n");
+                const message = valuesAtPoint
+                  .map(({ label, value }) => `${label}: ${value}%`)
+                  .join("\n");
                 alert(`Data at this point:\n${message}`);
               }}
               chartConfig={{
@@ -409,27 +495,47 @@ export default function AggregatedData({ switchPage }) {
               yLabelsOffset={10} // Prevents overlap
               yAxisInterval={25} // Sets intervals at 0, 25, 50, 75, 100
               segments={4} // Ensures 4 equal segments
-              
             />
 
             {/* Legend Below Chart */}
-            <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 10, flexWrap: "wrap" }}>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "center",
+                marginTop: 10,
+                flexWrap: "wrap",
+              }}
+            >
               {legendData.map((item, index) => (
-                <View key={index} style={{ flexDirection: "row", alignItems: "center", marginHorizontal: 10, marginBottom: 5 }}>
-                  <View style={{ width: 12, height: 12, backgroundColor: item.color, marginRight: 5, borderRadius: 6 }} />
+                <View
+                  key={index}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    marginHorizontal: 10,
+                    marginBottom: 5,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 12,
+                      height: 12,
+                      backgroundColor: item.color,
+                      marginRight: 5,
+                      borderRadius: 6,
+                    }}
+                  />
                   <Text style={{ fontSize: 14 }}>{item.field}</Text>
                 </View>
               ))}
             </View>
           </View>
         )}
-
-
-
-
-        
-
       </ScrollView>
     </View>
   );
 };
+
+export default AggregatedData;
+
+

@@ -94,8 +94,6 @@ const fetchPatientData = async (req, res, next) => {
 
 const registerPatient = async (req, res, next) => {
   try {
-    console.log("Raw request body received:", req.body);
-
     const {
       dateOfBirth,
       email,
@@ -113,14 +111,12 @@ const registerPatient = async (req, res, next) => {
     } = req.body;
 
     const registeredBy = req.user.username;
-    console.log(`Registered By: ${registeredBy}`);
 
     // Input valdiation for required fields
     // healthCardNo, registeredBy, fullName,dateOfBirth,healthCamp
     // handled in middleware now (see router file)
 
     const patientExists = await getPatient(healthCardNo);
-    console.log(patientExists);
 
     if (patientExists && patientExists.rows.length > 0) {
       return res.status(400).json({ message: "Patient already registered." });
@@ -152,8 +148,6 @@ const registerPatient = async (req, res, next) => {
 
 const submitQuestionnaire = async (req, res, next) => {
   try {
-    console.log("Raw request body received:", req.body);
-
     let {
       healthCardNo,
       visionLoss,
@@ -193,7 +187,6 @@ const submitQuestionnaire = async (req, res, next) => {
     } = req.body;
 
     const submittedBy = req.user.username;
-    console.log(`Submitted By: ${submittedBy}`);
 
     // Convert yes/no responses to boolean
     const convertToBoolean = (response) => response == "Yes";
@@ -218,7 +211,6 @@ const submitQuestionnaire = async (req, res, next) => {
 
     const email = "";
     const patientExists = await getPatient(healthCardNo, email);
-    console.log(patientExists);
 
     if (patientExists.rows.length == 0) {
       return res
@@ -280,7 +272,6 @@ const submitQuestionnaire = async (req, res, next) => {
 const getAggregatedPatientData = async (req, res, next) => {
   try {
     const patientData = await getAllPatientData();
-    console.log("we are here")
     if (!patientData || patientData.length == 0) {
       return res.status(404).json({ error: "No patient data found" });
     }
@@ -303,11 +294,10 @@ const getAggregatedPatientData = async (req, res, next) => {
     let filteredData = patientData;
     if (minAge)
       filteredData = filteredData.filter((p) => p.age >= parseInt(minAge));
-    
-    
+
     if (maxAge)
       filteredData = filteredData.filter((p) => p.age <= parseInt(maxAge));
-    
+
     if (minHeight)
       filteredData = filteredData.filter(
         (p) => p.height >= parseFloat(minHeight)
@@ -332,14 +322,13 @@ const getAggregatedPatientData = async (req, res, next) => {
       filteredData = filteredData.filter(
         (p) => p.homelocation.toLowerCase() === homeLocation.toLowerCase()
       );
-    if (camp) 
-      filteredData = filteredData.filter((p) => p.healthcamp == camp); // make sure the camp provided is the campid
+    if (camp) filteredData = filteredData.filter((p) => p.healthcamp == camp); // make sure the camp provided is the campid
     if (startDate) {
       filteredData = filteredData.filter(
         (p) => new Date(p.createdat) >= new Date(startDate)
       );
     }
-    if (endDate) {      
+    if (endDate) {
       filteredData = filteredData.filter(
         (p) => new Date(p.createdat) <= new Date(endDate)
       );
@@ -355,6 +344,28 @@ const getAggregatedPatientData = async (req, res, next) => {
 
     // Aggregate response data
     const aggregateCounts = {};
+
+    const booleanFields = [
+      "lossofvision",
+      "lossofvisionpain",
+      "redness",
+      "rednesspain",
+      "watering",
+      "itching",
+      "wateringpain",
+      "pain",
+      "hypertension",
+      "diabetesmellitus",
+      "heartdisease",
+      "dropallergy",
+      "tabletallergy",
+      "seasonalallergy",
+      "contactlenses",
+      "contactlensesduration",
+      "contactlensesfrequency",
+      "cataractorinjury",
+      "retinallasers",
+    ];
     const categoricalFields = [
       "eyewithloss",
       "lossofvisiononset",
@@ -377,25 +388,30 @@ const getAggregatedPatientData = async (req, res, next) => {
 
     // Initialize count storage
     Object.keys(filteredData[0]).forEach((field) => {
-      if (typeof filteredData[0][field] === "boolean") {
+      if (booleanFields.includes(field)) {
         aggregateCounts[field] = { yes: 0, no: 0 };
       } else if (categoricalFields.includes(field)) {
         aggregateCounts[field] = {};
       }
     });
 
-    // Count occurrences
+    // Count occurrences in the filtered dataset
     filteredData.forEach((patient) => {
-      Object.keys(patient).forEach((field) => {
-        if (typeof patient[field] === "boolean") {
+      // Process boolean fields
+      booleanFields.forEach((field) => {
+        if (patient[field]) {
           aggregateCounts[field][patient[field] ? "yes" : "no"]++;
-        } else if (categoricalFields.includes(field) && patient[field]) {
+        }
+      });
+
+      // Process categorical fields
+      categoricalFields.forEach((field) => {
+        if (patient[field]) {
           aggregateCounts[field][patient[field]] =
             (aggregateCounts[field][patient[field]] || 0) + 1;
         }
       });
     });
-
     // Convert counts to percentages
     const aggregatedData = {};
     Object.keys(aggregateCounts).forEach((field) => {
