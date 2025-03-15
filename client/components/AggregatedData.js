@@ -43,7 +43,9 @@ export default function AggregatedData({ switchPage }) {
   const [token, setToken] = useState(null)
   const [campData, setCampData] = useState([]);
   const [selectedCamp, setSelectedCamp] = useState(null);
+  const [selectedHomeLocation, setSelectedHomeLocation] = useState(null);
   const [open, setOpen] = useState(false);
+  const [homeOpen, setHomeOpen] = useState(false);
   const [numTimeBuckets, setNumTimeBuckets] = useState(5);
   const [aggregatedData, setAggregatedData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -51,6 +53,7 @@ export default function AggregatedData({ switchPage }) {
   const [selectedFields, setSelectedFields] = useState([]);
   const [showGraph, setShowGraph] = useState(true);
   const [legendData, setLegendData] = useState([]);
+  const [homeLocations, setHomeLocations] = useState([]);
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -81,6 +84,41 @@ export default function AggregatedData({ switchPage }) {
     };
     fetchData();
   }, [token]);
+
+  useEffect(() => {
+    const fetchHomeLocations = async () => {
+      if (token && selectedCamp) {
+        try {
+          const response = await fetch(`${API_URL}/api/patient-data/home-location?camp=${selectedCamp}`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          if (response.ok) {
+            const data = await response.json();
+            // Extract unique home locations from patients belonging to the selected camp
+            const uniqueHomeLocations = Array.from(
+              new Set(data.map(({ homelocation }) => homelocation))
+            ).map((homelocation) => ({
+              label: homelocation,
+              value: homelocation,
+              key: homelocation,
+            }));
+            setHomeLocations(uniqueHomeLocations);
+          } else {
+            throw new Error("Failed to fetch home location data");
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      } else {
+        setHomeLocations([]); // no camp selected
+      }
+    };
+    fetchHomeLocations();
+  }, [token, selectedCamp]);
   
   const [startDatePickerVisible, setStartDatePickerVisible] = useState(false);
   const [endDatePickerVisible, setEndDatePickerVisible] = useState(false);
@@ -333,6 +371,23 @@ export default function AggregatedData({ switchPage }) {
         />
 
         {/* HOME LOCATION */}
+        {/* HOME LOCATION DROPDOWN */}
+        <DropDownPicker
+          open={homeOpen}
+          value={selectedHomeLocation}
+          items={homeLocations}
+          setOpen={setHomeOpen}
+          setValue={setSelectedHomeLocation}
+          setItems={setHomeLocations}
+          searchable={true}
+          placeholder="Select a home location"
+          searchPlaceholder="Search for home location..."
+          containerStyle={{ width: "80%", marginBottom: 20 }}
+          style={s.dropdown}
+          dropDownStyle={{ backgroundColor: "white" }}
+          onChangeValue={(value) => setFilters({ ...filters, homeLocation: value })}
+          disabled={!selectedCamp} // Disable if no camp is selected
+        />
         <TextInput
           label="Home Location"
           value={filters.homeLocation}
