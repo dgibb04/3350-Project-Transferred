@@ -23,7 +23,7 @@ const AVAILABLE_FIELDS = [
   "pain",
 ];
 
-const AggregatedData = () => {
+export default function AggregatedData({ switchPage }) {
   const [filters, setFilters] = useState({
     minAge: "",
     maxAge: "",
@@ -183,6 +183,11 @@ const AggregatedData = () => {
 
   return (
     <View style={s.fitAreaContainer}>
+      <TouchableOpacity onPress={() => switchPage("dataanalystdash")}>
+        <Text style={s.normalButton}>
+          Back
+        </Text>
+      </TouchableOpacity>
       <ScrollView
         style={s.scrollContainer}
         contentContainerStyle={s.makeCenter}
@@ -512,3 +517,5 @@ const AggregatedData = () => {
 };
 
 export default AggregatedData;
+
+
