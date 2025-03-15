@@ -13,6 +13,8 @@ import { Button, TextInput, Checkbox } from "react-native-paper";
 import { LineChart } from "react-native-chart-kit";
 import s from "../style";
 import { API_URL } from "../util/config";
+import DropDownPicker from "react-native-dropdown-picker";
+
 
 const FIELD_COLORS = ["#FF5733", "#33FF57", "#3357FF", "#F4C542", "#8D33FF"];
 const AVAILABLE_FIELDS = ["lossofvision", "redness", "watering", "itching", "pain"];
@@ -32,7 +34,10 @@ export default function AggregatedData({ switchPage }) {
     endDate: null,
   });
 
-
+  const [token, setToken] = useState(null)
+  const [campData, setCampData] = useState([]);
+  const [selectedCamp, setSelectedCamp] = useState(null);
+  const [open, setOpen] = useState(false);
   const [numTimeBuckets, setNumTimeBuckets] = useState(5);
   const [aggregatedData, setAggregatedData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -41,7 +46,37 @@ export default function AggregatedData({ switchPage }) {
   const [showGraph, setShowGraph] = useState(true);
   const [legendData, setLegendData] = useState([]);
 
+  useEffect(() => {
+    const fetchToken = async () => {
+      const storedToken = await AsyncStorage.getItem("token");
+      setToken(storedToken);
+    };
+
+    fetchToken();
+  }, []);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (token) {
+        const response = await fetch(`${API_URL}/api/health-camps`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setCampData(data.map(camp => ({label: `${camp.village}-${camp.campid}`, value: camp.campid})));
+        } else {
+          throw new Error("Failed to fetch camp data");
+        }
+      }
+    };
+    fetchData();
+  }, [token]);
   
+
   // Update selected fields directly
   const toggleFieldSelection = (field) => {
     setSelectedFields((prevFields) =>
@@ -242,11 +277,26 @@ export default function AggregatedData({ switchPage }) {
         />
 
         {/* CAMP FILTER */}
-        <TextInput
+        {/* <TextInput
           label="Camp"
           value={filters.camp}
           onChangeText={(text) => setFilters({ ...filters, camp: text })}
           style={{ marginBottom: 10 }}
+        /> */}
+        <DropDownPicker
+          open={open}
+          value={selectedCamp}
+          items={campData}
+          setOpen={setOpen}
+          setValue={setSelectedCamp}
+          setItems={setCampData}
+          searchable={true}
+          placeholder="Select a camp"
+          searchPlaceholder="Search for camp..."
+          containerStyle={{ width: "80%", marginBottom: 20 }}
+          style={s.dropdown}
+          dropDownStyle={{ backgroundColor: "#fafafa" }}
+          onChangeValue={(value) => setFilters({ ...filters, camp: value })}
         />
 
         {/* HOME LOCATION */}
