@@ -344,6 +344,28 @@ const getAggregatedPatientData = async (req, res, next) => {
 
     // Aggregate response data
     const aggregateCounts = {};
+
+    const booleanFields = [
+      "lossofvision",
+      "lossofvisionpain",
+      "redness",
+      "rednesspain",
+      "watering",
+      "itching",
+      "wateringpain",
+      "pain",
+      "hypertension",
+      "diabetesmellitus",
+      "heartdisease",
+      "dropallergy",
+      "tabletallergy",
+      "seasonalallergy",
+      "contactlenses",
+      "contactlensesduration",
+      "contactlensesfrequency",
+      "cataractorinjury",
+      "retinallasers",
+    ];
     const categoricalFields = [
       "eyewithloss",
       "lossofvisiononset",
@@ -366,25 +388,30 @@ const getAggregatedPatientData = async (req, res, next) => {
 
     // Initialize count storage
     Object.keys(filteredData[0]).forEach((field) => {
-      if (typeof filteredData[0][field] === "boolean") {
+      if (booleanFields.includes(field)) {
         aggregateCounts[field] = { yes: 0, no: 0 };
       } else if (categoricalFields.includes(field)) {
         aggregateCounts[field] = {};
       }
     });
 
-    // Count occurrences
+    // Count occurrences in the filtered dataset
     filteredData.forEach((patient) => {
-      Object.keys(patient).forEach((field) => {
-        if (typeof patient[field] === "boolean") {
+      // Process boolean fields
+      booleanFields.forEach((field) => {
+        if (patient[field]) {
           aggregateCounts[field][patient[field] ? "yes" : "no"]++;
-        } else if (categoricalFields.includes(field) && patient[field]) {
+        }
+      });
+
+      // Process categorical fields
+      categoricalFields.forEach((field) => {
+        if (patient[field]) {
           aggregateCounts[field][patient[field]] =
             (aggregateCounts[field][patient[field]] || 0) + 1;
         }
       });
     });
-
     // Convert counts to percentages
     const aggregatedData = {};
     Object.keys(aggregateCounts).forEach((field) => {
