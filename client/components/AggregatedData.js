@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   View,
@@ -9,12 +9,12 @@ import {
   Platform,
   TouchableOpacity,
 } from "react-native";
-import { Button, TextInput, Checkbox, Menu } from "react-native-paper";
+import { Button, TextInput, Checkbox, Modal } from "react-native-paper";
 import { LineChart } from "react-native-chart-kit";
 import s from "../style";
 import { API_URL } from "../util/config";
 import DropDownPicker from "react-native-dropdown-picker";
-
+import DatePicker from "./DatePicker"; // web/mobile flexible
 
 const FIELD_COLORS = ["#FF5733", "#33FF57", "#3357FF", "#F4C542", "#8D33FF"];
 const AVAILABLE_FIELDS = [
@@ -26,25 +26,26 @@ const AVAILABLE_FIELDS = [
 ];
 
 export default function AggregatedData({ switchPage }) {
-  const [filters, setFilters] = useState({
-    minAge: "",
-    maxAge: "",
-    minHeight: "",
-    maxHeight: "",
-    minWeight: "",
-    maxWeight: "",
-    gender: "",
-    camp: "",
-    homeLocation: "",
-    startDate: null,
-    endDate: null,
-  });
+  // filter fields
+  const [minAge, setMinAge] = useState("");
+  const [maxAge, setMaxAge] = useState("");
+  const [minWeight, setMinWeight] = useState("");
+  const [maxWeight, setMaxWeight] = useState("");
+  const [minHeight, setMinHeight] = useState("");
+  const [maxHeight, setMaxHeight] = useState("");
+  const [gender, setGender] = useState("");
+  const [camp, setCamp] = useState("");
+  const [homeLocation, setHomeLocation] = useState("");
+  const [startDate, setStartDate] = useState("1980-01-01");
+  const [endDate, setEndDate] = useState("2099-12-31");
 
-  const [token, setToken] = useState(null)
+  const [token, setToken] = useState(null);
   const [campData, setCampData] = useState([]);
+  const [selectedGender, setSelectedGender] = useState(null);
   const [selectedCamp, setSelectedCamp] = useState(null);
   const [selectedHomeLocation, setSelectedHomeLocation] = useState(null);
-  const [open, setOpen] = useState(false);
+  const [genderOpen, setGenderOpen] = useState(false);
+  const [campOpen, setCampOpen] = useState(false);
   const [homeOpen, setHomeOpen] = useState(false);
   const [numTimeBuckets, setNumTimeBuckets] = useState(5);
   const [aggregatedData, setAggregatedData] = useState(null);
@@ -76,7 +77,13 @@ export default function AggregatedData({ switchPage }) {
         });
         if (response.ok) {
           const data = await response.json();
-          setCampData(data.map(camp => ({label: `${camp.village}-${camp.campid}`, value: camp.campid})));
+          setCampData([
+            { label: "Clear", value: "Clear" },
+            ...data.map((camp) => ({
+              label: `${camp.village}-${camp.campid}`,
+              value: camp.campid,
+            })),
+          ]);
         } else {
           throw new Error("Failed to fetch camp data");
         }
@@ -89,13 +96,16 @@ export default function AggregatedData({ switchPage }) {
     const fetchHomeLocations = async () => {
       if (token && selectedCamp) {
         try {
-          const response = await fetch(`${API_URL}/api/patient-data/home-location?camp=${selectedCamp}`, {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-          });
+          const response = await fetch(
+            `${API_URL}/api/patient-data/home-location?camp=${selectedCamp}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
           if (response.ok) {
             const data = await response.json();
             // Extract unique home locations from patients belonging to the selected camp
@@ -106,7 +116,10 @@ export default function AggregatedData({ switchPage }) {
               value: homelocation,
               key: homelocation,
             }));
-            setHomeLocations(uniqueHomeLocations);
+            setHomeLocations([
+              { label: "Clear", value: "Clear" },
+              ...uniqueHomeLocations,
+            ]);
           } else {
             throw new Error("Failed to fetch home location data");
           }
@@ -119,12 +132,6 @@ export default function AggregatedData({ switchPage }) {
     };
     fetchHomeLocations();
   }, [token, selectedCamp]);
-  
-  const [startDatePickerVisible, setStartDatePickerVisible] = useState(false);
-  const [endDatePickerVisible, setEndDatePickerVisible] = useState(false);
-  const [genderMenuVisible, setGenderMenuVisible] = useState(false);
-  const [campMenuVisible, setCampMenuVisible] = useState(false);
-  const [locationMenuVisible, setLocationMenuVisible] = useState(false);
 
   // Update selected fields directly
   const toggleFieldSelection = (field) => {
@@ -197,13 +204,22 @@ export default function AggregatedData({ switchPage }) {
       setLoading(false);
       return;
     }
-
+    const filters = {
+      minAge,
+      maxAge,
+      minWeight,
+      maxWeight,
+      minHeight,
+      maxHeight,
+      gender,
+      camp,
+      homeLocation,
+      startDate,
+      endDate,
+    };
     let queryParams = new URLSearchParams(filters);
-    let startDate = filters.startDate || "1980-01-01";
-    let endDate = filters.endDate || "2099-12-31";
-    queryParams.set("startDate", startDate);
-    queryParams.set("endDate", endDate);
 
+    console.log(queryParams);
     try {
       const response = await fetch(
         `${API_URL}/api/patient-data/aggregated?${queryParams}`,
@@ -255,12 +271,33 @@ export default function AggregatedData({ switchPage }) {
     setLoading(false);
   };
 
+  // handles numeric input fields
+  const handleNumericInput = useCallback((text, oldState, setState) => {
+    let value = text.trim();
+
+    // If input is empty, clear state
+    if (value === "") {
+      setState("");
+      return;
+    }
+
+    // If invalid, reset to old state
+    if (isNaN(value)) {
+      setState(oldState);
+      return;
+    }
+
+    // Convert to number and check if it's non-negative
+    let numValue = parseFloat(value);
+    if (numValue < 0) numValue = 0;
+
+    setState(numValue.toString());
+  }, []);
+
   return (
     <View style={s.fitAreaContainer}>
       <TouchableOpacity onPress={() => switchPage("dataanalystdash")}>
-        <Text style={s.normalButton}>
-          Back
-        </Text>
+        <Text style={s.normalButton}>Back</Text>
       </TouchableOpacity>
       <ScrollView
         style={s.scrollContainer}
@@ -272,105 +309,116 @@ export default function AggregatedData({ switchPage }) {
           Filter Patients
         </Text>
 
-        {/* AGE FILTER */}
         <TextInput
           label="Min Age"
-          keyboardType="decimal-pad"
-          value={filters.minAge}
-          onChangeText={(text) => setFilters({ ...filters, minAge: text })}
+          keyboardType="numeric"
+          value={minAge}
+          onChangeText={(text) => handleNumericInput(text, minAge, setMinAge)}
           style={{ marginBottom: 10 }}
         />
         <TextInput
           label="Max Age"
-          keyboardType="decimal-pad"
-          value={filters.maxAge}
-          onChangeText={(text) => setFilters({ ...filters, maxAge: text })}
-          style={{ marginBottom: 10 }}
-        />
-
-        {/* HEIGHT FILTER */}
-        <TextInput
-          label="Min Height (cm)"
-          keyboardType="decimal-pad"
-          value={filters.minHeight}
-          onChangeText={(text) => setFilters({ ...filters, minHeight: text })}
+          keyboardType="numeric"
+          value={maxAge}
+          onChangeText={(text) => handleNumericInput(text, maxAge, setMaxAge)}
           style={{ marginBottom: 10 }}
         />
         <TextInput
-          label="Max Height (cm)"
-          keyboardType="decimal-pad"
-          value={filters.maxHeight}
-          onChangeText={(text) => setFilters({ ...filters, maxHeight: text })}
-          style={{ marginBottom: 10 }}
-        />
-
-        {/* WEIGHT FILTER */}
-        <TextInput
-          label="Min Weight (kg)"
-          keyboardType="decimal-pad"
-          value={filters.minWeight}
-          onChangeText={(text) => setFilters({ ...filters, minWeight: text })}
-          style={{ marginBottom: 10 }}
-        />
-        <TextInput
-          label="Max Weight (kg)"
-          keyboardType="decimal-pad"
-          value={filters.maxWeight}
-          onChangeText={(text) => setFilters({ ...filters, maxWeight: text })}
-          style={{ marginBottom: 10 }}
-        />
-
-        {/* GENDER FILTER */}
-        <Menu
-          visible={genderMenuVisible}
-          onDismiss={() => setGenderMenuVisible(false)}
-          anchor={
-            <TouchableOpacity
-              onPress={() => setGenderMenuVisible(true)}
-              style={{ marginBottom: 10 }}
-            >
-              <TextInput
-                label="Gender"
-                value={filters.gender}
-                editable={false}
-                right={<TextInput.Icon name="menu-down" />}
-              />
-            </TouchableOpacity>
+          label="Min Height"
+          keyboardType="numeric"
+          value={minHeight}
+          onChangeText={(text) =>
+            handleNumericInput(text, minHeight, setMinHeight)
           }
-        >
-          {["Clear", "Male", "Female"].map((option) => (
-            <Menu.Item
-              key={option}
-              onPress={() => {
-                setFilters({
-                  ...filters,
-                  gender: option === "Clear" ? "" : option,
-                });
-                setGenderMenuVisible(false);
-              }}
-              title={option}
-            />
-          ))}
-        </Menu>
+          style={{ marginBottom: 10 }}
+        />
+        <TextInput
+          label="Max Height"
+          keyboardType="numeric"
+          value={maxHeight}
+          onChangeText={(text) =>
+            handleNumericInput(text, maxHeight, setMaxHeight)
+          }
+          style={{ marginBottom: 10 }}
+        />
+        <TextInput
+          label="Min Weight"
+          keyboardType="numeric"
+          value={minWeight}
+          onChangeText={(text) =>
+            handleNumericInput(text, minWeight, setMinWeight)
+          }
+          style={{ marginBottom: 10 }}
+        />
+        <TextInput
+          label="Max Weight"
+          keyboardType="numeric"
+          value={maxWeight}
+          onChangeText={(text) =>
+            handleNumericInput(text, maxWeight, setMaxWeight)
+          }
+          style={{ marginBottom: 10 }}
+        />
+
+        {/* Gender Dropdown */}
+        <DropDownPicker
+          open={genderOpen}
+          value={selectedGender}
+          items={[
+            { label: "Clear", value: "Clear" },
+            { label: "Male", value: "Male" },
+            { label: "Female", value: "Female" },
+          ]}
+          setOpen={setGenderOpen}
+          setValue={setSelectedGender}
+          placeholder="Select a gender"
+          containerStyle={{
+            width: "80%",
+            marginBottom: 20,
+            zIndex: 3000,
+            elevation: 3000,
+          }}
+          style={s.dropdown}
+          dropDownStyle={{ backgroundColor: "#fafafa" }}
+          onChangeValue={(value) => {
+            setSelectedGender(value !== "Clear" ? value : null);
+            setGender(value && value !== "Clear" ? value : "");
+          }}
+          onOpen={() => {
+            setCampOpen(false);
+            setHomeOpen(false);
+          }}
+        />
 
         {/* CAMP FILTER */}
         <DropDownPicker
-          open={open}
+          open={campOpen}
           value={selectedCamp}
           items={campData}
-          setOpen={setOpen}
+          setOpen={setCampOpen}
           setValue={setSelectedCamp}
           setItems={setCampData}
           searchable={true}
           placeholder="Select a camp"
           searchPlaceholder="Search for camp..."
-          containerStyle={{ width: "80%", marginBottom: 20 }}
+          containerStyle={{
+            width: "80%",
+            marginBottom: 20,
+            zIndex: 2000,
+            elevation: 2000,
+          }}
           style={s.dropdown}
           dropDownStyle={{ backgroundColor: "#fafafa" }}
-          onChangeValue={(value) => setFilters({ ...filters, camp: value })}
+          onChangeValue={(value) => {
+            setSelectedCamp(value !== "Clear" ? value : null);
+            setCamp(value && value !== "Clear" ? value : "");
+          }}
+          onOpen={() => {
+            setGenderOpen(false);
+            setHomeOpen(false);
+          }}
         />
 
-        {/* HOME LOCATION */}
         {/* HOME LOCATION DROPDOWN */}
         <DropDownPicker
           open={homeOpen}
@@ -382,20 +430,33 @@ export default function AggregatedData({ switchPage }) {
           searchable={true}
           placeholder="Select a home location"
           searchPlaceholder="Search for home location..."
-          containerStyle={{ width: "80%", marginBottom: 20 }}
+          containerStyle={{
+            width: "80%",
+            marginBottom: 20,
+            zIndex: 100,
+            elevation: 1000,
+          }}
           style={s.dropdown}
           dropDownStyle={{ backgroundColor: "white" }}
-          onChangeValue={(value) => setFilters({ ...filters, homeLocation: value })}
+          onChangeValue={(value) => {
+            setSelectedHomeLocation(value !== "Clear" ? value : null);
+            setHomeLocation(value && value !== "Clear" ? value : "");
+          }}
           disabled={!selectedCamp} // Disable if no camp is selected
+          onOpen={() => {
+            setCampOpen(false);
+            setGenderOpen(false);
+          }}
         />
-        <TextInput
-          label="Home Location"
-          value={filters.homeLocation}
-          onChangeText={(text) =>
-            setFilters({ ...filters, homeLocation: text })
-          }
-          style={{ marginBottom: 10 }}
+
+        {/* DATE PICKER */}
+        <DatePicker
+          startDate={startDate}
+          endDate={endDate}
+          setStartDate={setStartDate}
+          setEndDate={setEndDate}
         />
+
         {/* BUCKET SIZE SELECTION */}
         <TextInput
           label="Number of Time Buckets"
@@ -437,26 +498,6 @@ export default function AggregatedData({ switchPage }) {
             onPress={handleShowGraphToggle}
           />
           <Text>Show Graph</Text>
-        </View>
-
-        {/* DATE PICKER */}
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            marginBottom: 10,
-          }}
-        >
-          <Button
-            onPress={() => setFilters({ ...filters, startDate: new Date() })}
-          >
-            Start Date
-          </Button>
-          <Button
-            onPress={() => setFilters({ ...filters, endDate: new Date() })}
-          >
-            End Date
-          </Button>
         </View>
 
         <Button mode="contained" onPress={fetchAggregatedData}>
@@ -565,5 +606,4 @@ export default function AggregatedData({ switchPage }) {
       </ScrollView>
     </View>
   );
-};
-
+}
