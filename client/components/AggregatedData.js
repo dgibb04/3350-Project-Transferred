@@ -9,11 +9,12 @@ import {
   Platform,
   TouchableOpacity,
 } from "react-native";
-import { Button, TextInput, Checkbox, Menu } from "react-native-paper";
+import { Button, TextInput, Checkbox, Modal } from "react-native-paper";
 import { LineChart } from "react-native-chart-kit";
 import s from "../style";
 import { API_URL } from "../util/config";
 import DropDownPicker from "react-native-dropdown-picker";
+import DatePicker from "./DatePicker"; // web/mobile flexible
 
 const FIELD_COLORS = ["#FF5733", "#33FF57", "#3357FF", "#F4C542", "#8D33FF"];
 const AVAILABLE_FIELDS = [
@@ -448,6 +449,14 @@ export default function AggregatedData({ switchPage }) {
           }}
         />
 
+        {/* DATE PICKER */}
+        <DatePicker
+          startDate={startDate}
+          endDate={endDate}
+          setStartDate={setStartDate}
+          setEndDate={setEndDate}
+        />
+
         {/* BUCKET SIZE SELECTION */}
         <TextInput
           label="Number of Time Buckets"
@@ -489,18 +498,6 @@ export default function AggregatedData({ switchPage }) {
             onPress={handleShowGraphToggle}
           />
           <Text>Show Graph</Text>
-        </View>
-
-        {/* DATE PICKER */}
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            marginBottom: 10,
-          }}
-        >
-          <Button onPress={() => setStartDate(new Date())}>Start Date</Button>
-          <Button onPress={() => setEndDate(new Date())}>End Date</Button>
         </View>
 
         <Button mode="contained" onPress={fetchAggregatedData}>
