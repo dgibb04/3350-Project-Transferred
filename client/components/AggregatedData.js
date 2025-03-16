@@ -14,7 +14,7 @@ import { LineChart } from "react-native-chart-kit";
 import s from "../style";
 import { API_URL } from "../util/config";
 import DropDownPicker from "react-native-dropdown-picker";
-
+import NumericInput from "react-native-numeric-input";
 
 const FIELD_COLORS = ["#FF5733", "#33FF57", "#3357FF", "#F4C542", "#8D33FF"];
 const AVAILABLE_FIELDS = [
@@ -40,7 +40,7 @@ export default function AggregatedData({ switchPage }) {
     endDate: null,
   });
 
-  const [token, setToken] = useState(null)
+  const [token, setToken] = useState(null);
   const [campData, setCampData] = useState([]);
   const [selectedCamp, setSelectedCamp] = useState(null);
   const [selectedHomeLocation, setSelectedHomeLocation] = useState(null);
@@ -76,7 +76,13 @@ export default function AggregatedData({ switchPage }) {
         });
         if (response.ok) {
           const data = await response.json();
-          setCampData(data.map(camp => ({label: `${camp.village}-${camp.campid}`, value: camp.campid})));
+          setCampData([
+            { label: "Clear", value: "Clear" },
+            ...data.map((camp) => ({
+              label: `${camp.village}-${camp.campid}`,
+              value: camp.campid,
+            })),
+          ]);
         } else {
           throw new Error("Failed to fetch camp data");
         }
@@ -89,13 +95,16 @@ export default function AggregatedData({ switchPage }) {
     const fetchHomeLocations = async () => {
       if (token && selectedCamp) {
         try {
-          const response = await fetch(`${API_URL}/api/patient-data/home-location?camp=${selectedCamp}`, {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-          });
+          const response = await fetch(
+            `${API_URL}/api/patient-data/home-location?camp=${selectedCamp}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
           if (response.ok) {
             const data = await response.json();
             // Extract unique home locations from patients belonging to the selected camp
@@ -106,7 +115,10 @@ export default function AggregatedData({ switchPage }) {
               value: homelocation,
               key: homelocation,
             }));
-            setHomeLocations(uniqueHomeLocations);
+            setHomeLocations([
+              { label: "Clear", value: "Clear" },
+              ...uniqueHomeLocations,
+            ]);
           } else {
             throw new Error("Failed to fetch home location data");
           }
@@ -119,7 +131,7 @@ export default function AggregatedData({ switchPage }) {
     };
     fetchHomeLocations();
   }, [token, selectedCamp]);
-  
+
   const [startDatePickerVisible, setStartDatePickerVisible] = useState(false);
   const [endDatePickerVisible, setEndDatePickerVisible] = useState(false);
   const [genderMenuVisible, setGenderMenuVisible] = useState(false);
@@ -258,9 +270,7 @@ export default function AggregatedData({ switchPage }) {
   return (
     <View style={s.fitAreaContainer}>
       <TouchableOpacity onPress={() => switchPage("dataanalystdash")}>
-        <Text style={s.normalButton}>
-          Back
-        </Text>
+        <Text style={s.normalButton}>Back</Text>
       </TouchableOpacity>
       <ScrollView
         style={s.scrollContainer}
@@ -273,51 +283,75 @@ export default function AggregatedData({ switchPage }) {
         </Text>
 
         {/* AGE FILTER */}
-        <TextInput
-          label="Min Age"
-          keyboardType="decimal-pad"
+        <NumericInput
           value={filters.minAge}
-          onChangeText={(text) => setFilters({ ...filters, minAge: text })}
-          style={{ marginBottom: 10 }}
+          onChange={(text) => setFilters({ ...filters, minAge: text })}
+          minValue={0}
+          step={1}
+          valueType="real"
+          rounded
+          totalWidth={150}
+          totalHeight={40}
+          iconSize={25}
         />
-        <TextInput
-          label="Max Age"
-          keyboardType="decimal-pad"
+        <NumericInput
           value={filters.maxAge}
-          onChangeText={(text) => setFilters({ ...filters, maxAge: text })}
-          style={{ marginBottom: 10 }}
+          onChange={(text) => setFilters({ ...filters, maxAge: text })}
+          minValue={0}
+          step={1}
+          valueType="real"
+          rounded
+          totalWidth={150}
+          totalHeight={40}
+          iconSize={25}
         />
 
         {/* HEIGHT FILTER */}
-        <TextInput
-          label="Min Height (cm)"
-          keyboardType="decimal-pad"
+        <NumericInput
           value={filters.minHeight}
-          onChangeText={(text) => setFilters({ ...filters, minHeight: text })}
-          style={{ marginBottom: 10 }}
+          onChange={(text) => setFilters({ ...filters, minHeight: text })}
+          minValue={0}
+          step={0.1}
+          valueType="real"
+          rounded
+          totalWidth={150}
+          totalHeight={40}
+          iconSize={25}
         />
-        <TextInput
-          label="Max Height (cm)"
-          keyboardType="decimal-pad"
+        <NumericInput
           value={filters.maxHeight}
-          onChangeText={(text) => setFilters({ ...filters, maxHeight: text })}
-          style={{ marginBottom: 10 }}
+          onChange={(text) => setFilters({ ...filters, maxHeight: text })}
+          minValue={0}
+          step={0.1}
+          valueType="real"
+          rounded
+          totalWidth={150}
+          totalHeight={40}
+          iconSize={25}
         />
 
         {/* WEIGHT FILTER */}
-        <TextInput
-          label="Min Weight (kg)"
-          keyboardType="decimal-pad"
+        <NumericInput
           value={filters.minWeight}
-          onChangeText={(text) => setFilters({ ...filters, minWeight: text })}
-          style={{ marginBottom: 10 }}
+          onChange={(text) => setFilters({ ...filters, minWeight: text })}
+          minValue={0}
+          step={0.1}
+          valueType="real"
+          rounded
+          totalWidth={150}
+          totalHeight={40}
+          iconSize={25}
         />
-        <TextInput
-          label="Max Weight (kg)"
-          keyboardType="decimal-pad"
+        <NumericInput
           value={filters.maxWeight}
-          onChangeText={(text) => setFilters({ ...filters, maxWeight: text })}
-          style={{ marginBottom: 10 }}
+          onChange={(text) => setFilters({ ...filters, maxWeight: text })}
+          minValue={0}
+          step={0.1}
+          valueType="real"
+          rounded
+          totalWidth={150}
+          totalHeight={40}
+          iconSize={25}
         />
 
         {/* GENDER FILTER */}
@@ -367,7 +401,15 @@ export default function AggregatedData({ switchPage }) {
           containerStyle={{ width: "80%", marginBottom: 20 }}
           style={s.dropdown}
           dropDownStyle={{ backgroundColor: "#fafafa" }}
-          onChangeValue={(value) => setFilters({ ...filters, camp: value })}
+          onChangeValue={(value) => {
+            if (value === "Clear") {
+              setSelectedCamp(null);
+              setFilters({ ...filters, camp: "" }); // Clear filter
+            } else {
+              setSelectedCamp(value);
+              setFilters({ ...filters, camp: value });
+            }
+          }}
         />
 
         {/* HOME LOCATION */}
@@ -385,7 +427,15 @@ export default function AggregatedData({ switchPage }) {
           containerStyle={{ width: "80%", marginBottom: 20 }}
           style={s.dropdown}
           dropDownStyle={{ backgroundColor: "white" }}
-          onChangeValue={(value) => setFilters({ ...filters, homeLocation: value })}
+          onChangeValue={(value) => {
+            if (value === "Clear") {
+              setSelectedHomeLocation("");
+              setFilters({ ...filters, homeLocation: "" }); // Clear filter
+            } else {
+              setSelectedHomeLocation(value);
+              setFilters({ ...filters, homeLocation: value });
+            }
+          }}
           disabled={!selectedCamp} // Disable if no camp is selected
         />
         <TextInput
@@ -565,5 +615,4 @@ export default function AggregatedData({ switchPage }) {
       </ScrollView>
     </View>
   );
-};
-
+}
