@@ -27,12 +27,12 @@ const AVAILABLE_FIELDS = [
 
 export default function AggregatedData({ switchPage }) {
   const [filters, setFilters] = useState({
-    minAge: "",
-    maxAge: "",
-    minHeight: "",
-    maxHeight: "",
-    minWeight: "",
-    maxWeight: "",
+    minAge: null,
+    maxAge: null,
+    minHeight: null,
+    maxHeight: null,
+    minWeight: null,
+    maxWeight: null,
     gender: "",
     camp: "",
     homeLocation: "",
@@ -42,9 +42,11 @@ export default function AggregatedData({ switchPage }) {
 
   const [token, setToken] = useState(null);
   const [campData, setCampData] = useState([]);
+  const [selectedGender, setSelectedGender] = useState(null);
   const [selectedCamp, setSelectedCamp] = useState(null);
   const [selectedHomeLocation, setSelectedHomeLocation] = useState(null);
-  const [open, setOpen] = useState(false);
+  const [genderOpen, setGenderOpen] = useState(false);
+  const [campOpen, setCampOpen] = useState(false);
   const [homeOpen, setHomeOpen] = useState(false);
   const [numTimeBuckets, setNumTimeBuckets] = useState(5);
   const [aggregatedData, setAggregatedData] = useState(null);
@@ -131,12 +133,6 @@ export default function AggregatedData({ switchPage }) {
     };
     fetchHomeLocations();
   }, [token, selectedCamp]);
-
-  const [startDatePickerVisible, setStartDatePickerVisible] = useState(false);
-  const [endDatePickerVisible, setEndDatePickerVisible] = useState(false);
-  const [genderMenuVisible, setGenderMenuVisible] = useState(false);
-  const [campMenuVisible, setCampMenuVisible] = useState(false);
-  const [locationMenuVisible, setLocationMenuVisible] = useState(false);
 
   // Update selected fields directly
   const toggleFieldSelection = (field) => {
@@ -284,8 +280,10 @@ export default function AggregatedData({ switchPage }) {
 
         {/* AGE FILTER */}
         <NumericInput
-          value={filters.minAge}
-          onChange={(text) => setFilters({ ...filters, minAge: text })}
+          value={filters.minAge ?? 0}
+          onChange={(text) =>
+            setFilters({ ...filters, minAge: parseFloat(text) })
+          }
           minValue={0}
           step={1}
           valueType="real"
@@ -295,8 +293,10 @@ export default function AggregatedData({ switchPage }) {
           iconSize={25}
         />
         <NumericInput
-          value={filters.maxAge}
-          onChange={(text) => setFilters({ ...filters, maxAge: text })}
+          value={filters.maxAge ?? 0}
+          onChange={(text) =>
+            setFilters({ ...filters, maxAge: parseFloat(text) })
+          }
           minValue={0}
           step={1}
           valueType="real"
@@ -308,8 +308,10 @@ export default function AggregatedData({ switchPage }) {
 
         {/* HEIGHT FILTER */}
         <NumericInput
-          value={filters.minHeight}
-          onChange={(text) => setFilters({ ...filters, minHeight: text })}
+          value={filters.minHeight ?? 0}
+          onChange={(text) =>
+            setFilters({ ...filters, minHeight: parseFloat(text) })
+          }
           minValue={0}
           step={0.1}
           valueType="real"
@@ -319,8 +321,10 @@ export default function AggregatedData({ switchPage }) {
           iconSize={25}
         />
         <NumericInput
-          value={filters.maxHeight}
-          onChange={(text) => setFilters({ ...filters, maxHeight: text })}
+          value={filters.maxHeight ?? 0}
+          onChange={(text) =>
+            setFilters({ ...filters, maxHeight: parseFloat(text) })
+          }
           minValue={0}
           step={0.1}
           valueType="real"
@@ -332,8 +336,10 @@ export default function AggregatedData({ switchPage }) {
 
         {/* WEIGHT FILTER */}
         <NumericInput
-          value={filters.minWeight}
-          onChange={(text) => setFilters({ ...filters, minWeight: text })}
+          value={filters.minWeight ?? 0}
+          onChange={(text) =>
+            setFilters({ ...filters, minWeight: parseFloat(text) })
+          }
           minValue={0}
           step={0.1}
           valueType="real"
@@ -343,8 +349,10 @@ export default function AggregatedData({ switchPage }) {
           iconSize={25}
         />
         <NumericInput
-          value={filters.maxWeight}
-          onChange={(text) => setFilters({ ...filters, maxWeight: text })}
+          value={filters.maxWeight ?? 0}
+          onChange={(text) =>
+            setFilters({ ...filters, maxWeight: parseFloat(text) })
+          }
           minValue={0}
           step={0.1}
           valueType="real"
@@ -354,51 +362,67 @@ export default function AggregatedData({ switchPage }) {
           iconSize={25}
         />
 
-        {/* GENDER FILTER */}
-        <Menu
-          visible={genderMenuVisible}
-          onDismiss={() => setGenderMenuVisible(false)}
-          anchor={
-            <TouchableOpacity
-              onPress={() => setGenderMenuVisible(true)}
-              style={{ marginBottom: 10 }}
-            >
-              <TextInput
-                label="Gender"
-                value={filters.gender}
-                editable={false}
-                right={<TextInput.Icon name="menu-down" />}
-              />
-            </TouchableOpacity>
+        <TextInput
+          label="Home Location"
+          value={filters.homeLocation}
+          onChangeText={(text) =>
+            setFilters({ ...filters, homeLocation: text })
           }
-        >
-          {["Clear", "Male", "Female"].map((option) => (
-            <Menu.Item
-              key={option}
-              onPress={() => {
-                setFilters({
-                  ...filters,
-                  gender: option === "Clear" ? "" : option,
-                });
-                setGenderMenuVisible(false);
-              }}
-              title={option}
-            />
-          ))}
-        </Menu>
+          style={{ marginBottom: 10 }}
+        />
+
+        {/* Gender Dropdown */}
+        <DropDownPicker
+          open={genderOpen}
+          value={selectedGender}
+          items={[
+            { label: "Clear", value: "Clear" },
+            { label: "Male", value: "Male" },
+            { label: "Female", value: "Female" },
+          ]}
+          setOpen={setGenderOpen}
+          setValue={setSelectedGender}
+          placeholder="Select a gender"
+          containerStyle={{
+            width: "80%",
+            marginBottom: 20,
+            zIndex: 3000, // 👈 Ensures it appears above others
+            elevation: 3000,
+          }}
+          style={s.dropdown}
+          dropDownStyle={{ backgroundColor: "#fafafa" }}
+          onChangeValue={(value) => {
+            if (value === "Clear") {
+              setSelectedGender(null);
+              setFilters({ ...filters, camp: "" });
+            } else {
+              setSelectedGender(value);
+              setFilters({ ...filters, camp: value });
+            }
+          }}
+          onOpen={() => {
+            setCampOpen(false);
+            setHomeOpen(false);
+          }}
+        />
 
         {/* CAMP FILTER */}
         <DropDownPicker
-          open={open}
+          open={campOpen}
           value={selectedCamp}
           items={campData}
-          setOpen={setOpen}
+          setOpen={setCampOpen}
           setValue={setSelectedCamp}
           setItems={setCampData}
           searchable={true}
           placeholder="Select a camp"
           searchPlaceholder="Search for camp..."
-          containerStyle={{ width: "80%", marginBottom: 20 }}
+          containerStyle={{
+            width: "80%",
+            marginBottom: 20,
+            zIndex: 2000, // 👈 Ensures it appears above others
+            elevation: 2000,
+          }}
           style={s.dropdown}
           dropDownStyle={{ backgroundColor: "#fafafa" }}
           onChangeValue={(value) => {
@@ -410,9 +434,12 @@ export default function AggregatedData({ switchPage }) {
               setFilters({ ...filters, camp: value });
             }
           }}
+          onOpen={() => {
+            setGenderOpen(false);
+            setHomeOpen(false);
+          }}
         />
 
-        {/* HOME LOCATION */}
         {/* HOME LOCATION DROPDOWN */}
         <DropDownPicker
           open={homeOpen}
@@ -424,7 +451,12 @@ export default function AggregatedData({ switchPage }) {
           searchable={true}
           placeholder="Select a home location"
           searchPlaceholder="Search for home location..."
-          containerStyle={{ width: "80%", marginBottom: 20 }}
+          containerStyle={{
+            width: "80%",
+            marginBottom: 20,
+            zIndex: 100, // 👈 Ensures it appears above others
+            elevation: 1000,
+          }}
           style={s.dropdown}
           dropDownStyle={{ backgroundColor: "white" }}
           onChangeValue={(value) => {
@@ -437,15 +469,12 @@ export default function AggregatedData({ switchPage }) {
             }
           }}
           disabled={!selectedCamp} // Disable if no camp is selected
+          onOpen={() => {
+            setCampOpen(false);
+            setGenderOpen(false);
+          }}
         />
-        <TextInput
-          label="Home Location"
-          value={filters.homeLocation}
-          onChangeText={(text) =>
-            setFilters({ ...filters, homeLocation: text })
-          }
-          style={{ marginBottom: 10 }}
-        />
+
         {/* BUCKET SIZE SELECTION */}
         <TextInput
           label="Number of Time Buckets"
