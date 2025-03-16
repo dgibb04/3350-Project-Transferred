@@ -23,6 +23,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "react-native-vector-icons": {
+        "enable": true
+      }
     }
   }
 }
