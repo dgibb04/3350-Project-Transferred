@@ -85,8 +85,12 @@ export default function Login({ switchPage }) {
                 let formData = await AsyncStorage.getItem(key);
                 formData = JSON.parse(formData);
 
+                const { facialRecognition, ...parsedData } = formData;
+
+                // TODO: upload facial recognition data to new endpoint
+
                 const processedData = {
-                    ...formData,
+                    ...parsedData,
                     healthcamp: parseInt(formData.healthcamp, 10),
                     height: parseFloat(formData.height),
                     weight: parseFloat(formData.weight),

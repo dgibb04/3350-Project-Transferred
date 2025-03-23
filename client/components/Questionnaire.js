@@ -5,6 +5,8 @@ import React, { useState, useEffect, use } from 'react';
 import {
     Text,
     View,
+    Image,
+    TouchableOpacity,
 } from "react-native";
 import FormGenerator from "./FormGenerator";
 
@@ -12,6 +14,7 @@ import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import _ from 'lodash';
+import { launchCamera } from 'react-native-image-picker';
 
 import { API_URL } from "../util/config";
 
@@ -305,6 +308,7 @@ export default function Questionnaire({ switchPage, pageParams }) {
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
     const [filledQuestions, setFilledQuestions] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
+    const [imageUri, setImageUri] = useState(null);
 
     useEffect(() => {
         const loadFormData = async () => {
@@ -395,6 +399,26 @@ export default function Questionnaire({ switchPage, pageParams }) {
         }
     };
 
+    const handleTakePicture = () => {
+        const options = {
+            mediaType: 'photo',
+            cameraType: 'back',
+            quality: 1,
+            maxWidth: 300,
+            maxHeight: 300,
+        };
+
+        launchCamera(options, (response) => {
+            if (!response.didCancel && !response.errorCode) {
+                // Get the URI of the image captured
+                setImageUri(response.assets[0].uri);
+
+                // TODO: upload the image to backend for verification and prefill form based on facial recognition data
+
+            }
+        });
+    };
+
     return (
         <View style={s.fitAreaContainer}>
             <Text style={s.title}>Patient Questionnaire</Text>
@@ -402,6 +426,13 @@ export default function Questionnaire({ switchPage, pageParams }) {
             {filledQuestions && (
                 <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
             )}
+
+            {isAuthenticated && (
+                <TouchableOpacity onPress={handleTakePicture}>
+                    <Text style={s.normalButton}>Prefill Form With Facial Recognition</Text>
+                </TouchableOpacity>
+            )}
+            
         </View>
     );
 }
