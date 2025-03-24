@@ -154,6 +154,9 @@ export default function AggregatedData({ switchPage }) {
       return;
     }
 
+    //Extract patient count per bucket
+    const patientCounts = responses.map((res) => res?.totalPatients || 0);
+
     const datasets = selectedFields.map((field, index) => {
       let dataPoints = responses.map((res) =>
         res?.aggregatedData?.[field]?.yes?.percentage
@@ -171,12 +174,20 @@ export default function AggregatedData({ switchPage }) {
       };
     });
 
-    setChartData({
-      labels: timeFrames.map(
-        (frame) => `${frame.start.split("T")[0]} → ${frame.end.split("T")[0]}`
-      ),
-      datasets,
+    datasets.push({
+      label: "yMax",
+      data: Array(timeFrames.length).fill(100),
+      color: () => `rgba(0,0,0,0)`,  // Fully transparent line
+      strokeWidth: 0,                // No visible line
     });
+
+    setChartData({
+    labels: timeFrames.map(
+      (frame, idx) =>
+        `${frame.start.split("T")[0]} → ${frame.end.split("T")[0]}\nN=${patientCounts[idx]}`
+    ),
+    datasets,
+  });
 
     setLegendData(
       selectedFields.map((field, index) => ({
@@ -238,29 +249,55 @@ export default function AggregatedData({ switchPage }) {
     }
 
     if (showGraph) {
-      let timeFrames = calculateTimeFrames(startDate, endDate, numTimeBuckets);
+      //validate value
+      const validatedBuckets = Math.min(5, Math.max(1, parseInt(numTimeBuckets) || 1));
+      let timeFrames = calculateTimeFrames(startDate, endDate, validatedBuckets);
+
 
       try {
         const responses = await Promise.all(
-          timeFrames.map((frame) =>
-            fetch(
-              `${API_URL}/api/patient-data/aggregated?startDate=${frame.start}&endDate=${frame.end}`,
-              {
-                headers: { Authorization: `Bearer ${token}` },
-              }
-            )
+          timeFrames.map((frame) => {
+            const bucketFilters = {
+              minAge,
+              maxAge,
+              minWeight,
+              maxWeight,
+              minHeight,
+              maxHeight,
+              gender,
+              camp,
+              homeLocation,
+              startDate: frame.start,
+              endDate: frame.end,
+            };
+            const bucketQuery = new URLSearchParams(bucketFilters);
+            return fetch(`${API_URL}/api/patient-data/aggregated?${bucketQuery}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            })
               .then((res) => (res.status === 200 ? res.json() : null))
-              .catch(() => null)
-          )
+              .catch(() => null);
+          })
         );
 
-        const validResponses = responses.filter(Boolean);
-        if (validResponses.length > 0) {
-          processChartData(validResponses, timeFrames);
+        responses.forEach((res, idx) => {
+          console.log(`Bucket ${idx + 1} response:`, res);
+        });
+        
+
+        const alignedResponses = responses.map((res) => res || { aggregatedData: {} });
+
+        //Check if ALL responses are empty
+        const hasValidData = alignedResponses.some((res) => 
+          res.aggregatedData && Object.keys(res.aggregatedData).length > 0
+        );
+
+        if (hasValidData) {
+          processChartData(alignedResponses, timeFrames);
         } else {
           setChartData(null);
           console.warn("No valid chart data received.");
         }
+
       } catch (error) {
         console.error("Error fetching chart data:", error);
       }
@@ -304,27 +341,28 @@ export default function AggregatedData({ switchPage }) {
         contentContainerStyle={s.makeCenter}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+
       >
         <Text style={{ fontSize: 20, fontWeight: "bold", marginBottom: 15 }}>
           Filter Patients
         </Text>
 
         <TextInput
-          label="Min Age"
+          label="Min Age (years)"
           keyboardType="numeric"
           value={minAge}
           onChangeText={(text) => handleNumericInput(text, minAge, setMinAge)}
           style={{ marginBottom: 10 }}
         />
         <TextInput
-          label="Max Age"
+          label="Max Age (years)"
           keyboardType="numeric"
           value={maxAge}
           onChangeText={(text) => handleNumericInput(text, maxAge, setMaxAge)}
           style={{ marginBottom: 10 }}
         />
         <TextInput
-          label="Min Height"
+          label="Min Height (cm)"
           keyboardType="numeric"
           value={minHeight}
           onChangeText={(text) =>
@@ -333,7 +371,7 @@ export default function AggregatedData({ switchPage }) {
           style={{ marginBottom: 10 }}
         />
         <TextInput
-          label="Max Height"
+          label="Max Height (cm)"
           keyboardType="numeric"
           value={maxHeight}
           onChangeText={(text) =>
@@ -342,7 +380,7 @@ export default function AggregatedData({ switchPage }) {
           style={{ marginBottom: 10 }}
         />
         <TextInput
-          label="Min Weight"
+          label="Min Weight (kg)"
           keyboardType="numeric"
           value={minWeight}
           onChangeText={(text) =>
@@ -351,7 +389,7 @@ export default function AggregatedData({ switchPage }) {
           style={{ marginBottom: 10 }}
         />
         <TextInput
-          label="Max Weight"
+          label="Max Weight (kg)"
           keyboardType="numeric"
           value={maxWeight}
           onChangeText={(text) =>
@@ -461,12 +499,11 @@ export default function AggregatedData({ switchPage }) {
         <TextInput
           label="Number of Time Buckets"
           keyboardType="numeric"
-          value={numTimeBuckets.toString()}
-          onChangeText={(text) =>
-            setNumTimeBuckets(Math.min(5, Math.max(1, parseInt(text) || 1)))
-          }
+          value={numTimeBuckets}
+          onChangeText={setNumTimeBuckets}
           style={{ marginBottom: 10 }}
         />
+
 
         {/* FIELD SELECTION FOR CHART */}
         <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 5 }}>
@@ -530,17 +567,21 @@ export default function AggregatedData({ switchPage }) {
           </View>
         )}
 
-        {/* CHART DISPLAY */}
+        
+      </ScrollView>
+    {/* CHART DISPLAY */}
 
-        {showGraph && chartData && (
-          <View style={s.chartContainer}>
+    {showGraph && chartData && (
+          <View style={[s.chartContainer,  { paddingTop: 30 }]}>
             <LineChart
               data={chartData}
-              width={Dimensions.get("window").width * 0.45}
+              width={Dimensions.get("window").width * 0.6}
               height={400}
               fromZero={true} // Ensures Y-axis always starts at 0
-              yAxisMax={100} // Forces the graph to scale up to 100%
               yAxisSuffix="%"
+              yLabelsOffset={20}
+              xLabelsOffset={10}
+              segments={4} // Ensures 4 equal segments
               onDataPointClick={({ index }) => {
                 const valuesAtPoint = chartData.datasets.map((dataset) => ({
                   label: dataset.label, // Get dataset name
@@ -564,9 +605,7 @@ export default function AggregatedData({ switchPage }) {
                 },
                 formatYLabel: (value) => `${Math.round(value)}%`,
               }}
-              yLabelsOffset={10} // Prevents overlap
-              yAxisInterval={25} // Sets intervals at 0, 25, 50, 75, 100
-              segments={4} // Ensures 4 equal segments
+              
             />
 
             {/* Legend Below Chart */}
@@ -601,9 +640,19 @@ export default function AggregatedData({ switchPage }) {
                 </View>
               ))}
             </View>
+            <Button
+              mode="outlined"
+              style={{ marginVertical: 10 }}
+              onPress={() => setChartData(null)}
+            >
+              Clear Chart
+            </Button>
           </View>
+          
         )}
-      </ScrollView>
+
+      
+
     </View>
   );
 }
