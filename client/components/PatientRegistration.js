@@ -56,14 +56,14 @@ const questions = {
     height: {
         val: '',
         initialVal: '',
-        questionText: 'Height:',
+        questionText: 'Height (cm):',
         required: false,
         type: 'number'
     }, // numeric(10,2)
     weight: {
         val: '',
         initialVal: '',
-        questionText: 'Weight:',
+        questionText: 'Weight (kg):',
         required: false,
         type: 'number'
     }, // numeric(10,2)
