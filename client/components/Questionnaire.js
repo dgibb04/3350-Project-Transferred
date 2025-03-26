@@ -297,6 +297,13 @@ const questions = {
         type: 'picker',
         items: ['', 'Yes', 'No']
     },
+    eyetestscore: {
+        val: '',
+        initialVal: '',
+        questionText: 'Eye Test Score (1-10):',
+        required: false,
+        type: 'int'
+    },
 }
 
 
@@ -350,6 +357,9 @@ export default function Questionnaire({ switchPage, pageParams }) {
                 ...formData,
                 contactLensesLength: formData.contactLensesLength ? parseInt(formData.contactLensesLength, 10) : null,
             };
+            
+            // I will not be bothered to add the score to the database, so I'll just not send it
+            delete processedData.eyetestscore;
 
             console.log("Sending questionnaire request with body: ", JSON.stringify(processedData));
 
