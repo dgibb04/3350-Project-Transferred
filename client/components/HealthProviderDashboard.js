@@ -44,6 +44,10 @@ export default function HealthProviderDashboard({ switchPage }) {
             <TouchableOpacity onPress={() => switchPage("PatientList")}>
                 <Text style={s.normalButton}>Go to Patient List</Text>
             </TouchableOpacity>
+            
+            <TouchableOpacity onPress={() => switchPage('eyetest')}>
+                <Text style={s.normalButton}>Eye Test</Text>
+            </TouchableOpacity>
 
             {hasOfflineErrors && (
                 <TouchableOpacity onPress={() => switchPage('ManageForms')}>

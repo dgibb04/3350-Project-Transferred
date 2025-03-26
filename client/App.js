@@ -23,6 +23,7 @@ import HealthProviderDashboard from "./components/HealthProviderDashboard";
 import OfflineDashboard from "./components/OfflineDashboard";
 import DataAnalystDashboard from "./components/DataAnalystDashboard";
 import Header from "./components/Header";
+import EyeTest from "./components/EyeTest";
 
 import s from "./style";
 import AggregatedData from "./components/AggregatedData";
@@ -51,6 +52,7 @@ function AppContent() {
     "patientform",
     "questionnaire",
     "offlinedashboard",
+    "eyetest",
   ];
 
   // Role based page access
@@ -160,6 +162,7 @@ function AppContent() {
       <PatientHistory switchPage={switchPage} pageParams={pageParams} />
     ),
     aggregateddata: <AggregatedData switchPage={switchPage} />,
+    eyetest: <EyeTest switchPage={switchPage} lastPage={lastPage} />,
   };
 
   // Fall back html if no component for the requested page is found
