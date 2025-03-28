@@ -13,6 +13,8 @@ const {
 const {
   validateRequiredFields,
 } = require("../middlewares/validateRequiredFields");
+const { insertFacialEmbedding } = require("../models/FacialEmbedding");
+const { getFaceEmbeddingFromBase64 } = require("../utils/faceRecognition");
 
 // 🟢 Get all patients assigned to the authenticated healthcare worker
 const fetchPatientsForHealthcareWorker = async (req, res, next) => {
@@ -108,6 +110,7 @@ const registerPatient = async (req, res, next) => {
       relativeContactName,
       relativeContactPhone,
       weight,
+      facialRecognition,
     } = req.body;
 
     const registeredBy = req.user.username;
@@ -136,8 +139,19 @@ const registerPatient = async (req, res, next) => {
       phoneNumber,
       relativeContactName,
       relativeContactPhone,
-      weight
+      weight,
     );
+
+    // if image provided, process it for embeddings and insert it into DB
+    if (facialRecognition) {
+      const embedding = await getFaceEmbeddingFromBase64(facialRecognition);
+      if (!embedding || embedding.length != 128) {
+        return res.status(400).json({message: 'Could not extract facial embeddings.'});
+      }
+
+      await insertFacialEmbedding(healthCardNo, embedding);
+    }
+
     res
       .status(201)
       .json({ message: "Successfully registered patient.", newPatient });

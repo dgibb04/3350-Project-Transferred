@@ -12,6 +12,11 @@ const cors = require("cors");
 let port= 5000;
 require("./config/passport")(passport);
 require("dotenv").config();
+const { loadModels } = require("./utils/faceRecognition");
+
+loadModels().then(() => {
+  console.log("Face API models loaded");
+})
 
 const app = express();
 app.use(express.json());

@@ -180,6 +180,7 @@ export default function PatientRegistration({ switchPage, pageParams }) {
                 healthcamp: parseInt(formData.healthcamp, 10),
                 height: parseFloat(formData.height),
                 weight: parseFloat(formData.weight),
+                facialRecognition: imageB64
             };
 
             console.log("Sending Request With Body:", JSON.stringify(processedData));
@@ -249,15 +250,15 @@ export default function PatientRegistration({ switchPage, pageParams }) {
             quality: 1,
             maxWidth: 300,
             maxHeight: 300,
-            //base64: true,
+            includeBase64: true,
         };
 
         launchCamera(options, (response) => {
             if (!response.didCancel && !response.errorCode) {
                 // Get the URI of the image captured
-                setImageUri(response.assets[0].uri);
-                const base64Image = response.assets[0].uri.split(',')[1];  // Get base64 string (without 'data:image/png;base64,')
-                setImageB64(base64Image);
+                const asset = response.assets[0];
+                setImageUri(asset.uri);
+                setImageB64(asset.base64);
             }
         });
     };
