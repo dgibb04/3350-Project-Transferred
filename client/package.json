@@ -6,7 +6,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "postinstall": "node scripts/post-install.js"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",
@@ -15,8 +16,11 @@
     "@react-native-community/datetimepicker": "8.2.0",
     "@react-native-picker/picker": "2.9.0",
     "@react-native-voice/voice": "^3.2.4",
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-react-native": "^1.0.0",
     "expo": "~52.0.27",
     "expo-status-bar": "~2.0.1",
+    "face-api.js": "^0.22.2",
     "jwt-decode": "^4.0.0",
     "leaflet": "^1.7.1",
     "link": "^2.1.1",
