@@ -171,8 +171,6 @@ export default function PatientRegistration({ switchPage, pageParams }) {
         else {
             // TODO: send facial recognition data to server
 
-            console.log("Form: ", formData);
-
             const token = await AsyncStorage.getItem("token");
 
             const processedData = {
@@ -183,7 +181,9 @@ export default function PatientRegistration({ switchPage, pageParams }) {
                 facialRecognition: imageB64
             };
 
-            console.log("Sending Request With Body:", JSON.stringify(processedData));
+            console.log("imageB64: ", imageB64);
+
+            console.log("Sending Request With Body:", JSON.stringify(processedData, null, 2));
 
             const response = await fetch(
                 API_URL + "/api/patient-data/patients",
@@ -258,7 +258,10 @@ export default function PatientRegistration({ switchPage, pageParams }) {
                 // Get the URI of the image captured
                 const asset = response.assets[0];
                 setImageUri(asset.uri);
-                setImageB64(asset.base64);
+
+                // split uri string to get base 64
+                const base64Image = asset.uri.split(",")[1];
+                setImageB64(base64Image);
             }
         });
     };
