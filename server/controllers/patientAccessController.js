@@ -113,6 +113,8 @@ const registerPatient = async (req, res, next) => {
       facialRecognition,
     } = req.body;
 
+    console.log("Received Request Body: ", req.body);
+
     const registeredBy = req.user.username;
 
     // Input valdiation for required fields

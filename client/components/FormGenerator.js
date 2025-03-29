@@ -252,9 +252,10 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
         );
       }
       // Logic to save data
-      function submitForm() {
+      // ***Harrison: On submit should be async or else form data gets cleared too early. 
+      async function submitForm() {
         // Send data to parent to be then sent to database
-        onSubmit(formData);
+        await onSubmit(formData);
 
         // Clear all data in the form
         setFormData(getInitialData(questions));
