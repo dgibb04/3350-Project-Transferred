@@ -22,7 +22,8 @@
     "supertest": "^7.0.0"
   },
   "scripts": {
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "postinstall": "node scripts/post-install.js"
   },
   "jest": {
     "maxWorkers": 1
