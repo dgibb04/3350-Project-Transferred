@@ -110,7 +110,7 @@ const registerPatient = async (req, res, next) => {
       relativeContactName,
       relativeContactPhone,
       weight,
-      facialRecognition,
+      embedding,
     } = req.body;
 
     console.log("Received Request Body: ", req.body);
@@ -144,19 +144,15 @@ const registerPatient = async (req, res, next) => {
       weight,
     );
 
-    // if image provided, process it for embeddings and insert it into DB
-    if (facialRecognition) {
-      const embedding = await getFaceEmbeddingFromBase64(facialRecognition);
-      if (!embedding || embedding.length != 128) {
-        return res.status(400).json({message: 'Could not extract facial embeddings.'});
-      }
-
-      await insertFacialEmbedding(healthCardNo, embedding);
+    // if image provided, insert it into DB
+    if (!embedding || embedding.length != 128) {
+      return res.status(400).json({message: 'Could not extract facial embeddings.'});
     }
 
-    res
-      .status(201)
-      .json({ message: "Successfully registered patient.", newPatient });
+    await insertFacialEmbedding(healthCardNo, embedding);
+  
+
+    res.status(201).json({ message: "Successfully registered patient.", newPatient });
   } catch (error) {
     return next(error);
   }

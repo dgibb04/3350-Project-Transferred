@@ -15,6 +15,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Header from "./Header";
 import _ from 'lodash';
 import { launchCamera } from 'react-native-image-picker';
+import { loadTF } from '../tf/tensorflowSetup';
+import { loadModels, getFaceEmbeddingFromBase64 } from "../util/faceRecognition";
 
 // List of questions for the patient form
 const questions = {
@@ -136,6 +138,20 @@ export default function PatientRegistration({ switchPage, pageParams }) {
     const [isImageVisible, setIsImageVisible] = useState(false);
 
     useEffect(() => {
+        const setupTFAndModels = async () => {
+            try {
+                await loadTF();
+                console.log('Tensorflow ready!')
+                await loadModels();
+                console.log('Face models loaded!');
+            } catch (error) {
+                console.error('Initialization failed...: ', error);
+            }
+        };
+        setupTFAndModels();
+    }, []);
+
+    useEffect(() => {
         const loadFormData = async () => {
             const questionsCopy = _.cloneDeep(questions); // Create a deep copy of the questions object
             if (pageParams?.filename) {
@@ -173,15 +189,24 @@ export default function PatientRegistration({ switchPage, pageParams }) {
 
             const token = await AsyncStorage.getItem("token");
 
+            console.log("ImageB64: ", imageB64);
+
+            console.log("Getting embedding...")
+            const faceEmbedding = await getFaceEmbeddingFromBase64(imageB64);
+            console.log("Embedding retrieved...")
+
+            console.log("Embeddings: ", faceEmbedding);
+
             const processedData = {
                 ...formData,
                 healthcamp: parseInt(formData.healthcamp, 10),
                 height: parseFloat(formData.height),
                 weight: parseFloat(formData.weight),
-                facialRecognition: imageB64
+                embedding: faceEmbedding
             };
 
-            console.log("imageB64: ", imageB64);
+
+
 
             console.log("Sending Request With Body:", JSON.stringify(processedData, null, 2));
 
