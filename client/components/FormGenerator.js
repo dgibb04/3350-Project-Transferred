@@ -259,6 +259,7 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
         // Clear all data in the form
         setFormData(getInitialData(questions));
         setErrors([]);
+        
       }
     }
   };
