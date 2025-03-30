@@ -127,6 +127,7 @@ export default function PatientRegistration({ switchPage, pageParams }) {
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
     const [filledQuestions, setFilledQuestions] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
 
     useEffect(() => {
         const loadFormData = async () => {
@@ -157,14 +158,14 @@ export default function PatientRegistration({ switchPage, pageParams }) {
     }, [pageParams]);
 
     const handleSubmit = async (formData) => {
+        // for each submission, clear the previous error/success messages
+        setErrorMessage("");
+        setSuccessMessage("")
         // Send data to server or to local storage based on login state (auth)
         if (!isAuthenticated) {
             await saveOffline(formData);
         }
         else {
-            // TODO: send facial recognition data to server
-
-            console.log("Form: ", formData);
 
             const token = await AsyncStorage.getItem("token");
 
@@ -174,8 +175,6 @@ export default function PatientRegistration({ switchPage, pageParams }) {
                 height: parseFloat(formData.height),
                 weight: parseFloat(formData.weight),
             };
-
-            console.log("Sending Request With Body:", JSON.stringify(processedData));
 
             const response = await fetch(
                 API_URL + "/api/patient-data/patients",
@@ -207,6 +206,7 @@ export default function PatientRegistration({ switchPage, pageParams }) {
                 await AsyncStorage.removeItem(pageParams.filename);
             }
 
+            setSuccessMessage("Successfully registered patient!");
             console.log("Successfully registered patient: ", result);
         }
         console.log('Data submitted!');
@@ -220,6 +220,7 @@ export default function PatientRegistration({ switchPage, pageParams }) {
 
             await AsyncStorage.setItem(fileName, JSON.stringify(formData));
             console.log(`Form data saved as ${fileName}`);
+            setSuccessMessage(`Form data saved as ${fileName}`)
         } catch (error) {
             console.error("Error saving form data:", error);
         }
@@ -229,6 +230,7 @@ export default function PatientRegistration({ switchPage, pageParams }) {
         <View style={s.fitAreaContainer}>
             <Text style={s.title}>Patient Registration Form</Text>
             {errorMessage && <Text style={s.requiredText}>{errorMessage}</Text>}
+            {successMessage && <Text>{successMessage}</Text>}
             {filledQuestions && (
                 <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
             )}
