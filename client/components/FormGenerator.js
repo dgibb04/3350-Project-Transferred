@@ -367,8 +367,8 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
       </View>
 
       <ScrollView
-        style={s.scrollContainer}
-        contentContainerStyle={s.makeCenter}
+        style={{ flex: 1, backgroundColor: "#efefef",borderRadius: 8,marginVertical: 20}}
+        contentContainerStyle={{ padding: 20, paddingBottom: 100}}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
       >
@@ -395,7 +395,7 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
                 return (
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <TextInput
-                      style={s.input}
+                      style={[s.input, { flex: 1, minWidth: 250 }]}
                       value={formData[question]}
                       onChangeText={(value) => handleChange(question, value)}
                     />

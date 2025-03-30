@@ -4,17 +4,13 @@ import React, { useState, useEffect } from "react";
 import {
     Text,
     View,
-    Image,
-    TouchableOpacity,
 } from "react-native";
 import FormGenerator from "./FormGenerator";
 import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import { API_URL } from "../util/config"; // Adjust based on your project structure
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Header from "./Header";
 import _ from 'lodash';
-import { launchCamera } from 'react-native-image-picker';
 
 // List of questions for the patient form
 const questions = {
@@ -131,9 +127,6 @@ export default function PatientRegistration({ switchPage, pageParams }) {
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
     const [filledQuestions, setFilledQuestions] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
-    const [imageUri, setImageUri] = useState(null);
-    const [imageB64, setImageB64] = useState(null);
-    const [isImageVisible, setIsImageVisible] = useState(false);
 
     useEffect(() => {
         const loadFormData = async () => {
@@ -225,45 +218,11 @@ export default function PatientRegistration({ switchPage, pageParams }) {
             date = date.toISOString().split('T')[0];
             const fileName = `${formData.healthCardNo}_${date}_registration.json`;
 
-            // If there is an image, add it to the form data
-            if (imageB64) {
-                formData.facialRecognition = imageB64; // Save the base64 string of the image
-            }
             await AsyncStorage.setItem(fileName, JSON.stringify(formData));
             console.log(`Form data saved as ${fileName}`);
         } catch (error) {
             console.error("Error saving form data:", error);
         }
-    };
-
-    const requestCameraPermission = async () => {
-        // TODO: make this work on ios and android
-    };
-
-     // Function to launch the camera
-    const handleTakePicture = () => {
-        requestCameraPermission();
-        const options = {
-            mediaType: 'photo',
-            cameraType: 'back',
-            quality: 1,
-            maxWidth: 300,
-            maxHeight: 300,
-            //base64: true,
-        };
-
-        launchCamera(options, (response) => {
-            if (!response.didCancel && !response.errorCode) {
-                // Get the URI of the image captured
-                setImageUri(response.assets[0].uri);
-                const base64Image = response.assets[0].uri.split(',')[1];  // Get base64 string (without 'data:image/png;base64,')
-                setImageB64(base64Image);
-            }
-        });
-    };
-
-    const toggleImageVisibility = () => {
-        setIsImageVisible(!isImageVisible);
     };
 
     return (
@@ -272,27 +231,6 @@ export default function PatientRegistration({ switchPage, pageParams }) {
             {errorMessage && <Text style={s.requiredText}>{errorMessage}</Text>}
             {filledQuestions && (
                 <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
-            )}
-
-            <TouchableOpacity onPress={handleTakePicture}>
-                <Text style={s.normalButton}>Register Facial Recognition</Text>
-            </TouchableOpacity>
-            
-            {imageUri && (
-                <TouchableOpacity onPress={toggleImageVisibility}>
-                    <Text style={s.normalText}>
-                        {isImageVisible ? 'Hide Captured Picture' : 'Show Captured Picture'}
-                    </Text>
-                </TouchableOpacity>
-            )}
-            
-            {isImageVisible && imageUri && (
-                <View style={{ marginTop: 20 }}>
-                    <Image
-                        source={{ uri: imageUri }}
-                        style={{ width: 200, height: 200, borderRadius: 10 }}
-                    />
-                </View>
             )}
         </View>
     );
