@@ -31,7 +31,7 @@ const getInitialData = (questions) => {
   return initialData;
 };
 
-const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
+const FormGenerator = ({ questions, onSubmit, returnTo, switchPage, campData }) => {
   const { isAuthenticated } = useAuth();
 
   const [formData, setFormData] = useState(getInitialData(questions));
@@ -259,7 +259,7 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
         // Clear all data in the form
         setFormData(getInitialData(questions));
         setErrors([]);
-        
+
       }
     }
   };
@@ -338,16 +338,28 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
 
   const renderPicker = (question) => {
     if (questions[question].type !== "picker") return null;
-    if (questions[question].items.length <= 0) return null;
+    
+    const items = questions[question].questionText === "Health Camp Number:"
+      ? [
+        {label: "", value: "", disabled: true},
+        ...campData
+      ]
+      : questions[question].items.map(item => ({
+          label: item,
+          value: item
+        }));
+
+    if (items.length == 0) return null;
+    
     return (
       <Picker
         selectedValue={formData[question]}
-        onValueChange={(itemValue, itemIndex) =>
+        onValueChange={(itemValue) =>
           handleChange(question, itemValue)
         }
       >
-        {questions[question].items.map((item, i) => (
-          <Picker.Item key={i} label={item} value={item} />
+        {items.map((item, i) => (
+          <Picker.Item key={i} label={item.label} value={item.value}enabled={item.disabled !== true}/>
         ))}
       </Picker>
     );

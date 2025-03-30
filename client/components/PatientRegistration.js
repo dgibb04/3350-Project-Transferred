@@ -11,6 +11,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { API_URL } from "../util/config"; // Adjust based on your project structure
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import _ from 'lodash';
+import { DEFAULT_X_LABELS_HEIGHT_PERCENTAGE } from "react-native-chart-kit/dist/AbstractChart";
 
 // List of questions for the patient form
 const questions = {
@@ -68,7 +69,7 @@ const questions = {
         initialVal: '',
         questionText: 'Health Camp Number:',
         required: true,
-        type: 'int'
+        type: 'picker'
     }, // integer NOT NULL
     phoneNumber: {
         val: '',
@@ -123,11 +124,53 @@ export default function PatientRegistration({ switchPage, pageParams }) {
 
     // Auth is used to determine where to save data to (local or online), and where to return to
     const { isAuthenticated } = useAuth();
+    const [token, setToken] = useState(null);
     // Should return to healthcareProvider home page if logged in, or to where the form is accessed when not logged in (if not logged in)
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
     const [filledQuestions, setFilledQuestions] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
+    const [campData, setCampData] = useState([]);
+
+    useEffect(() => {
+        console.log("Camp Data: ", campData);
+    }, [campData]);
+
+    useEffect(() => {
+        const fetchToken = async () => {
+            const storedToken = await AsyncStorage.getItem("token");
+            setToken(storedToken);
+        };
+
+        fetchToken();
+    }, []);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            if (token) {
+                const response = await fetch(`${API_URL}/api/health-camps`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                });
+                if (response.ok) {
+                    const data = await response.json();
+
+                    const options = data.map(camp => ({
+                        label: `${camp.campid} - ${camp.village}`,
+                        value: camp.campid
+                    }));
+
+                    setCampData(options);
+                } else {
+                    throw new Error("Failed to fetch camp data");
+                }
+            }
+        };
+        fetchData();
+    }, [token]);
 
     useEffect(() => {
         const loadFormData = async () => {
@@ -232,7 +275,7 @@ export default function PatientRegistration({ switchPage, pageParams }) {
             {errorMessage && <Text style={s.requiredText}>{errorMessage}</Text>}
             {successMessage && <Text>{successMessage}</Text>}
             {filledQuestions && (
-                <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
+                <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} campData={campData} />
             )}
         </View>
     );
