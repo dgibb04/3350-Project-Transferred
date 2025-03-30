@@ -5,8 +5,6 @@ import React, { useState, useEffect, use } from 'react';
 import {
     Text,
     View,
-    Image,
-    TouchableOpacity,
 } from "react-native";
 import FormGenerator from "./FormGenerator";
 
@@ -14,7 +12,6 @@ import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import _ from 'lodash';
-import { launchCamera } from 'react-native-image-picker';
 
 import { API_URL } from "../util/config";
 
@@ -315,7 +312,7 @@ export default function Questionnaire({ switchPage, pageParams }) {
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
     const [filledQuestions, setFilledQuestions] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
-    const [imageUri, setImageUri] = useState(null);
+    const [successMessage, setSuccessMessage] = useState("");
 
     useEffect(() => {
         const loadFormData = async () => {
@@ -346,6 +343,8 @@ export default function Questionnaire({ switchPage, pageParams }) {
     }, [pageParams]);
 
     const handleSubmit = async (formData) => {
+        setErrorMessage("")
+        setSuccessMessage("")
         // Send data to server or to local storage based on login state (auth)
         if (!isAuthenticated) {
             await saveOffline(formData);
@@ -388,6 +387,7 @@ export default function Questionnaire({ switchPage, pageParams }) {
                 setErrorMessage(errorMessage);
                 throw new Error(errorMessage);
             }
+            setSuccessMessage('Questionnaire successfully submitted!')
             console.log('Data submitted!');
             console.log(formData);
             if (pageParams?.filename) {
@@ -403,44 +403,21 @@ export default function Questionnaire({ switchPage, pageParams }) {
             const fileName = `${formData.healthCardNo}_${date}.json`;
 
             await AsyncStorage.setItem(fileName, JSON.stringify(formData));
+            setSuccessMessage(`Form data saved as ${fileName}`)
             console.log(`Form data saved as ${fileName}`);
         } catch (error) {
+            setErrorMessage("Error saving form data:", error)
             console.error("Error saving form data:", error);
         }
-    };
-
-    const handleTakePicture = () => {
-        const options = {
-            mediaType: 'photo',
-            cameraType: 'back',
-            quality: 1,
-            maxWidth: 300,
-            maxHeight: 300,
-        };
-
-        launchCamera(options, (response) => {
-            if (!response.didCancel && !response.errorCode) {
-                // Get the URI of the image captured
-                setImageUri(response.assets[0].uri);
-
-                // TODO: upload the image to backend for verification and prefill form based on facial recognition data
-
-            }
-        });
     };
 
     return (
         <View style={s.fitAreaContainer}>
             <Text style={s.title}>Patient Questionnaire</Text>
             {errorMessage && <Text style={s.requiredText}>{errorMessage}</Text>}
+            {successMessage && <Text>{successMessage}</Text>}
             {filledQuestions && (
                 <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
-            )}
-
-            {isAuthenticated && (
-                <TouchableOpacity onPress={handleTakePicture}>
-                    <Text style={s.normalButton}>Prefill Form With Facial Recognition</Text>
-                </TouchableOpacity>
             )}
             
         </View>

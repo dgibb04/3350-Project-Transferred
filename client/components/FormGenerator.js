@@ -31,7 +31,7 @@ const getInitialData = (questions) => {
   return initialData;
 };
 
-const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
+const FormGenerator = ({ questions, onSubmit, returnTo, switchPage, campData }) => {
   const { isAuthenticated } = useAuth();
 
   const [formData, setFormData] = useState(getInitialData(questions));
@@ -252,13 +252,14 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
         );
       }
       // Logic to save data
-      function submitForm() {
+      async function submitForm() {
         // Send data to parent to be then sent to database
-        onSubmit(formData);
+        await onSubmit(formData);
 
         // Clear all data in the form
         setFormData(getInitialData(questions));
         setErrors([]);
+
       }
     }
   };
@@ -337,16 +338,28 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
 
   const renderPicker = (question) => {
     if (questions[question].type !== "picker") return null;
-    if (questions[question].items.length <= 0) return null;
+    
+    const items = questions[question].questionText === "Health Camp Number:"
+      ? [
+        {label: "", value: "", disabled: true},
+        ...campData
+      ]
+      : questions[question].items.map(item => ({
+          label: item,
+          value: item
+        }));
+
+    if (items.length == 0) return null;
+    
     return (
       <Picker
         selectedValue={formData[question]}
-        onValueChange={(itemValue, itemIndex) =>
+        onValueChange={(itemValue) =>
           handleChange(question, itemValue)
         }
       >
-        {questions[question].items.map((item, i) => (
-          <Picker.Item key={i} label={item} value={item} />
+        {items.map((item, i) => (
+          <Picker.Item key={i} label={item.label} value={item.value}enabled={item.disabled !== true}/>
         ))}
       </Picker>
     );
@@ -367,8 +380,8 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
       </View>
 
       <ScrollView
-        style={s.scrollContainer}
-        contentContainerStyle={s.makeCenter}
+        style={{ flex: 1, backgroundColor: "#efefef",borderRadius: 8,marginVertical: 20}}
+        contentContainerStyle={{ padding: 20, paddingBottom: 100}}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
       >
@@ -395,7 +408,7 @@ const FormGenerator = ({ questions, onSubmit, returnTo, switchPage }) => {
                 return (
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <TextInput
-                      style={s.input}
+                      style={[s.input, { flex: 1, minWidth: 250 }]}
                       value={formData[question]}
                       onChangeText={(value) => handleChange(question, value)}
                     />

@@ -4,17 +4,14 @@ import React, { useState, useEffect } from "react";
 import {
     Text,
     View,
-    Image,
-    TouchableOpacity,
 } from "react-native";
 import FormGenerator from "./FormGenerator";
 import s from "../style";
 import { useAuth } from "../contexts/AuthContext";
 import { API_URL } from "../util/config"; // Adjust based on your project structure
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Header from "./Header";
 import _ from 'lodash';
-import { launchCamera } from 'react-native-image-picker';
+import { DEFAULT_X_LABELS_HEIGHT_PERCENTAGE } from "react-native-chart-kit/dist/AbstractChart";
 
 // List of questions for the patient form
 const questions = {
@@ -72,7 +69,7 @@ const questions = {
         initialVal: '',
         questionText: 'Health Camp Number:',
         required: true,
-        type: 'int'
+        type: 'picker'
     }, // integer NOT NULL
     phoneNumber: {
         val: '',
@@ -127,13 +124,53 @@ export default function PatientRegistration({ switchPage, pageParams }) {
 
     // Auth is used to determine where to save data to (local or online), and where to return to
     const { isAuthenticated } = useAuth();
+    const [token, setToken] = useState(null);
     // Should return to healthcareProvider home page if logged in, or to where the form is accessed when not logged in (if not logged in)
     const returnTo = isAuthenticated ? 'healthprodash' : 'offlinedashboard';
     const [filledQuestions, setFilledQuestions] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
-    const [imageUri, setImageUri] = useState(null);
-    const [imageB64, setImageB64] = useState(null);
-    const [isImageVisible, setIsImageVisible] = useState(false);
+    const [successMessage, setSuccessMessage] = useState("");
+    const [campData, setCampData] = useState([]);
+
+    useEffect(() => {
+        console.log("Camp Data: ", campData);
+    }, [campData]);
+
+    useEffect(() => {
+        const fetchToken = async () => {
+            const storedToken = await AsyncStorage.getItem("token");
+            setToken(storedToken);
+        };
+
+        fetchToken();
+    }, []);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            if (token) {
+                const response = await fetch(`${API_URL}/api/health-camps`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                });
+                if (response.ok) {
+                    const data = await response.json();
+
+                    const options = data.map(camp => ({
+                        label: `${camp.campid} - ${camp.village}`,
+                        value: camp.campid
+                    }));
+
+                    setCampData(options);
+                } else {
+                    throw new Error("Failed to fetch camp data");
+                }
+            }
+        };
+        fetchData();
+    }, [token]);
 
     useEffect(() => {
         const loadFormData = async () => {
@@ -164,14 +201,14 @@ export default function PatientRegistration({ switchPage, pageParams }) {
     }, [pageParams]);
 
     const handleSubmit = async (formData) => {
+        // for each submission, clear the previous error/success messages
+        setErrorMessage("");
+        setSuccessMessage("")
         // Send data to server or to local storage based on login state (auth)
         if (!isAuthenticated) {
             await saveOffline(formData);
         }
         else {
-            // TODO: send facial recognition data to server
-
-            console.log("Form: ", formData);
 
             const token = await AsyncStorage.getItem("token");
 
@@ -181,8 +218,6 @@ export default function PatientRegistration({ switchPage, pageParams }) {
                 height: parseFloat(formData.height),
                 weight: parseFloat(formData.weight),
             };
-
-            console.log("Sending Request With Body:", JSON.stringify(processedData));
 
             const response = await fetch(
                 API_URL + "/api/patient-data/patients",
@@ -214,6 +249,7 @@ export default function PatientRegistration({ switchPage, pageParams }) {
                 await AsyncStorage.removeItem(pageParams.filename);
             }
 
+            setSuccessMessage("Successfully registered patient!");
             console.log("Successfully registered patient: ", result);
         }
         console.log('Data submitted!');
@@ -225,74 +261,21 @@ export default function PatientRegistration({ switchPage, pageParams }) {
             date = date.toISOString().split('T')[0];
             const fileName = `${formData.healthCardNo}_${date}_registration.json`;
 
-            // If there is an image, add it to the form data
-            if (imageB64) {
-                formData.facialRecognition = imageB64; // Save the base64 string of the image
-            }
             await AsyncStorage.setItem(fileName, JSON.stringify(formData));
             console.log(`Form data saved as ${fileName}`);
+            setSuccessMessage(`Form data saved as ${fileName}`)
         } catch (error) {
             console.error("Error saving form data:", error);
         }
-    };
-
-    const requestCameraPermission = async () => {
-        // TODO: make this work on ios and android
-    };
-
-     // Function to launch the camera
-    const handleTakePicture = () => {
-        requestCameraPermission();
-        const options = {
-            mediaType: 'photo',
-            cameraType: 'back',
-            quality: 1,
-            maxWidth: 300,
-            maxHeight: 300,
-            //base64: true,
-        };
-
-        launchCamera(options, (response) => {
-            if (!response.didCancel && !response.errorCode) {
-                // Get the URI of the image captured
-                setImageUri(response.assets[0].uri);
-                const base64Image = response.assets[0].uri.split(',')[1];  // Get base64 string (without 'data:image/png;base64,')
-                setImageB64(base64Image);
-            }
-        });
-    };
-
-    const toggleImageVisibility = () => {
-        setIsImageVisible(!isImageVisible);
     };
 
     return (
         <View style={s.fitAreaContainer}>
             <Text style={s.title}>Patient Registration Form</Text>
             {errorMessage && <Text style={s.requiredText}>{errorMessage}</Text>}
+            {successMessage && <Text>{successMessage}</Text>}
             {filledQuestions && (
-                <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} />
-            )}
-
-            <TouchableOpacity onPress={handleTakePicture}>
-                <Text style={s.normalButton}>Register Facial Recognition</Text>
-            </TouchableOpacity>
-            
-            {imageUri && (
-                <TouchableOpacity onPress={toggleImageVisibility}>
-                    <Text style={s.normalText}>
-                        {isImageVisible ? 'Hide Captured Picture' : 'Show Captured Picture'}
-                    </Text>
-                </TouchableOpacity>
-            )}
-            
-            {isImageVisible && imageUri && (
-                <View style={{ marginTop: 20 }}>
-                    <Image
-                        source={{ uri: imageUri }}
-                        style={{ width: 200, height: 200, borderRadius: 10 }}
-                    />
-                </View>
+                <FormGenerator questions={filledQuestions} onSubmit={handleSubmit} returnTo={returnTo} switchPage={switchPage} campData={campData} />
             )}
         </View>
     );
